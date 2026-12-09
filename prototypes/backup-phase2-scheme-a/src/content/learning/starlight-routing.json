@@ -1,0 +1,21 @@
+{
+  "id": "learning-starlight-routing",
+  "title": "读懂 Starlight 的路由与搜索装配",
+  "summary": "目标是能自己讲清 Starlight 如何把 src/content/docs/techlab/ 映射成 /techlab/，以及搜索组件是怎么接上 Pagefind 的。",
+  "projectId": "gh:withastro/starlight",
+  "goal": "能独立解释 Starlight 的子路径挂载机制与搜索装配链路，并据此判断中文检索需要改哪一层。",
+  "level": "L3",
+  "startedAt": "2026-12-08",
+  "progress": 45,
+  "nextAction": "用真实中文内容跑一次构建，验证整词与分词查询的实际命中率。",
+  "blockers": "Pagefind 中文查询分词在 extended 与 core 构建下的差异未确认。",
+  "tasks": [
+    { "text": "读官方「在子路径中使用 Starlight」文档", "done": true },
+    { "text": "读 Search.astro 与 virtual:starlight/pagefind-config 虚拟模块", "done": true },
+    { "text": "确认为什么 pagefind 配置里传不进 processTerm（Zod 剥离未知键）", "done": true },
+    { "text": "用真实中文内容实测查询命中", "done": false },
+    { "text": "把结论写进技术知识库", "done": false }
+  ],
+  "sample": false,
+  "updated": "2026-12-08"
+}

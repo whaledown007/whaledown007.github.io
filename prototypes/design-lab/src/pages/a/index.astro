@@ -1,0 +1,179 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Icon from '../../components/Icon.astro';
+import { site, modules, techlabSections, nowFocus } from '../../data';
+import '../../styles/a.css';
+
+const live = modules.filter((m) => m.status === 'live');
+---
+
+<Lab title={`方案 A · 深空声呐 — ${site.zhName}`} scheme="a">
+  <div class="sa-root">
+    <div class="sa-grid" aria-hidden="true"></div>
+
+    <header class="sa-header sa-wrap">
+      <a class="sa-brand" href="/a/">
+        <Icon name="whale" size={26} />
+        <span>
+          <span class="sa-brand__name">{site.zhName}</span>
+          <div class="sa-brand__coord">WHALESPACE / PORTAL</div>
+        </span>
+      </a>
+      <nav class="sa-nav" aria-label="站点导航">
+        {live.map((m) => <a href={m.path}>{m.name}</a>)}
+        <button class="sa-theme-btn" id="sa-theme" type="button">LIGHT</button>
+      </nav>
+    </header>
+
+    <section class="sa-hero sa-wrap">
+      <div>
+        <p class="sa-hero__coords sa-in sa-in--1">
+          <span>LAT <b>31.2304° N</b></span>
+          <span>LNG <b>121.4737° E</b></span>
+          <span>DEPTH <b>−40 m</b></span>
+          <span>PING <b>{site.updated}</b></span>
+        </p>
+        <h1 class="sa-hero__title sa-in sa-in--2">
+          鲸屿<em>空间</em>
+        </h1>
+        <p class="sa-hero__latin sa-in sa-in--2">WHALESPACE</p>
+        <p class="sa-hero__lede sa-in sa-in--3">
+          {site.lede} 当前开放第一个分区 <strong>TechLab</strong>，其余分区按需生长。
+        </p>
+        <div class="sa-hero__meta sa-in sa-in--4">
+          <span>PHASE <b>{site.phase}</b></span>
+          <span>STACK <b>{site.stack}</b></span>
+          <span>MODULES <b>{live.length} / {modules.length} ONLINE</b></span>
+        </div>
+      </div>
+
+      <!-- 声呐：全页唯一持续动效 -->
+      <div class="sa-sonar sa-in sa-in--3" role="img" aria-label="声呐示意图：鲸在坐标网格中游动">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="sa-sweep-g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="var(--sa-cyan)" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="var(--sa-cyan)" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="96" fill="none" stroke="var(--sa-line)" />
+          <circle cx="100" cy="100" r="64" fill="none" stroke="var(--sa-line)" />
+          <circle cx="100" cy="100" r="32" fill="none" stroke="var(--sa-line)" />
+          <path d="M100 4v192M4 100h192" stroke="var(--sa-line)" />
+          <path class="sa-sonar__sweep" d="M100 100 L100 4 A96 96 0 0 1 148 16.7 Z" fill="url(#sa-sweep-g)" />
+          <circle class="sa-sonar__blip" cx="138" cy="72" r="3.5" fill="var(--sa-cyan)" />
+          <circle class="sa-sonar__blip sa-sonar__blip--b" cx="66" cy="132" r="2.5" fill="var(--sa-blip)" />
+          <g transform="translate(84 84) scale(1.35)">
+            <path
+              d="M2.5 13.5C4 9 8.5 5.5 13.5 6c3.5.3 6.5 2.2 8 5l1-1.2c.5 2-.2 3.7-1.5 4.7-1 3.5-4 6-8.5 6-5.5 0-9-3-10-7Z"
+              fill="none" stroke="var(--sa-ink)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"
+            />
+            <circle cx="9.5" cy="11.5" r="0.8" fill="var(--sa-ink)" />
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="sa-section sa-wrap" aria-labelledby="sa-modules">
+      <div class="sa-section__head">
+        <h2 class="sa-section__title" id="sa-modules">分区</h2>
+        <span class="sa-section__note">MODULES / {String(modules.length).padStart(2, '0')}</span>
+      </div>
+      <div class="sa-modules">
+        {
+          modules.map((m) =>
+            m.status === 'live' ? (
+              <a class="sa-module" href={m.path}>
+                <span class="sa-module__id">{m.path}</span>
+                <span class="sa-module__name">
+                  {m.name}
+                  <span>{m.latin}</span>
+                </span>
+                <span class="sa-module__desc">{m.summary}</span>
+                <span class="sa-module__state">
+                  <span class="sa-dot sa-dot--live" />
+                  ONLINE
+                </span>
+              </a>
+            ) : (
+              <div class="sa-module sa-module--planned" aria-disabled="true">
+                <span class="sa-module__id">{m.path}</span>
+                <span class="sa-module__name">
+                  {m.name}
+                  <span>{m.latin}</span>
+                </span>
+                <span class="sa-module__desc">{m.summary}</span>
+                <span class="sa-module__state">
+                  <span class="sa-dot" />
+                  STANDBY
+                </span>
+              </div>
+            )
+          )
+        }
+      </div>
+    </section>
+
+    <section class="sa-section sa-wrap" aria-labelledby="sa-techlab">
+      <div class="sa-section__head">
+        <h2 class="sa-section__title" id="sa-techlab">TechLab 模块</h2>
+        <span class="sa-section__note">同一套 token 将映射给 Starlight 外壳</span>
+      </div>
+      <div class="sa-chips">
+        {
+          techlabSections.map((s) => (
+            <a class="sa-chip" href={`/techlab/${s.id}/`}>
+              <Icon name={s.icon} size={17} />
+              {s.name}
+              <small>{s.summary}</small>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="sa-section sa-wrap" aria-labelledby="sa-now">
+      <div class="sa-section__head">
+        <h2 class="sa-section__title" id="sa-now">当前接触</h2>
+        <span class="sa-section__note">CONTACT / LEARNING</span>
+      </div>
+      <div class="sa-contact">
+        <div class="sa-ring" style={`--p:${nowFocus.progress}`}>
+          <b>{nowFocus.progress}%</b>
+        </div>
+        <div>
+          <h3 class="sa-contact__title">{nowFocus.project} · {nowFocus.task}</h3>
+          <p class="sa-contact__meta">LEVEL {nowFocus.level} · 学习工作台同步</p>
+          <p class="sa-contact__next">下一步：{nowFocus.next}</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="sa-footer sa-wrap">
+      <span>{site.name} · {site.zhName} © 2026</span>
+      <span>STATIC BUILD · GITHUB PAGES · NO TRACKING</span>
+    </footer>
+  </div>
+</Lab>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('sa-theme');
+    if (!btn) return;
+    var root = document.documentElement;
+    function current() {
+      return root.dataset.theme || 'dark';
+    }
+    function paint(m) {
+      btn.textContent = m === 'dark' ? 'LIGHT' : 'DARK';
+      btn.setAttribute('aria-label', m === 'dark' ? '切换到浅色模式' : '切换到深色模式');
+    }
+    paint(current());
+    btn.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('ws-lab-theme', next); } catch (e) {}
+      paint(next);
+    });
+  })();
+</script>

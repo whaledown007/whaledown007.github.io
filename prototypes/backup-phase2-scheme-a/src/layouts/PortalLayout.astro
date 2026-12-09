@@ -1,0 +1,54 @@
+---
+import '../styles/tokens.css';
+import '../styles/portal.css';
+import PortalHeader from '../components/PortalHeader.astro';
+import PortalFooter from '../components/PortalFooter.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: string;
+}
+
+const {
+  title,
+  description = 'WhaleSpace（鲸屿空间）——个人综合空间，首个分区为 TechLab。',
+  active = '',
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f1f4f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1418" media="(prefers-color-scheme: dark)" />
+    <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      // 首屏前应用已保存的主题，避免闪白。键名与 Starlight 一致，门户与分区共享状态。
+      (function () {
+        try {
+          var stored = localStorage.getItem('starlight-theme');
+          if (stored === 'light' || stored === 'dark') {
+            document.documentElement.dataset.theme = stored;
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="ws">
+    <a class="ws-skip" href="#main">跳到主要内容</a>
+    <PortalHeader active={active} />
+    <main id="main" data-pagefind-body>
+      <slot />
+    </main>
+    <PortalFooter />
+  </body>
+</html>

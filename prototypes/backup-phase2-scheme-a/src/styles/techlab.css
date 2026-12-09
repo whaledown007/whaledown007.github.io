@@ -1,0 +1,285 @@
+/* ============================================================
+   TechLab 自定义分区页（雷达 / 项目库 / 工作台 / 成果）
+   沿用门户 token，保持同一视觉语言，避免主站与分区割裂。
+   ============================================================ */
+
+.ws-page {
+  padding-block: clamp(2.5rem, 6vw, 4rem) 0;
+}
+
+.ws-page__head {
+  border-bottom: var(--ws-hair) solid var(--ws-line);
+  padding-bottom: 1.5rem;
+}
+
+.ws-page__crumb {
+  font-size: 0.8rem;
+  color: var(--ws-ink-faint);
+  margin-bottom: 0.9rem;
+}
+
+.ws-page__crumb a {
+  text-decoration: none;
+  color: var(--ws-ink-soft);
+}
+
+.ws-page__crumb a:hover {
+  color: var(--ws-accent);
+}
+
+.ws-page__title {
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+  letter-spacing: -0.025em;
+}
+
+.ws-page__desc {
+  margin-top: 0.7rem;
+  max-width: 42rem;
+  color: var(--ws-ink-soft);
+  font-size: 0.95rem;
+}
+
+/* ---------- 筛选条 ---------- */
+.ws-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1rem;
+  align-items: center;
+  padding-block: 1.1rem;
+  border-bottom: var(--ws-hair) solid var(--ws-line);
+  position: sticky;
+  top: 0;
+  background: var(--ws-paper);
+  z-index: 5;
+}
+
+.ws-filter__label {
+  font-size: 0.8rem;
+  color: var(--ws-ink-faint);
+  margin-right: -0.3rem;
+}
+
+.ws-input,
+.ws-select {
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--ws-ink);
+  background: var(--ws-surface);
+  border: var(--ws-hair) solid var(--ws-line);
+  border-radius: var(--ws-radius);
+  padding: 0.42rem 0.6rem;
+  min-height: 2.2rem;
+}
+
+.ws-input {
+  min-width: 15rem;
+  flex: 1 1 15rem;
+}
+
+.ws-input::placeholder {
+  color: var(--ws-ink-faint);
+}
+
+.ws-filter__count {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--ws-ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-reset {
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--ws-ink-soft);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--ws-line);
+  padding: 0 0 1px;
+  cursor: pointer;
+}
+
+.ws-reset:hover {
+  color: var(--ws-accent);
+  border-bottom-color: var(--ws-accent);
+}
+
+/* ---------- 条目列表 ---------- */
+.ws-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ws-item {
+  border-bottom: var(--ws-hair) solid var(--ws-line);
+  padding-block: 1.25rem;
+}
+
+.ws-item__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ws-item__title {
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.ws-item__title a {
+  text-decoration: none;
+}
+
+.ws-item__title a:hover {
+  text-decoration: underline;
+}
+
+.ws-item__summary {
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--ws-ink-soft);
+  line-height: 1.7;
+  max-width: 46rem;
+}
+
+.ws-item__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.2rem;
+  margin-top: 0.7rem;
+  font-size: 0.79rem;
+  color: var(--ws-ink-faint);
+  overflow-wrap: anywhere;
+}
+
+.ws-item__summary,
+.ws-item__title {
+  overflow-wrap: anywhere;
+}
+
+.ws-item__facts span b {
+  font-weight: 500;
+  color: var(--ws-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-tagset {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.ws-empty {
+  padding: 3rem 0;
+  color: var(--ws-ink-faint);
+  font-size: 0.92rem;
+}
+
+/* ---------- 学习工作台 ---------- */
+.ws-board {
+  display: grid;
+  gap: 0;
+  border-top: var(--ws-hair) solid var(--ws-line);
+}
+
+.ws-board__row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 9rem) 1fr auto;
+  gap: 0.4rem 1.5rem;
+  padding-block: 1rem;
+  border-bottom: var(--ws-hair) solid var(--ws-line);
+  font-size: 0.9rem;
+}
+
+.ws-board__key {
+  color: var(--ws-ink-faint);
+  font-size: 0.82rem;
+}
+
+.ws-board__val {
+  color: var(--ws-ink);
+}
+
+.ws-progress {
+  display: block;
+  height: 5px;
+  background: var(--ws-line-soft);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 0.5rem;
+  width: 100%;
+}
+
+.ws-progress__bar {
+  display: block;
+  height: 100%;
+  background: var(--ws-accent);
+}
+
+.ws-facts--tight {
+  margin-top: 0.3rem;
+}
+
+.ws-evidence {
+  margin-top: 0.55rem;
+}
+
+.ws-evidence__label {
+  color: var(--ws-ink-faint);
+  font-size: 0.82rem;
+}
+
+.ws-board--inset {
+  margin-top: 0.8rem;
+}
+
+.ws-step-done {
+  color: var(--ws-accent);
+}
+
+.ws-step-todo {
+  color: var(--ws-ink-faint);
+}
+
+.ws-step-text-done {
+  color: var(--ws-ink-faint);
+  text-decoration: line-through;
+}
+
+.ws-steps {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  color: var(--ws-ink-soft);
+}
+
+.ws-steps li {
+  display: flex;
+  gap: 0.55rem;
+}
+
+.ws-steps input {
+  margin-top: 0.35rem;
+  accent-color: var(--ws-accent);
+}
+
+@media (max-width: 640px) {
+  .ws-filter {
+    position: static;
+  }
+
+  .ws-filter__count {
+    margin-left: 0;
+  }
+
+  .ws-board__row {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}

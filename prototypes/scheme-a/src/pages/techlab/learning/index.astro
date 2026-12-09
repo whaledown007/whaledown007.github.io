@@ -1,0 +1,107 @@
+---
+import { getCollection } from 'astro:content';
+import PortalLayout from '../../../layouts/PortalLayout.astro';
+import '../../../styles/techlab.css';
+
+const learning = await getCollection('learning');
+const projects = await getCollection('projects');
+const projectName = new Map(projects.map((p) => [p.data.id, p.data.title]));
+
+const boards = learning.map((e) => e.data);
+const levelText: Record<string, string> = {
+  L1: 'L1 认知',
+  L2: 'L2 体验',
+  L3: 'L3 研读',
+  L4: 'L4 实践',
+  L5: 'L5 产品化',
+};
+---
+
+<PortalLayout
+  title="学习工作台 · TechLab"
+  description="当前项目、阶段目标、任务进度与阻塞项。"
+  active="techlab"
+>
+  <div class="ws-wrap ws-page" data-pagefind-body>
+    <div class="ws-page__head">
+      <p class="ws-page__crumb"><a href="/">WhaleSpace</a> / <a href="/techlab/">TechLab</a> / 学习工作台</p>
+      <h1 class="ws-page__title">学习工作台</h1>
+      <p class="ws-page__desc">
+        同一时期只保留一个主要深度项目，避免频繁切换。
+        进度按任务完成情况计算，未经运行验证的阶段不会标记为完成。
+      </p>
+    </div>
+
+    {
+      boards.map((b) => (
+        <section class="ws-section" aria-labelledby={`board-${b.id}`}>
+          <div class="ws-section__head">
+            <h2 class="ws-section__title" id={`board-${b.id}`}>
+              {b.title}
+            </h2>
+            <span class="ws-tagset">
+              <span class="ws-tag ws-tag--live">{levelText[b.level]}</span>
+              <span class="ws-tag">{projectName.get(b.projectId) ?? b.projectId}</span>
+            </span>
+          </div>
+
+          <div class="ws-board">
+            <div class="ws-board__row">
+              <span class="ws-board__key">阶段目标</span>
+              <span class="ws-board__val">
+                {b.goal}
+                <span
+                  class="ws-progress"
+                  role="progressbar"
+                  aria-valuenow={b.progress}
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-label="阶段进度"
+                >
+                  <span class="ws-progress__bar" style={`width:${b.progress}%`} />
+                </span>
+                <span class="ws-item__facts ws-facts--tight">
+                  <span>进度 <b>{b.progress}%</b></span>
+                  <span>开始 <b>{b.startedAt}</b></span>
+                </span>
+              </span>
+              <span />
+            </div>
+
+            <div class="ws-board__row">
+              <span class="ws-board__key">任务</span>
+              <span class="ws-board__val">
+                <ul class="ws-steps">
+                  {b.tasks.map((t) => (
+                    <li>
+                      <span aria-hidden="true" class={t.done ? 'ws-step-done' : 'ws-step-todo'}>
+                        {t.done ? '✓' : '○'}
+                      </span>
+                      <span class={t.done ? 'ws-step-text-done' : ''}>
+                        {t.text}
+                        <span class="sr-only">{t.done ? '（已完成）' : '（未完成）'}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </span>
+              <span />
+            </div>
+
+            <div class="ws-board__row">
+              <span class="ws-board__key">下一步</span>
+              <span class="ws-board__val">{b.nextAction}</span>
+              <span />
+            </div>
+
+            <div class="ws-board__row">
+              <span class="ws-board__key">阻塞</span>
+              <span class="ws-board__val">{b.blockers ?? '无'}</span>
+              <span />
+            </div>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</PortalLayout>

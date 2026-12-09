@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import PortalLayout from '../../../layouts/PortalLayout.astro';
+import '../../../styles/techlab.css';
+
+const entries = await getCollection('radar');
+const items = entries.map((e) => e.data).sort((a, b) => (a.date < b.date ? 1 : -1));
+
+const confidenceNote: Record<string, string> = {
+  '已核验': '亲自验证过的事实',
+  '未验证': '已知但未实测',
+  '推测': '基于现有信息的主观推断',
+};
+---
+
+<PortalLayout
+  title="技术雷达 · TechLab"
+  description="带证据与置信度的技术动态，区分已核验、未验证与推测。"
+  active="techlab"
+>
+  <div class="ws-wrap ws-page" data-pagefind-body>
+    <div class="ws-page__head">
+      <p class="ws-page__crumb"><a href="/">WhaleSpace</a> / <a href="/techlab/">TechLab</a> / 技术雷达</p>
+      <h1 class="ws-page__title">技术雷达</h1>
+      <p class="ws-page__desc">
+        只记录有证据的变化，不为凑数输出。每条都标注来源、采集日期与置信度，
+        并且允许存在「零条更新」的周期。
+      </p>
+    </div>
+
+    <ul class="ws-list">
+      {
+        items.map((r) => (
+          <li class="ws-item">
+            <div class="ws-item__top">
+              <h2 class="ws-item__title">
+                <a href={r.url} rel="noopener noreferrer" target="_blank">
+                  {r.title}
+                </a>
+              </h2>
+              <span class="ws-tagset">
+                {r.sample && <span class="ws-tag ws-tag--sample">示例数据</span>}
+                <span class="ws-tag">{r.kind}</span>
+                <span class="ws-tag ws-tag--live">{r.confidence}</span>
+              </span>
+            </div>
+            <p class="ws-item__summary">{r.summary}</p>
+            <div class="ws-item__facts">
+              <span>日期 <b>{r.date}</b></span>
+              <span>来源 <b>{r.source}</b></span>
+              <span>方向 <b>{r.direction}</b></span>
+            </div>
+            <p class="ws-item__summary ws-evidence">
+              <span class="ws-evidence__label">证据：</span>
+              {r.evidence}
+            </p>
+            <p class="ws-item__facts">
+              <span>{confidenceNote[r.confidence]}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</PortalLayout>

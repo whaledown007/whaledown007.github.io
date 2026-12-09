@@ -1,0 +1,14 @@
+# 本地工具与产物，不进入公开仓库
+node_modules/
+dist/
+.astro/
+
+# 本地 Skill 目录
+# 其中 web-design-guidelines 的封装文件来自未声明许可证的仓库（见其 PROVENANCE.md），
+# 依《建设需求》第 6 节与第 7 节约束，不得进入公开仓库。
+.dsh/
+
+# 原型隔离目录可按需单独纳入版本控制
+prototypes/*/node_modules/
+prototypes/*/dist/
+prototypes/*/.astro/

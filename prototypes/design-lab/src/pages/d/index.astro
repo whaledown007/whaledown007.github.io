@@ -1,0 +1,184 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import DNav from '../../components/DNav.astro';
+import DFooter from '../../components/DFooter.astro';
+import DRail from '../../components/DRail.astro';
+import WhaleArt from '../../components/WhaleArt.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Icon from '../../components/Icon.astro';
+import { brand, projects, radar, zones, stats } from '../../data-d';
+import '../../styles/d.css';
+
+const featured = projects.filter((p) => !p.sample).slice(0, 3);
+const news = radar.slice(0, 3);
+---
+
+<Lab title={`${brand.zh} ${brand.en} — 个人综合门户`} scheme="d">
+  <div class="d-root">
+    <DNav active="home" />
+
+    <!-- 首屏 -->
+    <section class="d-hero">
+      <div class="d-wrap d-hero__inner">
+        <div>
+          <p class="d-hero__kicker d-in d-in--1">{brand.en} · {brand.tagline}</p>
+          <h1 class="d-hero__title d-in d-in--1">
+            把开源技术，<br />变成自己的资产
+          </h1>
+          <p class="d-hero__sub d-in d-in--2">{brand.lede}</p>
+          <div class="d-hero__actions d-in d-in--3">
+            <a class="d-btn d-btn--solid" href="/d/techlab/">
+              进入 TechLab
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+            <a class="d-btn d-btn--ghost" href="#zones">浏览分区</a>
+          </div>
+        </div>
+        <div class="d-hero__art d-in d-in--2">
+          <WhaleArt />
+        </div>
+      </div>
+    </section>
+
+    <!-- 真实数据带 -->
+    <section class="d-stats" aria-label="站点内容概览">
+      <div class="d-wrap d-stats__grid">
+        {
+          stats.map((s) => (
+            <div class="d-stat">
+              <span class="d-stat__wm"><Icon name={s.icon} size={72} /></span>
+              <div class="d-stat__num">
+                {s.num}
+                <small>{s.unit}</small>
+              </div>
+              <div class="d-stat__label">{s.label}</div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 分区 -->
+    <section class="d-section" id="zones">
+      <div class="d-wrap d-section__grid">
+        <DRail
+          en="SECTIONS"
+          title="功能分区"
+          desc="每个分区有独立的导航与内容模型，互不依赖；新增分区不需要改动既有页面。"
+        />
+        <div class="d-grid-3">
+          {
+            zones.map((z) =>
+              z.status === 'live' ? (
+                <a class="d-card d-feature" href={z.href!}>
+                  <span class="d-card__cover">
+                    <svg viewBox="0 0 400 168" role="img" aria-label="TechLab 分区封面">
+                      <rect width="400" height="168" fill="transparent" />
+                      <g stroke="#7cb8ff" opacity="0.35" fill="none">
+                        <circle cx="300" cy="84" r="60" />
+                        <circle cx="300" cy="84" r="38" />
+                        <path d="M300 24v120M240 84h120" />
+                      </g>
+                      <path d="M300 84 L300 24 A60 60 0 0 1 330 32 Z" fill="#2dd4bf" opacity="0.4" />
+                      <text x="32" y="70" fill="#ffffff" font-size="26" font-weight="700" font-family="ui-sans-serif, 'PingFang SC', sans-serif">TechLab</text>
+                      <text x="32" y="98" fill="#9fc3ff" font-size="13" font-family="ui-monospace, Consolas, monospace" letter-spacing="2">EXPLORE · LEARN · BUILD</text>
+                      <text x="32" y="130" fill="#c9dcff" font-size="13" font-family="ui-sans-serif, 'PingFang SC', sans-serif">技术探索与学习分区</text>
+                    </svg>
+                  </span>
+                  <span class="d-card__body">
+                    <span class="d-card__title">
+                      {z.name}
+                      <span class="d-tag d-tag--live">已开放</span>
+                    </span>
+                    <span class="d-card__repo">{z.latin}</span>
+                    <span class="d-card__desc">{z.summary}</span>
+                  </span>
+                </a>
+              ) : (
+                <div class="d-card d-card--planned" aria-disabled="true">
+                  <span class="d-card__wm"><Icon name={z.id === 'about' ? 'whale' : 'book'} size={56} /></span>
+                  <span class="d-card__body">
+                    <span class="d-card__title">
+                      {z.name}
+                      <span class="d-tag d-tag--gray">筹备中</span>
+                    </span>
+                    <span class="d-card__repo">{z.latin}</span>
+                    <span class="d-card__desc">{z.summary}</span>
+                    <span class="d-card__foot">开放时间与内容范围待定</span>
+                  </span>
+                </div>
+              )
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 精选项目 -->
+    <section class="d-section d-section--band">
+      <div class="d-wrap d-section__grid">
+        <DRail
+          en="PROJECTS"
+          title="精选项目"
+          desc="来自项目资源库的真实收录，Star 数与采集时间一并记录。"
+          actionHref="/d/projects/"
+          actionLabel="全部项目"
+        />
+        <div class="d-grid-3">
+          {featured.map((p) => <ProjectCard p={p} />)}
+        </div>
+      </div>
+    </section>
+
+    <!-- 技术雷达 -->
+    <section class="d-section">
+      <div class="d-wrap d-section__grid">
+        <DRail
+          en="RADAR"
+          title="技术雷达"
+          desc="只记录有证据的变化，每条标注来源与置信度。"
+          actionHref="/d/techlab/#radar"
+          actionLabel="更多动态"
+        />
+        <div class="d-news">
+          {
+            news.map((n) => {
+              const [y, m, d] = n.date.split('-');
+              return (
+                <a class="d-news__item" href={n.url} rel="noopener noreferrer" target="_blank">
+                  <span class="d-news__date">
+                    <span class="d-news__day">{d}</span>
+                    <div class="d-news__ym">{y}-{m}</div>
+                  </span>
+                  <span>
+                    <h3 class="d-news__title">{n.title}</h3>
+                    <p class="d-news__desc">{n.summary}</p>
+                  </span>
+                  <span class="d-news__tags">
+                    <span class="d-tag">{n.kind}</span>
+                    <span class="d-tag d-tag--live">{n.confidence}</span>
+                  </span>
+                </a>
+              );
+            })
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 宣言横幅 -->
+    <section class="d-band">
+      <div class="d-wrap d-band__inner">
+        <div>
+          <p class="d-band__quote">「只记录真正读懂了、跑通了、改过的那几个。」</p>
+          <p class="d-band__note">
+            本站只放经确认可公开的内容；示例数据必有标注，未运行验证的项目明确标记。
+          </p>
+        </div>
+        <a class="d-btn d-btn--ghost" href="/d/techlab/">了解 TechLab</a>
+      </div>
+    </section>
+
+    <DFooter />
+  </div>
+</Lab>

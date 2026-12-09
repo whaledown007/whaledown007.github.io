@@ -1,0 +1,27 @@
+{
+  "id": "gh:jackyzha0/quartz",
+  "title": "Quartz",
+  "summary": "面向数字花园的整站生成器，双链、反向链接与关系图是核心能力；自有构建流水线，无法作为 Astro 子分区挂载。",
+  "ownerRepo": "jackyzha0/quartz",
+  "repoId": null,
+  "url": "https://github.com/jackyzha0/quartz",
+  "upstream": null,
+  "language": "TypeScript",
+  "license": "MIT",
+  "stars": 13683,
+  "starsCollectedAt": "2026-12-08",
+  "status": "候选",
+  "level": "L1",
+  "direction": "知识管理",
+  "tags": [
+    "knowledge-graph",
+    "backlinks",
+    "preact"
+  ],
+  "verifiedByRun": false,
+  "sample": false,
+  "updated": "2026-12-08",
+  "hue": 260,
+  "relatedNotes": [],
+  "slug": "quartz"
+}

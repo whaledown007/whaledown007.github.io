@@ -1,0 +1,16 @@
+{
+  "name": "whalespace",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "WhaleSpace（鲸屿空间）个人综合门户 · Phase 3 本地正式版本 · Astro + Starlight",
+  "scripts": {
+    "dev": "astro dev --port 4323",
+    "build": "astro build",
+    "preview": "astro preview --port 4323 --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "^7.4.14"
+  }
+}

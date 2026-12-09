@@ -1,0 +1,87 @@
+---
+import PortalLayout from '../layouts/PortalLayout.astro';
+import { site, modules } from '../config/modules';
+---
+
+<PortalLayout title={`${site.name} · ${site.zhName}`} active="home">
+  <section class="ws-wrap ws-hero">
+    <p class="ws-hero__kicker ws-enter">{site.tagline}</p>
+    <h1 class="ws-hero__title ws-enter">{site.zhName}</h1>
+    <p class="ws-hero__latin ws-enter">{site.name}</p>
+
+    <p class="ws-lede ws-enter">
+      把散落在 GitHub 上的开源技术，做成<strong>可验证、可复用的个人资产</strong>。
+      这里不追每日热榜，也不做项目搬运 —— 只记录真正读懂了、跑通了、改过的那几个。
+      当前开放第一个分区 <strong>TechLab</strong>，其余分区按需生长。
+    </p>
+
+    <div class="ws-meta">
+      <span>阶段 <b>{site.phase}</b></span>
+      <span>开放分区 <b>{modules.filter((m) => m.status === 'live').length} / {modules.length}</b></span>
+      <span>更新 <b>{site.updated}</b></span>
+      <span>构建 <b>Astro + Starlight</b></span>
+    </div>
+  </section>
+
+  <section class="ws-wrap ws-section" aria-labelledby="modules-heading">
+    <div class="ws-section__head">
+      <h2 class="ws-section__title" id="modules-heading">分区</h2>
+      <span class="ws-section__note">每个分区有独立的导航与内容模型，互不依赖</span>
+    </div>
+
+    <ul class="ws-index">
+      {
+        modules.map((m) => (
+          <li
+            class:list={['ws-index__row', m.status === 'planned' && 'ws-index__row--pending']}
+          >
+            {m.status === 'live' ? (
+              <a class="ws-index__link" href={m.path}>
+                <span class="ws-index__name">
+                  {m.name}
+                  <span>{m.latin}</span>
+                </span>
+                <span class="ws-index__desc">{m.summary}</span>
+                <span class="ws-index__state">
+                  <span class="ws-tag ws-tag--live">已开放</span>
+                </span>
+              </a>
+            ) : (
+              <div class="ws-index__link">
+                <span class="ws-index__name">
+                  {m.name}
+                  <span>{m.latin}</span>
+                </span>
+                <span class="ws-index__desc">{m.summary}</span>
+                <span class="ws-index__state">
+                  <span class="ws-tag">未开放</span>
+                </span>
+              </div>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="ws-wrap" aria-labelledby="now-heading">
+    <div class="ws-now">
+      <p class="ws-now__title" id="now-heading">这一轮在做</p>
+      <p>
+        Phase 2 原型验证：跑通「门户 → TechLab → 返回」的结构，
+        验证中文全文搜索、组合筛选、内容 schema 校验与深浅色一致性。
+        本页数据为少量真实公开仓库 + 明确标注的示例条目，不代表已完成的学习成果。
+      </p>
+    </div>
+  </section>
+
+  <section class="ws-wrap ws-section" aria-labelledby="boundary-heading">
+    <div class="ws-section__head">
+      <h2 class="ws-section__title" id="boundary-heading">公开边界</h2>
+    </div>
+    <p class="ws-lede ws-lede--small">
+      本站只放经确认可公开的内容。实习单位资料、未公开科研数据、私人笔记与凭证
+      不进入本仓库，也不进入构建产物与搜索索引 —— 仅靠页面隐藏不算隔离。
+    </p>
+  </section>
+</PortalLayout>

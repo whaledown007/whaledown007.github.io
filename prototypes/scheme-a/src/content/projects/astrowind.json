@@ -1,0 +1,23 @@
+{
+  "id": "gh:arthelokyo/astrowind",
+  "title": "AstroWind",
+  "summary": "面向落地页与博客的 Astro 模板，版式成熟，是「个人门户底座」的备选对照方案；本轮仅做元数据核验，未读源码。",
+  "ownerRepo": "arthelokyo/astrowind",
+  "repoId": null,
+  "url": "https://github.com/arthelokyo/astrowind",
+  "upstream": {
+    "ownerRepo": "onwidget/astrowind",
+    "url": "https://github.com/onwidget/astrowind"
+  },
+  "language": "Astro",
+  "license": "MIT",
+  "stars": 6174,
+  "starsCollectedAt": "2026-12-08",
+  "status": "候选",
+  "level": "L1",
+  "direction": "前端工程",
+  "tags": ["landing-page", "astro", "tailwind"],
+  "verifiedByRun": false,
+  "sample": false,
+  "updated": "2026-12-08"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "sample:demo-rag",
+  "title": "示例：检索增强问答脚手架",
+  "summary": "仅用于验证项目卡片、组合筛选与空状态布局的虚构条目，不是真实存在的仓库，也不代表已完成的学习成果。",
+  "ownerRepo": "example/sample-rag",
+  "repoId": null,
+  "url": "https://example.com/sample-rag",
+  "upstream": null,
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": null,
+  "starsCollectedAt": null,
+  "status": "待筛选",
+  "level": "L1",
+  "direction": "AI 应用",
+  "tags": [
+    "rag",
+    "示例数据"
+  ],
+  "verifiedByRun": false,
+  "sample": true,
+  "updated": "2026-12-08",
+  "hue": 330,
+  "relatedNotes": [],
+  "slug": "sample-rag"
+}

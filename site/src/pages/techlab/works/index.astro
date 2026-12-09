@@ -1,0 +1,71 @@
+---
+import PortalLayout from '../../../layouts/PortalLayout.astro';
+import DSectionNav from '../../../components/DSectionNav.astro';
+import { getCollection } from 'astro:content';
+import { getSiteStats } from '../../../lib/stats';
+import { site } from '../../../config/modules';
+
+const works = (await getCollection('works')).map((e) => e.data).sort((a, b) => (a.updated < b.updated ? 1 : -1));
+const projects = (await getCollection('projects')).map((e) => e.data);
+const stats = await getSiteStats();
+const realWorks = works.filter((w) => !w.sample);
+---
+
+<PortalLayout title={`成果展示 · TechLab — ${site.zhName}`} active="techlab">
+  <section class="d-subhero">
+    <div class="d-wrap">
+      <p class="d-crumb"><a href="/">首页</a> / <a href="/techlab/">TechLab</a> / 成果展示</p>
+      <h1 class="d-subhero__title">成果展示</h1>
+      <p class="d-subhero__sub">
+        只放真正跑通、测试过、能解释清楚改动的东西；每条写清上游来源、个人贡献边界与许可证声明。
+        当前 {stats.works.real} 条真实成果{stats.works.sample > 0 && `，另有 ${stats.works.sample} 条示例数据（不计入）`}。
+      </p>
+    </div>
+  </section>
+
+  <DSectionNav active="works" />
+
+  <section class="d-section d-section--tight">
+    <div class="d-wrap">
+      {
+        works.length === 0 ? (
+          <p class="d-empty">还没有可展示的成果。当前阶段以学习和验证为主。</p>
+        ) : (
+          works.map((w) => {
+            const up = projects.find((p) => p.id === w.upstreamProjectId);
+            return (
+              <div class="d-panelbox" style="margin-bottom:var(--sp-5)">
+                <h2 class="d-panelbox__title">
+                  {w.title}
+                  {w.sample && <span class="d-tag d-tag--warn">示例数据</span>}
+                </h2>
+                <div class="d-prose">
+                  <p>{w.summary}</p>
+                </div>
+                <dl class="d-fields" style="margin-top:var(--sp-4)">
+                  <div><dt>上游项目</dt><dd>{up ? <a href={`/techlab/projects/${up.slug}/`}>{up.title}</a> : (w.upstreamProjectId ?? '无')}</dd></div>
+                  <div><dt>演示</dt><dd>{w.demoUrl ? <a href={w.demoUrl} rel="noopener noreferrer" target="_blank">打开演示</a> : '暂无'}</dd></div>
+                  <div><dt>个人仓库</dt><dd>{w.personalRepo ? <a href={w.personalRepo} rel="noopener noreferrer" target="_blank">查看仓库</a> : '未登记'}</dd></div>
+                  <div><dt>改进目标</dt><dd>{w.changeGoal ?? '未登记'}</dd></div>
+                  <div><dt>测试结论</dt><dd>{w.testsSummary}</dd></div>
+                  <div><dt>测试基线</dt><dd>{w.testBaseline ?? '未登记'}</dd></div>
+                  <div><dt>个人贡献</dt><dd>{w.contribution}</dd></div>
+                  <div><dt>许可证声明</dt><dd>{w.licenseNotice}</dd></div>
+                  <div><dt>更新</dt><dd>{w.updated}</dd></div>
+                </dl>
+                {w.commits.length > 0 && (
+                  <ul class="d-commits">
+                    {w.commits.map((c) => <li>{c}</li>)}
+                  </ul>
+                )}
+              </div>
+            );
+          })
+        )
+      }
+      {realWorks.length === 0 && works.length > 0 && (
+        <p class="d-empty">真实成果仍为 0 条：上面列出的是用于验证页面结构的示例条目，不代表已完成的工作。</p>
+      )}
+    </div>
+  </section>
+</PortalLayout>

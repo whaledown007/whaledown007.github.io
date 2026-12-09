@@ -1,0 +1,14 @@
+---
+import { site } from '../config/modules';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="ws-footer">
+  <div class="ws-wrap ws-footer__inner">
+    <span>{site.name} · {site.zhName} © {year}</span>
+    <span>
+      静态构建于 GitHub Pages · <a href="/techlab/">TechLab</a>
+    </span>
+  </div>
+</footer>

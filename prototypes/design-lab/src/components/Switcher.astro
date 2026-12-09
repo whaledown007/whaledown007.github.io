@@ -1,0 +1,63 @@
+---
+/** 方案切换器：固定在右下，三个方案可互相跳转 */
+interface Props {
+  current: 'lab' | 'a' | 'b' | 'c' | 'd';
+}
+const { current } = Astro.props;
+const links = [
+  { id: 'lab', href: '/', label: '说明' },
+  { id: 'a', href: '/a/', label: 'A 声呐' },
+  { id: 'b', href: '/b/', label: 'B 期刊' },
+  { id: 'c', href: '/c/', label: 'C 极光' },
+  { id: 'd', href: '/d/', label: 'D 门户' },
+];
+---
+
+<nav class="lab-switcher" aria-label="切换视觉方案">
+  {
+    links.map((l) => (
+      <a
+        href={l.href}
+        class:list={['lab-switcher__link', current === l.id && 'is-current']}
+        aria-current={current === l.id ? 'page' : undefined}
+      >
+        {l.label}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .lab-switcher {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 50;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, Canvas 72%, transparent);
+    border: 1px solid color-mix(in srgb, CanvasText 18%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  }
+  .lab-switcher__link {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.78rem;
+    line-height: 1;
+    padding: 0.5rem 0.8rem;
+    border-radius: 999px;
+    text-decoration: none;
+    color: color-mix(in srgb, CanvasText 72%, transparent);
+    white-space: nowrap;
+  }
+  .lab-switcher__link:hover {
+    color: CanvasText;
+  }
+  .lab-switcher__link.is-current {
+    background: CanvasText;
+    color: Canvas;
+  }
+</style>

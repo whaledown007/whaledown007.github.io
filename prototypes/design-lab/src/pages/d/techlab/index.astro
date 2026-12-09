@@ -1,0 +1,141 @@
+---
+import Lab from '../../../layouts/Lab.astro';
+import DNav from '../../../components/DNav.astro';
+import DFooter from '../../../components/DFooter.astro';
+import DRail from '../../../components/DRail.astro';
+import ProjectCard from '../../../components/ProjectCard.astro';
+import Icon from '../../../components/Icon.astro';
+import { brand, projects, radar, techlabModules, learning } from '../../../data-d';
+import '../../../styles/d.css';
+
+const featured = projects.filter((p) => !p.sample).slice(0, 3);
+const news = radar.slice(0, 3);
+---
+
+<Lab title={`TechLab · 技术探索与学习 — ${brand.zh}`} scheme="d">
+  <div class="d-root">
+    <DNav active="techlab" />
+
+    <!-- 子页首屏：搜索导向 -->
+    <section class="d-subhero">
+      <div class="d-wrap">
+        <p class="d-crumb"><a href="/d/">首页</a> / TechLab</p>
+        <h1 class="d-subhero__title">TechLab · 技术探索与学习</h1>
+        <p class="d-subhero__sub">
+          按技术价值与学习目标筛选开源项目，记录从部署、读源码到二次开发的完整过程。
+        </p>
+        <form class="d-searchbar" action="/d/projects/" method="get" role="search">
+          <input type="search" name="q" placeholder="搜索项目名、仓库、标签或简介…" autocomplete="off" spellcheck="false" aria-label="搜索项目" />
+          <button type="submit" aria-label="搜索">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
+          </button>
+        </form>
+        <div class="d-hot">
+          <span>热门：</span>
+          <a href="/d/projects/?q=astro">Astro</a>
+          <a href="/d/projects/?q=pagefind">Pagefind</a>
+          <a href="/d/projects/?q=knowledge-graph">知识图谱</a>
+          <a href="/d/projects/?q=rag">RAG</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 五模块 -->
+    <section class="d-section" id="modules">
+      <div class="d-wrap d-section__grid">
+        <DRail
+          en="MODULES"
+          title="五个模块"
+          desc="雷达、台账、工作台、知识库与成果，各自独立组织内容。"
+        />
+        <div class="d-modgrid">
+          {
+            techlabModules.map((m) =>
+              m.href ? (
+                <a class="d-mod" href={m.href}>
+                  <span class="d-mod__icon"><Icon name={m.icon} size={22} /></span>
+                  <span class="d-mod__name">{m.name}</span>
+                  <span class="d-mod__desc">{m.desc}</span>
+                  <span class="d-mod__count">{m.count} {m.unit} →</span>
+                </a>
+              ) : (
+                <div class="d-mod">
+                  <span class="d-mod__icon"><Icon name={m.icon} size={22} /></span>
+                  <span class="d-mod__name">{m.name}</span>
+                  <span class="d-mod__desc">{m.desc}</span>
+                  <span class="d-mod__count">{m.count} {m.unit}</span>
+                </div>
+              )
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 当前在研（真实数据，仅出现在 TechLab 内） -->
+    <section class="d-section d-section--band" style="padding-block:var(--sp-7)">
+      <div class="d-wrap d-section__grid">
+        <DRail en="LEARNING" title="当前在研" desc="同一时期只保留一个主要深度项目。" />
+        <div class="d-learn">
+          <div class="d-learn__ring" style={`--p:${learning.progress}`} role="img" aria-label={`进度 ${learning.progress}%`}>
+            <b>{learning.progress}%</b>
+          </div>
+          <div>
+            <h3 class="d-learn__title">{learning.project} · {learning.task}</h3>
+            <p class="d-learn__meta">{learning.level} · 学习工作台同步</p>
+            <p class="d-learn__next">下一步：{learning.next}</p>
+          </div>
+          <span class="d-tag d-tag--live">进行中</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 精选项目 -->
+    <section class="d-section">
+      <div class="d-wrap d-section__grid">
+        <DRail
+          en="PROJECTS"
+          title="精选项目"
+          desc="真实收录的开源仓库，含许可证与采集时间。"
+          actionHref="/d/projects/"
+          actionLabel="进入资源库"
+        />
+        <div class="d-grid-3">
+          {featured.map((p) => <ProjectCard p={p} />)}
+        </div>
+      </div>
+    </section>
+
+    <!-- 雷达 -->
+    <section class="d-section d-section--band" id="radar">
+      <div class="d-wrap d-section__grid">
+        <DRail en="RADAR" title="最新雷达" desc="带证据与置信度的技术动态。" />
+        <div class="d-news">
+          {
+            news.map((n) => {
+              const [y, m, d] = n.date.split('-');
+              return (
+                <a class="d-news__item" href={n.url} rel="noopener noreferrer" target="_blank">
+                  <span class="d-news__date">
+                    <span class="d-news__day">{d}</span>
+                    <div class="d-news__ym">{y}-{m}</div>
+                  </span>
+                  <span>
+                    <h3 class="d-news__title">{n.title}</h3>
+                    <p class="d-news__desc">{n.summary}</p>
+                  </span>
+                  <span class="d-news__tags">
+                    <span class="d-tag">{n.kind}</span>
+                    <span class="d-tag d-tag--live">{n.confidence}</span>
+                  </span>
+                </a>
+              );
+            })
+          }
+        </div>
+      </div>
+    </section>
+
+    <DFooter />
+  </div>
+</Lab>

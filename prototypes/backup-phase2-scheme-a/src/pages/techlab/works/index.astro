@@ -1,0 +1,78 @@
+---
+import { getCollection } from 'astro:content';
+import PortalLayout from '../../../layouts/PortalLayout.astro';
+import '../../../styles/techlab.css';
+
+const works = await getCollection('works');
+const projects = await getCollection('projects');
+const projectName = new Map(projects.map((p) => [p.data.id, p.data.title]));
+
+const items = works.map((w) => w.data).sort((a, b) => (a.updated < b.updated ? 1 : -1));
+---
+
+<PortalLayout
+  title="成果展示 · TechLab"
+  description="二次开发、测试结论与个人贡献边界。"
+  active="techlab"
+>
+  <div class="ws-wrap ws-page" data-pagefind-body>
+    <div class="ws-page__head">
+      <p class="ws-page__crumb"><a href="/">WhaleSpace</a> / <a href="/techlab/">TechLab</a> / 成果展示</p>
+      <h1 class="ws-page__title">成果展示</h1>
+      <p class="ws-page__desc">
+        只放真正跑通、测试过、能解释清楚改动的东西。
+        每条都写清上游来源、个人贡献边界与许可证声明，不把他人代码冒充原创。
+      </p>
+    </div>
+
+    {
+      items.length === 0 ? (
+        <p class="ws-empty">还没有可展示的成果。当前阶段以学习和验证为主。</p>
+      ) : (
+        <ul class="ws-list">
+          {items.map((w) => (
+            <li class="ws-item">
+              <div class="ws-item__top">
+                <h2 class="ws-item__title">
+                  {w.demoUrl ? (
+                    <a href={w.demoUrl} rel="noopener noreferrer" target="_blank">
+                      {w.title}
+                    </a>
+                  ) : (
+                    w.title
+                  )}
+                </h2>
+                <span class="ws-tagset">
+                  {w.sample && <span class="ws-tag ws-tag--sample">示例数据</span>}
+                  {w.upstreamProjectId && (
+                    <span class="ws-tag">
+                      {projectName.get(w.upstreamProjectId) ?? w.upstreamProjectId}
+                    </span>
+                  )}
+                </span>
+              </div>
+              <p class="ws-item__summary">{w.summary}</p>
+              <div class="ws-board ws-board--inset">
+                <div class="ws-board__row">
+                  <span class="ws-board__key">测试</span>
+                  <span class="ws-board__val">{w.testsSummary}</span>
+                  <span />
+                </div>
+                <div class="ws-board__row">
+                  <span class="ws-board__key">个人贡献</span>
+                  <span class="ws-board__val">{w.contribution}</span>
+                  <span />
+                </div>
+                <div class="ws-board__row">
+                  <span class="ws-board__key">许可证</span>
+                  <span class="ws-board__val">{w.licenseNotice}</span>
+                  <span />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</PortalLayout>

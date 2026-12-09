@@ -1,0 +1,140 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import DRail from '../../components/DRail.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Icon from '../../components/Icon.astro';
+import { getCollection } from 'astro:content';
+import { getSiteStats } from '../../lib/stats';
+import { progressOf } from '../../lib/learning';
+import { site, techlabSections, featuredProjectSlugs } from '../../config/modules';
+
+const projects = (await getCollection('projects')).map((e) => e.data);
+const radar = (await getCollection('radar')).map((e) => e.data).sort((a, b) => (a.date < b.date ? 1 : -1));
+const learning = (await getCollection('learning')).map((e) => e.data);
+const stats = await getSiteStats();
+
+const counts: Record<string, { n: number; sample: number; unit: string }> = {
+  radar: { n: stats.radar.real, sample: stats.radar.sample, unit: '条动态' },
+  projects: { n: stats.projects.real, sample: stats.projects.sample, unit: '个项目' },
+  learning: { n: stats.learning.real, sample: stats.learning.sample, unit: '个在研' },
+  knowledge: { n: stats.notes.real, sample: stats.notes.sample, unit: '篇笔记' },
+  works: { n: stats.works.real, sample: stats.works.sample, unit: '条记录' },
+};
+
+const featured = featuredProjectSlugs
+  .map((slug) => projects.find((p) => p.slug === slug))
+  .filter(Boolean);
+const news = radar.filter((n) => !n.sample).slice(0, 3);
+const current = learning[0];
+const currentProject = current ? projects.find((p) => p.id === current.projectId) : null;
+const currentProgress = current ? progressOf(current.tasks) : 0;
+---
+
+<PortalLayout title={`TechLab · 技术探索与学习 — ${site.zhName}`} active="techlab">
+  <section class="d-subhero">
+    <div class="d-wrap">
+      <p class="d-crumb"><a href="/">首页</a> / TechLab</p>
+      <h1 class="d-subhero__title">TechLab · 技术探索与学习</h1>
+      <p class="d-subhero__sub">按技术价值与学习目标筛选开源项目，记录从部署、读源码到二次开发的完整过程。</p>
+      <form class="d-searchbar" action="/techlab/projects/" method="get" role="search">
+        <label class="d-sr-only" for="techlab-q">在项目资源库中搜索</label>
+        <input id="techlab-q" type="search" name="q" placeholder="搜索项目名、仓库、标签或简介…" autocomplete="off" spellcheck="false" />
+        <button type="submit" aria-label="在项目资源库中搜索">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
+        </button>
+      </form>
+      <div class="d-hot">
+        <span>热门：</span>
+        <a href="/techlab/projects/?q=astro">Astro</a>
+        <a href="/techlab/projects/?q=pagefind">Pagefind</a>
+        <a href="/techlab/projects/?q=knowledge-graph">知识图谱</a>
+        <a href="/techlab/projects/?q=rag">RAG</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="d-section" id="modules">
+    <div class="d-wrap d-section__grid">
+      <DRail en="MODULES" title="五个模块" desc="雷达、台账、工作台、知识库与成果，各自独立组织内容；计数只含真实条目。" />
+      <div class="d-modgrid">
+        {
+          techlabSections.map((m) => (
+            <a class="d-mod" href={m.href}>
+              <span class="d-mod__icon"><Icon name={m.icon} size={22} /></span>
+              <span class="d-mod__name">{m.name}</span>
+              <span class="d-mod__desc">{m.desc}</span>
+              <span class="d-mod__count">
+                {counts[m.id].n} {counts[m.id].unit} →
+                {counts[m.id].sample > 0 && <em class="d-mod__sample">另 {counts[m.id].sample} 示例</em>}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    current && (
+      <section class="d-section d-section--band d-section--tight">
+        <div class="d-wrap d-section__grid">
+          <DRail en="LEARNING" title="当前在研" desc="同一时期只保留一个主要深度项目；进度按任务完成比例自动计算。" actionHref="/techlab/learning/" actionLabel="工作台" />
+          <div class="d-learn">
+            <div class="d-learn__ring" style={`--p:${currentProgress}`} role="img" aria-label={`进度 ${currentProgress}%`}>
+              <b>{currentProgress}%</b>
+            </div>
+            <div>
+              <h3 class="d-learn__title">
+                {currentProject ? currentProject.title : current.projectId} · {current.title}
+              </h3>
+              <p class="d-learn__meta">
+                {current.level} · 开始于 {current.startedAt}
+                {!current.confirmedByUser && <span class="d-tag d-tag--warn">待本人确认</span>}
+              </p>
+              <p class="d-learn__next">下一步：{current.nextAction}</p>
+            </div>
+            <span class="d-tag d-tag--live">进行中</span>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="d-section">
+    <div class="d-wrap d-section__grid">
+      <DRail en="PROJECTS" title="精选项目" desc="真实收录的开源仓库，含许可证与采集时间。" actionHref="/techlab/projects/" actionLabel="进入资源库" />
+      <div class="d-grid-3">
+        {featured.map((p) => <ProjectCard p={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="d-section d-section--band" id="radar">
+    <div class="d-wrap d-section__grid">
+      <DRail en="RADAR" title="最新雷达" desc="带证据与置信度的技术动态。" actionHref="/techlab/radar/" actionLabel="全部动态" />
+      <div class="d-news">
+        {
+          news.map((n) => {
+            const [y, m, d] = n.date.split('-');
+            return (
+              <a class="d-news__item" href={n.url} rel="noopener noreferrer" target="_blank">
+                <span class="d-news__date">
+                  <span class="d-news__day">{d}</span>
+                  <span class="d-news__ym">{y}-{m}</span>
+                </span>
+                <div class="d-news__body">
+                  <h3 class="d-news__title">{n.title}</h3>
+                  <p class="d-news__desc">{n.summary}</p>
+                </div>
+                <span class="d-news__tags">
+                  <span class="d-tag">{n.kind}</span>
+                  <span class="d-tag d-tag--live">{n.confidence}</span>
+                </span>
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+</PortalLayout>

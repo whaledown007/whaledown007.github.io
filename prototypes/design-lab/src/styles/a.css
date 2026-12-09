@@ -1,0 +1,548 @@
+/* ============================================================
+   方案 A · 深空声呐（Abyssal Sonar）
+   暗色优先。主体是「鲸」的世界：深渊、声呐、坐标。
+   设计语言：坐标网格底图 + 玻璃面板 + 等宽数据标签。
+   刻意的选择：
+   - 网格只在首屏右半区可见，不是全屏墙纸（避免仪表盘俗套）
+   - 琥珀色只用于「已开放」状态点，面积 < 1%
+   - 声呐扫描是全页唯一持续动效，8s 一圈，可被打断
+   ============================================================ */
+
+.sa-root {
+  --sa-bg: #060b10;
+  --sa-bg2: #0a141b;
+  --sa-panel: rgba(148, 196, 215, 0.05);
+  --sa-panel-strong: rgba(148, 196, 215, 0.09);
+  --sa-line: rgba(126, 184, 204, 0.16);
+  --sa-ink: #dcebf2;
+  --sa-dim: #8ba6b4;
+  --sa-faint: #5d7582;
+  --sa-cyan: #39d5c0;
+  --sa-cyan-dim: rgba(57, 213, 192, 0.14);
+  --sa-blip: #ffb86b;
+  --sa-on-cyan: #03211d;
+
+  --sa-font: ui-sans-serif, -apple-system, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --sa-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas,
+    "JetBrains Mono", monospace;
+
+  color-scheme: dark;
+  background: var(--sa-bg);
+  color: var(--sa-ink);
+  font-family: var(--sa-font);
+  min-height: 100vh;
+}
+
+html[data-theme='light'] .sa-root {
+  --sa-bg: #eaf1f3;
+  --sa-bg2: #f4f8f9;
+  --sa-panel: rgba(255, 255, 255, 0.72);
+  --sa-panel-strong: #ffffff;
+  --sa-line: rgba(20, 60, 70, 0.16);
+  --sa-ink: #0d1b22;
+  --sa-dim: #47616c;
+  --sa-faint: #7b929b;
+  --sa-cyan: #0b7d70;
+  --sa-cyan-dim: rgba(11, 125, 112, 0.1);
+  --sa-blip: #b45309;
+  --sa-on-cyan: #ffffff;
+  color-scheme: light;
+}
+
+/* ---------- 底图：坐标网格 + 深渊渐变 ---------- */
+.sa-root::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, var(--sa-cyan-dim), transparent 60%),
+    linear-gradient(var(--sa-bg2), var(--sa-bg));
+}
+
+.sa-grid {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--sa-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--sa-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  opacity: 0.28;
+  mask-image: radial-gradient(720px 480px at 78% 22%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(720px 480px at 78% 22%, #000 0%, transparent 78%);
+}
+
+/* ---------- 骨架 ---------- */
+.sa-wrap {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 0 clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.sa-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1.4rem;
+  border-bottom: 1px solid var(--sa-line);
+}
+
+.sa-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  color: var(--sa-ink);
+}
+
+.sa-brand svg {
+  color: var(--sa-cyan);
+}
+
+.sa-brand__name {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sa-brand__coord {
+  font-family: var(--sa-mono);
+  font-size: 0.68rem;
+  color: var(--sa-faint);
+  letter-spacing: 0.04em;
+}
+
+.sa-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  font-size: 0.88rem;
+}
+
+.sa-nav a {
+  color: var(--sa-dim);
+  text-decoration: none;
+}
+
+.sa-nav a:hover {
+  color: var(--sa-cyan);
+}
+
+.sa-theme-btn {
+  font-family: var(--sa-mono);
+  font-size: 0.72rem;
+  padding: 0.4rem 0.7rem;
+  color: var(--sa-dim);
+  background: var(--sa-panel);
+  border: 1px solid var(--sa-line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.sa-theme-btn:hover {
+  color: var(--sa-cyan);
+  border-color: var(--sa-cyan);
+}
+
+.sa-theme-btn:focus-visible,
+.sa-nav a:focus-visible,
+.sa-module:focus-visible,
+.sa-chip:focus-visible {
+  outline: 2px solid var(--sa-cyan);
+  outline-offset: 2px;
+}
+
+/* ---------- 首屏：左文案 + 右声呐 ---------- */
+.sa-hero {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 2rem;
+  align-items: center;
+  min-height: min(66vh, 620px);
+  padding-block: clamp(2.5rem, 7vw, 4.5rem);
+}
+
+.sa-hero__coords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  font-family: var(--sa-mono);
+  font-size: 0.72rem;
+  color: var(--sa-faint);
+  margin-bottom: 1.6rem;
+}
+
+.sa-hero__coords b {
+  color: var(--sa-cyan);
+  font-weight: 500;
+}
+
+.sa-hero__title {
+  margin: 0;
+  font-size: clamp(2.8rem, 7.5vw, 4.8rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.sa-hero__title em {
+  font-style: normal;
+  color: var(--sa-cyan);
+}
+
+.sa-hero__latin {
+  margin: 0.7rem 0 0;
+  font-family: var(--sa-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.32em;
+  color: var(--sa-dim);
+}
+
+.sa-hero__lede {
+  margin: 1.6rem 0 0;
+  max-width: 32rem;
+  font-size: 1rem;
+  line-height: 1.9;
+  color: var(--sa-dim);
+}
+
+.sa-hero__lede strong {
+  color: var(--sa-ink);
+  font-weight: 600;
+}
+
+.sa-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 2rem;
+  font-family: var(--sa-mono);
+  font-size: 0.72rem;
+  color: var(--sa-faint);
+}
+
+.sa-hero__meta b {
+  color: var(--sa-dim);
+  font-weight: 500;
+}
+
+/* 声呐：全页唯一的持续动效 */
+.sa-sonar {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 380px;
+  margin-inline: auto;
+}
+
+.sa-sonar svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sa-sonar__sweep {
+  transform-origin: 100px 100px;
+  animation: sa-sweep 8s linear infinite;
+}
+
+@keyframes sa-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sa-sonar__blip {
+  animation: sa-blip 3s ease-in-out infinite;
+}
+
+.sa-sonar__blip--b {
+  animation-delay: 1.2s;
+}
+
+@keyframes sa-blip {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* ---------- 分区面板 ---------- */
+.sa-section {
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+  border-top: 1px solid var(--sa-line);
+}
+
+.sa-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+}
+
+.sa-section__title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.sa-section__title::before {
+  content: '◆ ';
+  color: var(--sa-cyan);
+  font-size: 0.7em;
+}
+
+.sa-section__note {
+  font-family: var(--sa-mono);
+  font-size: 0.7rem;
+  color: var(--sa-faint);
+}
+
+.sa-modules {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.sa-module {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.4rem 1.4rem;
+  align-items: center;
+  padding: 1.1rem 1.3rem;
+  background: var(--sa-panel);
+  border: 1px solid var(--sa-line);
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--sa-ink);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: border-color 160ms ease, background-color 160ms ease,
+    transform 160ms ease;
+}
+
+.sa-module:hover {
+  border-color: var(--sa-cyan);
+  background: var(--sa-panel-strong);
+  transform: translateX(4px);
+}
+
+.sa-module__id {
+  font-family: var(--sa-mono);
+  font-size: 0.68rem;
+  color: var(--sa-faint);
+  letter-spacing: 0.05em;
+}
+
+.sa-module__name {
+  font-weight: 600;
+  font-size: 1.02rem;
+}
+
+.sa-module__name span {
+  display: block;
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: var(--sa-dim);
+  margin-top: 0.1rem;
+}
+
+.sa-module__desc {
+  grid-column: 2;
+  font-size: 0.86rem;
+  line-height: 1.7;
+  color: var(--sa-dim);
+}
+
+.sa-module__state {
+  grid-row: 1;
+  grid-column: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--sa-mono);
+  font-size: 0.7rem;
+  color: var(--sa-faint);
+}
+
+.sa-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sa-faint);
+}
+
+.sa-dot--live {
+  background: var(--sa-blip);
+  box-shadow: 0 0 8px var(--sa-blip);
+  animation: sa-blip 2.6s ease-in-out infinite;
+}
+
+.sa-module--planned {
+  opacity: 0.62;
+  border-style: dashed;
+}
+
+.sa-module--planned:hover {
+  transform: none;
+  border-color: var(--sa-line);
+}
+
+/* ---------- TechLab 模块芯片 ---------- */
+.sa-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.sa-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.95rem;
+  border: 1px solid var(--sa-line);
+  border-radius: 8px;
+  background: var(--sa-panel);
+  color: var(--sa-ink);
+  font-size: 0.84rem;
+  text-decoration: none;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.sa-chip svg {
+  color: var(--sa-cyan);
+  flex: none;
+}
+
+.sa-chip small {
+  color: var(--sa-faint);
+  font-size: 0.72rem;
+}
+
+.sa-chip:hover {
+  border-color: var(--sa-cyan);
+  color: var(--sa-cyan);
+}
+
+/* ---------- 当前声呐接触（学习工作台摘要） ---------- */
+.sa-contact {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.4rem;
+  align-items: center;
+  padding: 1.4rem 1.6rem;
+  background: var(--sa-panel);
+  border: 1px solid var(--sa-line);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.sa-ring {
+  --p: 45;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--sa-cyan) calc(var(--p) * 1%), var(--sa-line) 0);
+  position: relative;
+}
+
+.sa-ring::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--sa-bg);
+}
+
+.sa-ring b {
+  position: relative;
+  font-family: var(--sa-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--sa-cyan);
+}
+
+.sa-contact__title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+
+.sa-contact__meta {
+  margin: 0.4rem 0 0;
+  font-family: var(--sa-mono);
+  font-size: 0.72rem;
+  color: var(--sa-faint);
+}
+
+.sa-contact__next {
+  margin: 0.7rem 0 0;
+  font-size: 0.86rem;
+  color: var(--sa-dim);
+  line-height: 1.7;
+}
+
+/* ---------- 页脚 ---------- */
+.sa-footer {
+  border-top: 1px solid var(--sa-line);
+  padding-block: 1.6rem 5rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-family: var(--sa-mono);
+  font-size: 0.7rem;
+  color: var(--sa-faint);
+}
+
+.sa-footer a {
+  color: var(--sa-dim);
+}
+
+/* ---------- 首屏入场：唯一一次编排动效 ---------- */
+@keyframes sa-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sa-in {
+  animation: sa-in 480ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.sa-in--1 { animation-delay: 40ms; }
+.sa-in--2 { animation-delay: 110ms; }
+.sa-in--3 { animation-delay: 180ms; }
+.sa-in--4 { animation-delay: 250ms; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 800px) {
+  .sa-hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .sa-sonar {
+    max-width: 260px;
+    order: -1;
+    margin-inline: 0;
+  }
+
+  .sa-module {
+    grid-template-columns: 1fr auto;
+  }
+
+  .sa-module__desc {
+    grid-column: 1 / -1;
+  }
+}

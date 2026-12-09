@@ -1,0 +1,585 @@
+/* ============================================================
+   方案 C · 极光座舱（Aurora Deck）
+   现代产品级：极光渐变光晕 + 磨砂玻璃卡片 + 圆角图标芯片。
+   刻意的选择：
+   - 渐变只在「光晕层」出现，文字与面板保持实色，避免整页发飘
+   - 玻璃卡片只用于真正的内容单元（分区、模块、当前项目），
+     尺寸与层级相关：TechLab 是大卡，筹备分区是小卡
+   - 动效全部响应用户动作（悬停），环境动效只有极光缓慢漂移
+   ============================================================ */
+
+.sc-root {
+  --sc-bg: #f4f6fb;
+  --sc-surface: rgba(255, 255, 255, 0.62);
+  --sc-surface-strong: rgba(255, 255, 255, 0.82);
+  --sc-ink: #131722;
+  --sc-ink2: #4d5566;
+  --sc-ink3: #8a92a3;
+  --sc-line: rgba(19, 23, 34, 0.09);
+  --sc-a1: #6366f1;
+  --sc-a2: #06b6d4;
+  --sc-a3: #34d399;
+  --sc-accent: #4f46e5;
+  --sc-shadow: 0 1px 2px rgba(19, 23, 34, 0.05), 0 12px 32px -12px rgba(19, 23, 34, 0.14);
+  --sc-shadow-hover: 0 2px 4px rgba(19, 23, 34, 0.06), 0 20px 44px -12px rgba(79, 70, 229, 0.22);
+  --sc-radius: 16px;
+
+  --sc-font: ui-sans-serif, -apple-system, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+
+  color-scheme: light;
+  background: var(--sc-bg);
+  color: var(--sc-ink);
+  font-family: var(--sc-font);
+  min-height: 100vh;
+}
+
+html[data-theme='dark'] .sc-root {
+  --sc-bg: #0a0d18;
+  --sc-surface: rgba(21, 27, 44, 0.58);
+  --sc-surface-strong: rgba(28, 35, 56, 0.78);
+  --sc-ink: #e8ecf6;
+  --sc-ink2: #a3adc2;
+  --sc-ink3: #6b7488;
+  --sc-line: rgba(232, 236, 246, 0.1);
+  --sc-accent: #818cf8;
+  --sc-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -12px rgba(0, 0, 0, 0.5);
+  --sc-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.4), 0 20px 48px -10px rgba(99, 102, 241, 0.35);
+  color-scheme: dark;
+}
+
+/* ---------- 极光背景：三层缓慢漂移的光晕 ---------- */
+.sc-aurora {
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 30% at 22% 18%, color-mix(in srgb, var(--sc-a1) 22%, transparent), transparent 70%),
+    radial-gradient(34% 28% at 78% 12%, color-mix(in srgb, var(--sc-a2) 20%, transparent), transparent 70%),
+    radial-gradient(42% 34% at 55% 85%, color-mix(in srgb, var(--sc-a3) 14%, transparent), transparent 70%);
+  filter: blur(10px);
+  animation: sc-drift 26s ease-in-out infinite alternate;
+}
+
+html[data-theme='dark'] .sc-aurora {
+  background:
+    radial-gradient(38% 30% at 22% 18%, color-mix(in srgb, var(--sc-a1) 32%, transparent), transparent 70%),
+    radial-gradient(34% 28% at 78% 12%, color-mix(in srgb, var(--sc-a2) 26%, transparent), transparent 70%),
+    radial-gradient(42% 34% at 55% 85%, color-mix(in srgb, var(--sc-a3) 18%, transparent), transparent 70%);
+}
+
+@keyframes sc-drift {
+  from {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(1.5%, 1.5%, 0) scale(1.04);
+  }
+}
+
+/* ---------- 骨架 ---------- */
+.sc-wrap {
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: 0 clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.sc-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  background: color-mix(in srgb, var(--sc-bg) 68%, transparent);
+  border-bottom: 1px solid var(--sc-line);
+}
+
+.sc-header__inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.85rem;
+}
+
+.sc-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: var(--sc-ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sc-brand svg {
+  color: var(--sc-accent);
+}
+
+.sc-brand small {
+  font-weight: 400;
+  color: var(--sc-ink3);
+  font-size: 0.76rem;
+}
+
+.sc-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+}
+
+.sc-nav a {
+  color: var(--sc-ink2);
+  text-decoration: none;
+  padding: 0.42rem 0.75rem;
+  border-radius: 999px;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.sc-nav a:hover {
+  color: var(--sc-ink);
+  background: color-mix(in srgb, var(--sc-ink) 6%, transparent);
+}
+
+.sc-theme-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-left: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--sc-line);
+  background: var(--sc-surface);
+  color: var(--sc-ink2);
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.sc-theme-btn:hover {
+  color: var(--sc-accent);
+  border-color: var(--sc-accent);
+}
+
+.sc-theme-btn:focus-visible,
+.sc-nav a:focus-visible,
+.sc-card:focus-visible,
+.sc-pill:focus-visible {
+  outline: 2px solid var(--sc-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 首屏 ---------- */
+.sc-hero {
+  text-align: center;
+  padding-block: clamp(3.5rem, 10vw, 6.5rem) clamp(2rem, 5vw, 3rem);
+}
+
+.sc-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--sc-line);
+  background: var(--sc-surface);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 0.76rem;
+  color: var(--sc-ink2);
+  margin-bottom: 1.6rem;
+}
+
+.sc-hero__badge i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sc-a2), var(--sc-a3));
+  font-style: normal;
+}
+
+.sc-hero__title {
+  margin: 0;
+  font-size: clamp(3rem, 9vw, 5.4rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.04;
+  background: linear-gradient(115deg, var(--sc-ink) 30%, var(--sc-accent) 72%, var(--sc-a2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-theme='dark'] .sc-hero__title {
+  background: linear-gradient(115deg, #f4f6ff 25%, var(--sc-accent) 65%, var(--sc-a2));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.sc-hero__latin {
+  margin: 0.9rem 0 0;
+  font-size: 0.85rem;
+  letter-spacing: 0.5em;
+  color: var(--sc-ink3);
+  font-weight: 500;
+}
+
+.sc-hero__lede {
+  margin: 1.7rem auto 0;
+  max-width: 34rem;
+  font-size: 1.02rem;
+  line-height: 1.9;
+  color: var(--sc-ink2);
+}
+
+.sc-hero__lede strong {
+  color: var(--sc-ink);
+  font-weight: 600;
+}
+
+.sc-hero__actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 2.2rem;
+  flex-wrap: wrap;
+}
+
+.sc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.sc-btn--primary {
+  color: #fff;
+  background: linear-gradient(120deg, var(--sc-a1), var(--sc-a2));
+  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--sc-a1) 55%, transparent);
+}
+
+.sc-btn--ghost {
+  color: var(--sc-ink);
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.sc-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sc-shadow-hover);
+}
+
+/* ---------- 分区卡片 ---------- */
+.sc-section {
+  padding-block: clamp(2.2rem, 6vw, 3.6rem);
+}
+
+.sc-section__head {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.sc-section__title {
+  margin: 0;
+  font-size: clamp(1.4rem, 3vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.sc-section__note {
+  margin-top: 0.5rem;
+  font-size: 0.86rem;
+  color: var(--sc-ink3);
+}
+
+.sc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.1rem;
+}
+
+.sc-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.6rem;
+  border-radius: var(--sc-radius);
+  border: 1px solid var(--sc-line);
+  background: var(--sc-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--sc-shadow);
+  text-decoration: none;
+  color: var(--sc-ink);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  overflow: hidden;
+}
+
+.sc-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sc-shadow-hover);
+  border-color: color-mix(in srgb, var(--sc-accent) 45%, transparent);
+}
+
+/* TechLab 是大卡：占满第一行 */
+.sc-card--main {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 1.6rem;
+  padding: 1.8rem 2rem;
+}
+
+.sc-card--main::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--sc-a1), var(--sc-a2), var(--sc-a3));
+}
+
+.sc-card__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--sc-a1), var(--sc-a2));
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--sc-a1) 60%, transparent);
+}
+
+.sc-card--main .sc-card__icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+}
+
+.sc-card__name {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sc-card--main .sc-card__name {
+  font-size: 1.3rem;
+}
+
+.sc-card__latin {
+  font-size: 0.74rem;
+  color: var(--sc-ink3);
+  margin-top: 0.15rem;
+  letter-spacing: 0.06em;
+}
+
+.sc-card__desc {
+  font-size: 0.87rem;
+  line-height: 1.7;
+  color: var(--sc-ink2);
+}
+
+.sc-card__state {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  color: var(--sc-ink3);
+}
+
+.sc-card__state i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sc-ink3);
+  font-style: normal;
+}
+
+.sc-card__state--live {
+  color: #059669;
+}
+
+.sc-card__state--live i {
+  background: linear-gradient(135deg, var(--sc-a2), var(--sc-a3));
+}
+
+html[data-theme='dark'] .sc-card__state--live {
+  color: #6ee7b7;
+}
+
+.sc-card--planned {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--sc-surface) 55%, transparent);
+}
+
+.sc-card--planned .sc-card__icon {
+  background: color-mix(in srgb, var(--sc-ink3) 22%, transparent);
+  color: var(--sc-ink3);
+  box-shadow: none;
+}
+
+/* ---------- TechLab 模块芯片 ---------- */
+.sc-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.sc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--sc-line);
+  background: var(--sc-surface);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--sc-ink);
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform 150ms ease, border-color 150ms ease;
+}
+
+.sc-pill svg {
+  color: var(--sc-accent);
+}
+
+.sc-pill small {
+  color: var(--sc-ink3);
+  font-weight: 400;
+  font-size: 0.74rem;
+}
+
+.sc-pill:hover {
+  transform: translateY(-2px);
+  border-color: var(--sc-accent);
+}
+
+/* ---------- 当前项目条 ---------- */
+.sc-now {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1.5rem 1.8rem;
+  border-radius: var(--sc-radius);
+  border: 1px solid var(--sc-line);
+  background: var(--sc-surface-strong);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--sc-shadow);
+}
+
+.sc-now__ring {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--sc-accent) calc(var(--p) * 1%), color-mix(in srgb, var(--sc-ink) 9%, transparent) 0);
+  position: relative;
+}
+
+.sc-now__ring::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--sc-surface-strong);
+}
+
+.sc-now__ring b {
+  position: relative;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--sc-accent);
+}
+
+.sc-now__body {
+  min-width: 0;
+}
+
+.sc-now__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.sc-now__meta {
+  margin: 0.3rem 0 0;
+  font-size: 0.78rem;
+  color: var(--sc-ink3);
+}
+
+.sc-now__next {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--sc-ink2);
+}
+
+/* ---------- 页脚 ---------- */
+.sc-footer {
+  margin-top: 2rem;
+  padding-block: 1.6rem 6rem;
+  border-top: 1px solid var(--sc-line);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--sc-ink3);
+}
+
+/* ---------- 入场：一次编排 ---------- */
+@keyframes sc-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sc-in {
+  animation: sc-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sc-in--1 { animation-delay: 60ms; }
+.sc-in--2 { animation-delay: 140ms; }
+.sc-in--3 { animation-delay: 220ms; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 720px) {
+  .sc-card--main {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sc-now {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sc-brand small {
+    display: none;
+  }
+}

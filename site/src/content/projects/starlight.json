@@ -1,0 +1,31 @@
+{
+  "id": "gh:withastro/starlight",
+  "title": "Starlight",
+  "summary": "Astro 官方文档站框架，内置 Pagefind 全文搜索、侧边栏、i18n 与无障碍基线，支持挂载到站内子路径。",
+  "ownerRepo": "withastro/starlight",
+  "repoId": null,
+  "url": "https://github.com/withastro/starlight",
+  "upstream": null,
+  "language": "TypeScript",
+  "license": "MIT",
+  "stars": 9715,
+  "starsCollectedAt": "2026-12-08",
+  "status": "深度学习",
+  "level": "L3",
+  "direction": "前端工程",
+  "tags": [
+    "docs",
+    "astro",
+    "search",
+    "i18n"
+  ],
+  "verifiedByRun": true,
+  "sample": false,
+  "updated": "2026-12-08",
+  "hue": 215,
+  "relatedNotes": [
+    "pagefind-chinese",
+    "astro-subpath"
+  ],
+  "slug": "starlight"
+}

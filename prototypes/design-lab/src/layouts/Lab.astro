@@ -1,0 +1,64 @@
+---
+import Switcher from '../components/Switcher.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  scheme: 'lab' | 'a' | 'b' | 'c' | 'd';
+}
+
+const { title, description = 'WhaleSpace 视觉方案实验室', scheme } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-scheme={scheme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // 主题初始化：优先读已保存的选择，否则跟随系统
+      (function () {
+        try {
+          var t = localStorage.getItem('ws-lab-theme');
+          if (t === 'light' || t === 'dark') {
+            document.documentElement.dataset.theme = t;
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="lab-skip" href="#main">跳到主要内容</a>
+    <main id="main">
+      <slot />
+    </main>
+    <Switcher current={scheme} />
+    <style is:global>
+      .lab-skip {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 100;
+        background: #000;
+        color: #fff;
+        padding: 0.5rem 1rem;
+      }
+      .lab-skip:focus {
+        left: 0.5rem;
+        top: 0.5rem;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </body>
+</html>

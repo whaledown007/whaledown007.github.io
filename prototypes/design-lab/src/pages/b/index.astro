@@ -1,0 +1,139 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Icon from '../../components/Icon.astro';
+import { site, modules, techlabSections, nowFocus } from '../../data';
+import '../../styles/b.css';
+
+const live = modules.filter((m) => m.status === 'live');
+---
+
+<Lab title={`方案 B · 研究期刊 — ${site.zhName}`} scheme="b">
+  <div class="sb-root">
+    <div class="sb-wrap">
+      <!-- 刊头 -->
+      <header class="sb-masthead">
+        <div class="sb-masthead__bar">
+          <span class="sb-masthead__brand">鲸屿空间</span>
+          <nav class="sb-masthead__nav" aria-label="站点导航">
+            {live.map((m) => <a href={m.path}>{m.name}</a>)}
+            <button class="sb-theme-btn" id="sb-theme" type="button">夜读</button>
+          </nav>
+        </div>
+        <hr class="sb-rule-double" />
+      </header>
+
+      <!-- 封面 -->
+      <section class="sb-cover">
+        <p class="sb-cover__issue">第一期 · 创刊号 · {site.updated}</p>
+        <h1 class="sb-cover__title">鲸屿空间</h1>
+        <div class="sb-cover__sub">
+          <span class="sb-cover__latin">WHALESPACE</span>
+          <span style="color:var(--sb-ink3);font-size:0.82rem">{site.tagline}</span>
+        </div>
+        <p class="sb-cover__lede">
+          {site.lede} 当前开放第一个分区 <strong>TechLab</strong>，其余分区按需生长。
+          本站所有内容均经确认可公开；示例数据必有标注。
+        </p>
+        <span class="sb-seal" aria-hidden="true">鲸</span>
+      </section>
+
+      <!-- 凡例 -->
+      <dl class="sb-colophon">
+        <div><dt>阶段</dt><dd>{site.phase}</dd></div>
+        <div><dt>开放分区</dt><dd>{live.length} / {modules.length}</dd></div>
+        <div><dt>构建</dt><dd>{site.stack}</dd></div>
+        <div><dt>更新</dt><dd>{site.updated}</dd></div>
+      </dl>
+
+      <!-- 目录 -->
+      <section class="sb-section" aria-labelledby="sb-toc">
+        <h2 class="sb-section__title" id="sb-toc">目录</h2>
+        <p class="sb-section__note">每个分区有独立的导航与内容模型，互不依赖。</p>
+        <ul class="sb-toc">
+          {
+            modules.map((m) => (
+              <li class:list={['sb-toc__item', m.status === 'live' ? 'sb-toc__item--live' : 'sb-toc__item--pending']}>
+                {m.status === 'live' ? (
+                  <a class="sb-toc__link" href={m.path}>
+                    <span class="sb-toc__name">{m.name}</span>
+                    <span class="sb-toc__latin">{m.latin}</span>
+                    <span class="sb-toc__leader" aria-hidden="true" />
+                    <span class="sb-toc__desc">{m.summary}</span>
+                    <span class="sb-toc__state">已开放</span>
+                  </a>
+                ) : (
+                  <span class="sb-toc__link">
+                    <span class="sb-toc__name">{m.name}</span>
+                    <span class="sb-toc__latin">{m.latin}</span>
+                    <span class="sb-toc__leader" aria-hidden="true" />
+                    <span class="sb-toc__desc">{m.summary}</span>
+                    <span class="sb-toc__state">筹备中</span>
+                  </span>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <!-- TechLab 栏目 -->
+      <section class="sb-section" aria-labelledby="sb-cols">
+        <h2 class="sb-section__title" id="sb-cols">本期栏目</h2>
+        <p class="sb-section__note">TechLab 的五个模块；同一套排版语言将由 Starlight 外壳继承。</p>
+        <div class="sb-columns">
+          {
+            techlabSections.map((s) => (
+              <a class="sb-col" href={`/techlab/${s.id}/`}>
+                <Icon name={s.icon} size={18} />
+                <span>
+                  <span class="sb-col__name">{s.name}</span>
+                  <div class="sb-col__summary">{s.summary}</div>
+                </span>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- 编辑手记 -->
+      <section class="sb-section" aria-labelledby="sb-note">
+        <div class="sb-note">
+          <h2 class="sb-note__title" id="sb-note">编辑手记</h2>
+          <p>
+            当前深度项目：<strong>{nowFocus.project}</strong> —— {nowFocus.task}（{nowFocus.level}）。
+            下一步：{nowFocus.next}。
+          </p>
+          <progress value={nowFocus.progress} max="100" aria-label={`当前进度 ${nowFocus.progress}%`} />
+        </div>
+      </section>
+
+      <!-- 页脚 -->
+      <footer class="sb-footer">
+        <span>{site.name} · {site.zhName} © 2026</span>
+        <span>本刊为静态站点 · 构建于 GitHub Pages · 无追踪脚本</span>
+      </footer>
+    </div>
+  </div>
+</Lab>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('sb-theme');
+    if (!btn) return;
+    var root = document.documentElement;
+    function current() {
+      return root.dataset.theme || 'light';
+    }
+    function paint(m) {
+      btn.textContent = m === 'dark' ? '日间' : '夜读';
+      btn.setAttribute('aria-label', m === 'dark' ? '切换到浅色模式' : '切换到深色模式');
+    }
+    paint(current());
+    btn.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('ws-lab-theme', next); } catch (e) {}
+      paint(next);
+    });
+  })();
+</script>

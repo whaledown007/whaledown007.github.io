@@ -1,0 +1,31 @@
+---
+import PortalLayout from '../layouts/PortalLayout.astro';
+import { site } from '../config/modules';
+---
+
+<PortalLayout title={`页面不存在 — ${site.zhName}`} description="请求的地址没有对应内容。" indexable={false}>
+  <section class="d-subhero">
+    <div class="d-wrap">
+      <p class="d-crumb"><a href="/">首页</a> / 404</p>
+      <h1 class="d-subhero__title">页面不存在</h1>
+      <p class="d-subhero__sub">这个地址没有对应的内容。可能是链接过期、路径拼写有误，或者这个分区还没有开放。</p>
+      <div class="d-hot">
+        <a href="/">回到 WhaleSpace 主站</a>
+        <a href="/techlab/">进入 TechLab 分区</a>
+        <a href="/techlab/knowledge/">去技术知识库</a>
+      </div>
+      <div class="d-hero__actions">
+        <button class="d-btn d-btn--solid" type="button" data-search-open>搜索全站</button>
+        <a class="d-btn d-btn--ghost" href="/techlab/projects/">浏览项目资源库</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="d-section d-section--tight">
+    <div class="d-wrap">
+      <p class="d-prose">
+        如果你确认链接来自本站，请把当前地址记下来反馈；本站只发布经确认可公开的内容，失效链接会被尽快修正。
+      </p>
+    </div>
+  </section>
+</PortalLayout>

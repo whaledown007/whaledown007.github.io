@@ -1,0 +1,130 @@
+/* ============================================================
+   Starlight 外壳 ↔ WhaleSpace token 映射
+   使 /techlab/knowledge/** 与主站共用同一套颜色 / 字体 / 间距。
+   Starlight 的明暗切换键与主站一致（html[data-theme] + starlight-theme）。
+   ============================================================ */
+
+:root {
+  --sl-font: var(--d-font);
+  --sl-font-mono: var(--d-mono);
+
+  --sl-color-bg: var(--d-bg);
+  --sl-color-bg-nav: var(--d-bg);
+  --sl-color-bg-sidebar: var(--d-bg);
+  --sl-color-bg-inline-code: var(--d-panel);
+
+  --sl-color-text: var(--d-ink);
+  --sl-color-text-accent: var(--d-blue);
+  --sl-color-text-invert: #ffffff;
+
+  --sl-color-white: var(--d-ink);
+  --sl-color-black: var(--d-bg);
+
+  --sl-color-gray-1: var(--d-ink);
+  --sl-color-gray-2: var(--d-ink-2);
+  --sl-color-gray-3: var(--d-ink-3);
+  --sl-color-gray-4: var(--d-ink-3);
+  --sl-color-gray-5: var(--d-line);
+  --sl-color-gray-6: var(--d-panel-2);
+  --sl-color-gray-7: var(--d-panel);
+
+  --sl-color-accent-low: var(--d-blue-soft);
+  --sl-color-accent: var(--d-blue);
+  --sl-color-accent-high: var(--d-blue-deep);
+
+  --sl-color-hairline: var(--d-line);
+  --sl-color-hairline-light: var(--d-panel-2);
+  --sl-color-hairline-shade: var(--d-line);
+
+  --sl-content-width: 50rem;
+  --sl-sidebar-width: 17rem;
+  --sl-text-base: 16px;
+}
+
+/* 正文与标题尺度向主站规范靠拢 */
+.sl-markdown-content {
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.content-panel h1 {
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+
+.sl-markdown-content h2 {
+  font-size: 22px;
+}
+
+.sl-markdown-content h3 {
+  font-size: 18px;
+}
+
+/* 导航与侧栏：去掉默认圆角卡片感，回到主站的细线语言 */
+.sidebar-pane {
+  border-inline-end: 1px solid var(--d-line);
+}
+
+site-search button[data-open-modal] {
+  border-radius: 6px;
+  border-color: var(--d-line);
+  background: var(--d-panel);
+}
+
+.header {
+  border-bottom: 1px solid var(--d-line);
+}
+
+/* 表格与代码块细线化 */
+.sl-markdown-content table {
+  border-collapse: collapse;
+}
+
+.sl-markdown-content :is(th, td) {
+  border-color: var(--d-line);
+}
+
+/* 侧栏当前项用主站蓝（浅色下用深一档，保证 4.5:1 以上） */
+.sidebar-content a[aria-current='page'] {
+  background: var(--d-blue-soft);
+  color: var(--d-blue-deep);
+}
+
+/* 品牌与导航：站名与主站一致，字号与主站 14px 辅助文字对齐 */
+.site-title {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.sidebar-content a {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.sidebar-content .group-label > span {
+  font-size: 13px;
+  color: var(--d-ink-2);
+}
+
+/* 搜索按钮与主站胶囊保持同一形状语言 */
+site-search button[data-open-modal] {
+  min-height: 40px;
+  border-radius: 999px;
+  padding-inline: 14px;
+}
+
+/* 正文长文本：避免超长 URL 撑破版心 */
+.sl-markdown-content {
+  overflow-wrap: break-word;
+}
+
+.sl-markdown-content :is(p, li) {
+  text-wrap: pretty;
+}
+
+/* 表格在窄屏可横向滚动而不是溢出整页 */
+.sl-markdown-content .expressive-code,
+.sl-markdown-content table {
+  max-width: 100%;
+  overflow-x: auto;
+}

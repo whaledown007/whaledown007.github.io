@@ -1,0 +1,20 @@
+{
+  "id": "gh:alshedivat/al-folio",
+  "title": "al-folio",
+  "summary": "学术个人主页模板，publications 与 CV 组织方式成熟；Jekyll 技术栈与本站不同源，中文检索能力不足，已淘汰。",
+  "ownerRepo": "alshedivat/al-folio",
+  "repoId": null,
+  "url": "https://github.com/alshedivat/al-folio",
+  "upstream": null,
+  "language": "HTML",
+  "license": "MIT",
+  "stars": 16417,
+  "starsCollectedAt": "2026-12-08",
+  "status": "淘汰",
+  "level": "L1",
+  "direction": "学术主页",
+  "tags": ["jekyll", "academic", "publications"],
+  "verifiedByRun": false,
+  "sample": false,
+  "updated": "2026-12-08"
+}

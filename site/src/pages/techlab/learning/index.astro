@@ -1,0 +1,83 @@
+---
+import PortalLayout from '../../../layouts/PortalLayout.astro';
+import DSectionNav from '../../../components/DSectionNav.astro';
+import { getCollection } from 'astro:content';
+import { progressOf } from '../../../lib/learning';
+import { site } from '../../../config/modules';
+
+const learning = (await getCollection('learning')).map((e) => e.data);
+const projects = (await getCollection('projects')).map((e) => e.data);
+const levelText: Record<string, string> = {
+  L1: 'L1 认知',
+  L2: 'L2 体验',
+  L3: 'L3 研读',
+  L4: 'L4 实践',
+  L5: 'L5 产品化',
+};
+---
+
+<PortalLayout title={`学习工作台 · TechLab — ${site.zhName}`} active="techlab">
+  <section class="d-subhero">
+    <div class="d-wrap">
+      <p class="d-crumb"><a href="/">首页</a> / <a href="/techlab/">TechLab</a> / 学习工作台</p>
+      <h1 class="d-subhero__title">学习工作台</h1>
+      <p class="d-subhero__sub">
+        同一时期只保留一个主要深度项目；进度按任务完成比例自动计算，未经运行验证的阶段不标记为完成。
+        标注「待本人确认」的记录由 AI 辅助整理，不能算作个人学习成果。
+      </p>
+    </div>
+  </section>
+
+  <DSectionNav active="learning" />
+
+  <section class="d-section d-section--tight">
+    <div class="d-wrap">
+      {
+        learning.map((b) => {
+          const proj = projects.find((p) => p.id === b.projectId);
+          const pct = progressOf(b.tasks);
+          const doneCount = b.tasks.filter((t) => t.done).length;
+          return (
+            <div class="d-panelbox" style="margin-bottom:var(--sp-5)">
+              <h2 class="d-panelbox__title">
+                {b.title}
+                <span class="d-tag">{levelText[b.level]}</span>
+                <span class="d-tag d-tag--live">进度 {pct}%</span>
+                {!b.confirmedByUser && <span class="d-tag d-tag--warn">待本人确认</span>}
+              </h2>
+              <div class="d-learn" style="box-shadow:none;border:0;padding:0">
+                <div class="d-learn__ring" style={`--p:${pct}`} role="img" aria-label={`进度 ${pct}%`}>
+                  <b>{pct}%</b>
+                </div>
+                <div>
+                  <p class="d-learn__meta">
+                    项目：{proj ? <a href={`/techlab/projects/${proj.slug}/`} style="color:var(--d-blue)">{proj.title}</a> : b.projectId}
+                    · 开始于 {b.startedAt} · 任务 {doneCount}/{b.tasks.length}
+                  </p>
+                  <p class="d-learn__next">阶段目标：{b.goal}</p>
+                  <ul class="d-tasks">
+                    {b.tasks.map((t) => (
+                      <li class={t.done ? 'is-done' : ''}>
+                        <i aria-hidden="true">{t.done ? '✓' : '○'}</i>
+                        <span>{t.text}<span class="d-sr-only">{t.done ? '（已完成）' : '（未完成）'}</span></span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="d-learn__next">下一步：{b.nextAction}</p>
+                  {b.blockers && <p class="d-learn__meta">阻塞：{b.blockers}</p>}
+                  {!b.confirmedByUser && (
+                    <p class="d-learn__meta">
+                      这条记录由 AI 在开发过程中整理；请本人复核任务与结论后，把 <code>confirmedByUser</code> 改为 true。
+                    </p>
+                  )}
+                </div>
+                <span />
+              </div>
+            </div>
+          );
+        })
+      }
+      {learning.length === 0 && <p class="d-empty">当前没有在研项目。</p>}
+    </div>
+  </section>
+</PortalLayout>

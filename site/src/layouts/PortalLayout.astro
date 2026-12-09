@@ -1,0 +1,87 @@
+---
+import '../styles/tokens.css';
+import '../styles/ui.css';
+import DNav from '../components/DNav.astro';
+import DFooter from '../components/DFooter.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import { site } from '../config/modules';
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: string;
+  /** 是否进入 Pagefind 索引；404 等页面应显式关闭 */
+  indexable?: boolean;
+}
+
+const {
+  title,
+  description = `${site.zhName}（${site.name}）——个人综合门户，首个分区为 TechLab。`,
+  active = '',
+  indexable = true,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1219" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={`${site.zhName} ${site.name}`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      // 与 Starlight 共用同一主题键；auto / 未设置时跟随系统偏好
+      (function () {
+        var root = document.documentElement;
+        var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        function stored() {
+          try {
+            return localStorage.getItem('starlight-theme');
+          } catch (e) {
+            return null;
+          }
+        }
+        function resolve() {
+          var t = stored();
+          if (t === 'light' || t === 'dark') return t;
+          return mq && mq.matches ? 'dark' : 'light';
+        }
+        function paint() {
+          root.dataset.theme = resolve();
+        }
+        paint();
+        if (mq && mq.addEventListener) {
+          mq.addEventListener('change', function () {
+            var t = stored();
+            if (t !== 'light' && t !== 'dark') paint();
+          });
+        }
+      })();
+    </script>
+  </head>
+  <body class="d-root">
+    <a class="d-skip" href="#main">跳到主要内容</a>
+    <DNav active={active} />
+    <main id="main" tabindex="-1" data-pagefind-body={indexable ? '' : undefined} data-pagefind-ignore={indexable ? undefined : ''}>
+      <slot />
+    </main>
+    <DFooter />
+    <SearchDialog />
+  </body>
+</html>

@@ -1,0 +1,52 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../config/modules';
+---
+
+<footer class="d-footer">
+  <div class="d-wrap d-footer__grid">
+    <div class="d-footer__brand">
+      <a class="d-logo" href="/">
+        <Icon name="whale" size={28} />
+        <span class="d-logo__zh">{site.zhName}</span>
+        <span class="d-logo__en">{site.name}</span>
+      </a>
+      <p>
+        个人综合门户。开源技术的探索、学习与二次开发记录于此；
+        私人笔记与未公开资料不进入本站。
+      </p>
+    </div>
+    <div class="d-footer__col">
+      <h2 class="d-footer__title">分区</h2>
+      <ul>
+        <li><a href="/techlab/">TechLab</a></li>
+        <li><span>关于（筹备中）</span></li>
+        <li><span>随笔（筹备中）</span></li>
+      </ul>
+    </div>
+    <div class="d-footer__col">
+      <h2 class="d-footer__title">TechLab</h2>
+      <ul>
+        <li><a href="/techlab/projects/">项目资源库</a></li>
+        <li><a href="/techlab/radar/">技术雷达</a></li>
+        <li><a href="/techlab/knowledge/">技术知识库</a></li>
+        <li><a href="/techlab/learning/">学习工作台</a></li>
+        <li><a href="/techlab/works/">成果展示</a></li>
+      </ul>
+    </div>
+    <div class="d-footer__col">
+      <h2 class="d-footer__title">外部链接</h2>
+      <ul>
+        <li><a href={site.github} rel="noopener noreferrer" target="_blank">GitHub</a></li>
+        <li><a href="https://github.com/withastro/starlight" rel="noopener noreferrer" target="_blank">Starlight</a></li>
+        <li><a href="https://pagefind.app/" rel="noopener noreferrer" target="_blank">Pagefind</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="d-legal">
+    <div class="d-wrap d-legal__inner">
+      <span>© 2026 {site.zhName} {site.name}</span>
+      <span>静态站点 · 无追踪脚本 · 内容以 Git 管理</span>
+    </div>
+  </div>
+</footer>

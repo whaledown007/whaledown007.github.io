@@ -1,0 +1,44 @@
+---
+import ProjectCover from './ProjectCover.astro';
+import type { Project } from '../data-d';
+
+interface Props {
+  p: Project;
+  cover?: boolean;
+}
+const { p, cover = true } = Astro.props;
+const fmt = (n: number) => n.toLocaleString('zh-CN');
+---
+
+<a
+  class="d-card"
+  href={p.url}
+  rel="noopener noreferrer"
+  target="_blank"
+  data-item
+  data-search={[p.title, p.ownerRepo, p.summary, p.direction, p.language, ...p.tags].join(' ').toLowerCase()}
+  data-status={p.status}
+  data-direction={p.direction}
+  data-sample={String(p.sample)}
+>
+  {cover && (
+    <span class="d-card__cover">
+      <ProjectCover letter={p.title.charAt(0)} hue={p.hue} label={p.ownerRepo} sample={p.sample} />
+    </span>
+  )}
+  <span class="d-card__body">
+    <span class="d-card__title">
+      {p.title}
+      {p.sample && <span class="d-tag d-tag--warn">示例</span>}
+    </span>
+    <span class="d-card__repo">{p.ownerRepo}</span>
+    <span class="d-card__desc">{p.summary}</span>
+    <span class="d-card__meta">
+      <span>★ <b>{p.stars === null ? '未采集' : fmt(p.stars)}</b>{p.starsCollectedAt && ` · ${p.starsCollectedAt}`}</span>
+      <span><b>{p.license}</b></span>
+      <span><b>{p.language}</b></span>
+      <span class="d-tag d-tag--gray">{p.status}</span>
+      <span class="d-tag">{p.level}</span>
+    </span>
+  </span>
+</a>

@@ -1,0 +1,142 @@
+---
+/**
+ * 项目封面：三级来源
+ * 1. 真实封面 coverImage（public/ 下的本地图片，必须带 alt）
+ * 2. 官方 Logo logo（public/ 下本地资源，schema 强制登记来源与授权）
+ * 3. 默认自绘封面：按 slug 哈希在三种母题间切换，避免所有卡片长得一样
+ * 全部资源本地化，无外链、无追踪。
+ */
+interface Props {
+  title: string;
+  slug: string;
+  ownerRepo: string;
+  hue?: number;
+  sample?: boolean;
+  coverImage?: string | null;
+  coverImageAlt?: string | null;
+  logo?: string | null;
+}
+
+const {
+  title,
+  slug,
+  ownerRepo,
+  hue = 215,
+  sample = false,
+  coverImage = null,
+  coverImageAlt = null,
+  logo = null,
+} = Astro.props;
+
+const accent = `hsl(${hue} 70% 45%)`;
+const accentSoft = `hsl(${hue} 70% 45% / 0.14)`;
+const accentFaint = `hsl(${hue} 70% 45% / 0.07)`;
+
+/** 稳定哈希：同一 slug 永远得到同一母题，新增项目不会打乱旧封面 */
+let hash = 2166136261;
+for (let i = 0; i < slug.length; i++) {
+  hash ^= slug.charCodeAt(i);
+  hash = Math.imul(hash, 16777619) >>> 0;
+}
+// 二次取模让相邻 slug 尽量落在不同母题，避免同屏三张卡长得一样
+const variant = (hash % 31) % 3;
+---
+
+{
+  coverImage ? (
+    <img
+      class="d-cover__img"
+      src={coverImage}
+      alt={coverImageAlt ?? `${title} 项目封面`}
+      width="800"
+      height="336"
+      loading="lazy"
+      decoding="async"
+    />
+  ) : logo ? (
+    <span class="d-cover__logo">
+      <img src={logo} alt={`${title} 官方 Logo`} width="96" height="96" loading="lazy" decoding="async" />
+      <span class="d-cover__logoLabel">OFFICIAL LOGO</span>
+    </span>
+  ) : (
+    <svg viewBox="0 0 400 168" role="img" aria-label={`${title} 默认封面`}>
+      <rect width="400" height="168" fill="var(--d-panel)" />
+
+      {variant === 0 && (
+        <g fill="none" stroke={accent} opacity="0.5">
+          <circle cx="312" cy="84" r="66" />
+          <circle cx="312" cy="84" r="44" />
+          <circle cx="312" cy="84" r="22" />
+          <path d="M312 8v152M236 84h152" stroke-opacity="0.45" />
+          <path d="M312 84 L312 18 A66 66 0 0 1 350 30 Z" fill={accentFaint} stroke="none" />
+        </g>
+      )}
+
+      {variant === 1 && (
+        <g>
+          <defs>
+            <pattern id={`dots-${slug}`} width="16" height="22" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.1" fill={accent} opacity="0.16" />
+            </pattern>
+          </defs>
+          <rect width="400" height="168" fill={`url(#dots-${slug})`} />
+          <path
+            d="M0 128 C 60 108, 110 148, 170 126 S 290 96, 400 122"
+            fill="none"
+            stroke={accent}
+            stroke-width="1.6"
+            opacity="0.55"
+          />
+          <path
+            d="M0 146 C 70 128, 130 164, 200 144 S 310 116, 400 142"
+            fill="none"
+            stroke={accent}
+            stroke-width="1.2"
+            opacity="0.28"
+          />
+        </g>
+      )}
+
+      {variant === 2 && (
+        <g>
+          <g stroke={accent} stroke-width="1" opacity="0.18" fill="none">
+            {Array.from({ length: 9 }).map((_, i) => (
+              <path d={`M${i * 48} 168 L${120 + i * 30} 0`} />
+            ))}
+          </g>
+          <circle cx="322" cy="58" r="34" fill={accentFaint} />
+          <circle cx="322" cy="58" r="22" fill="none" stroke={accent} opacity="0.45" />
+          <circle cx="352" cy="112" r="4" fill={accent} opacity="0.8" />
+          <circle cx="296" cy="126" r="2.5" fill={accent} opacity="0.6" />
+        </g>
+      )}
+
+      <rect x="24" y="34" width="88" height="88" rx="10" fill={accentSoft} />
+      <text
+        x="68"
+        y="96"
+        text-anchor="middle"
+        font-family="ui-monospace, Consolas, monospace"
+        font-size="50"
+        font-weight="700"
+        fill={accent}
+      >{title.slice(0, 1)}</text>
+      <text
+        x="132"
+        y="72"
+        font-family="ui-monospace, Consolas, monospace"
+        font-size="13"
+        fill="var(--d-ink-3)"
+        letter-spacing="2"
+      >{sample ? 'SAMPLE DATA' : 'OPEN SOURCE'}</text>
+      <text
+        x="132"
+        y="100"
+        font-family="ui-sans-serif, 'PingFang SC', 'Microsoft YaHei', sans-serif"
+        font-size="17"
+        font-weight="600"
+        fill="var(--d-ink-2)"
+      >{ownerRepo}</text>
+    </svg>
+  )
+}

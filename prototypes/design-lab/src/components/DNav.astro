@@ -1,0 +1,81 @@
+---
+import Icon from './Icon.astro';
+import { brand } from '../data-d';
+
+interface Props {
+  active?: 'home' | 'techlab' | 'projects' | 'about' | 'notes';
+}
+const { active = '' } = Astro.props;
+
+const links = [
+  { id: 'home', href: '/d/', label: '首页' },
+  { id: 'techlab', href: '/d/techlab/', label: 'TechLab' },
+  { id: 'about', href: null, label: '关于' },
+  { id: 'notes', href: null, label: '随笔' },
+];
+---
+
+<div class="d-util">
+  <div class="d-wrap d-util__inner">
+    <span>{brand.tagline} · 内容均经确认可公开</span>
+    <span class="d-util__right">
+      <a href={brand.github} rel="noopener noreferrer" target="_blank">GitHub</a>
+      <button class="d-theme-btn" id="d-theme" type="button">深色模式</button>
+    </span>
+  </div>
+</div>
+
+<header class="d-nav">
+  <div class="d-wrap d-nav__inner">
+    <a class="d-logo" href="/d/">
+      <Icon name="whale" size={30} />
+      <span class="d-logo__zh">{brand.zh}</span>
+      <span class="d-logo__en">{brand.en}</span>
+    </a>
+    <nav class="d-nav__links" aria-label="主导航">
+      {
+        links.map((l) =>
+          l.href ? (
+            <a href={l.href} aria-current={active === l.id ? 'page' : undefined}>
+              {l.label}
+            </a>
+          ) : (
+            <span style="color:var(--d-ink-3);cursor:default" title="筹备中">
+              {l.label}
+            </span>
+          )
+        )
+      }
+    </nav>
+    <div class="d-nav__actions">
+      <a class="d-searchpill" href="/d/projects/">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.8-3.8" />
+        </svg>
+        搜索项目
+      </a>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('d-theme');
+    if (!btn) return;
+    var root = document.documentElement;
+    function current() {
+      return root.dataset.theme || 'light';
+    }
+    function paint(m) {
+      btn.textContent = m === 'dark' ? '浅色模式' : '深色模式';
+    }
+    paint(current());
+    btn.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('ws-lab-theme', next); } catch (e) {}
+      paint(next);
+    });
+  })();
+</script>

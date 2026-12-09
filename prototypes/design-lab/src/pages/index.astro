@@ -1,0 +1,168 @@
+---
+import Lab from '../layouts/Lab.astro';
+import { schemes, site } from '../data';
+---
+
+<Lab title={`视觉方案实验室 — ${site.zhName}`} scheme="lab">
+  <div class="lab-root">
+    <div class="lab-wrap">
+      <p class="lab-kicker">WhaleSpace · Phase 2b 视觉方案</p>
+      <h1 class="lab-title">三个方向，三种气质</h1>
+      <p class="lab-lede">
+        同一套内容与信息架构，三种截然不同的视觉语言。请逐一打开体验——
+        包括深色/浅色切换（右上角）与窄屏效果。所有方案均保留原型的全部信息层级：
+        品牌、分区索引、TechLab 模块入口、当前学习项目与公开边界。
+      </p>
+
+      <div class="lab-grid">
+        <a class="lab-card lab-card--d" href="/d/">
+          <span class="lab-card__tag">方案 D · 本轮重点</span>
+          <span class="lab-card__name">深蓝门户</span>
+          <span class="lab-card__latin">Deepwater Portal</span>
+          <span class="lab-card__character">宽屏科技门户 · 统一字号规范 · 含 TechLab 首页与项目资源库</span>
+          <span class="lab-card__brief">参考汇川技术官网的成熟门户结构：吸顶导航、深蓝首屏、左栏分区版式、图版卡片与站点地图页脚。</span>
+        </a>
+        {
+          schemes.map((s) => (
+            <a class="lab-card" href={s.path}>
+              <span class="lab-card__tag">方案 {s.id.toUpperCase()}</span>
+              <span class="lab-card__name">{s.name}</span>
+              <span class="lab-card__latin">{s.latin}</span>
+              <span class="lab-card__character">{s.character}</span>
+              <span class="lab-card__brief">{s.brief}</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <section class="lab-note">
+        <h2>如何评判</h2>
+        <ul>
+          <li>第一眼是否就感到「这是鲸屿空间」，而不是任何一个模板站；</li>
+          <li>TechLab 五个模块的入口在你喜欢的方案里是否足够清晰；</li>
+          <li>深色与浅色是否都愿意长期使用；</li>
+          <li>想象「关于」「随笔」等新分区加入时，这套语言是否还成立。</li>
+        </ul>
+        <p>
+          原架构原型（方案验证用）仍在 <code>http://localhost:4321/</code> 运行，不受影响。
+        </p>
+      </section>
+    </div>
+  </div>
+</Lab>
+
+<style>
+  .lab-root {
+    min-height: 100vh;
+    background: #0e1116;
+    color: #e6e9ee;
+    font-family: ui-sans-serif, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
+  .lab-wrap {
+    max-width: 52rem;
+    margin-inline: auto;
+    padding: clamp(2.5rem, 8vw, 5rem) clamp(1.25rem, 4vw, 2rem) 6rem;
+  }
+  .lab-kicker {
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    color: #7d8794;
+    margin: 0 0 1rem;
+  }
+  .lab-title {
+    margin: 0;
+    font-size: clamp(2rem, 5.5vw, 3rem);
+    letter-spacing: -0.03em;
+    font-weight: 800;
+  }
+  .lab-lede {
+    margin: 1.2rem 0 0;
+    max-width: 40rem;
+    line-height: 1.9;
+    color: #a9b2bd;
+    font-size: 0.95rem;
+  }
+  .lab-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-top: 2.6rem;
+  }
+  .lab-card--d {
+    grid-column: 1 / -1;
+    border-color: rgba(57, 213, 192, 0.45);
+    background: linear-gradient(140deg, rgba(10, 108, 255, 0.12), rgba(18, 181, 165, 0.08));
+  }
+  .lab-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.3rem 1.3rem 1.5rem;
+    border-radius: 14px;
+    border: 1px solid rgba(230, 233, 238, 0.1);
+    background: rgba(230, 233, 238, 0.04);
+    text-decoration: none;
+    color: inherit;
+    transition: transform 160ms ease, border-color 160ms ease;
+  }
+  .lab-card:hover {
+    transform: translateY(-3px);
+    border-color: #39d5c0;
+  }
+  .lab-card__tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: #39d5c0;
+    font-family: ui-monospace, monospace;
+  }
+  .lab-card__name {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-top: 0.4rem;
+  }
+  .lab-card__latin {
+    font-size: 0.72rem;
+    color: #7d8794;
+    font-family: ui-monospace, monospace;
+    letter-spacing: 0.08em;
+  }
+  .lab-card__character {
+    font-size: 0.8rem;
+    color: #c3cad3;
+    margin-top: 0.8rem;
+    line-height: 1.6;
+  }
+  .lab-card__brief {
+    font-size: 0.8rem;
+    color: #8b95a1;
+    line-height: 1.7;
+  }
+  .lab-note {
+    margin-top: 3rem;
+    border-top: 1px solid rgba(230, 233, 238, 0.1);
+    padding-top: 1.6rem;
+    font-size: 0.88rem;
+    color: #a9b2bd;
+  }
+  .lab-note h2 {
+    font-size: 1rem;
+    margin: 0 0 0.8rem;
+    color: #e6e9ee;
+  }
+  .lab-note ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    line-height: 2;
+  }
+  .lab-note code {
+    background: rgba(230, 233, 238, 0.08);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.82em;
+  }
+  @media (max-width: 720px) {
+    .lab-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

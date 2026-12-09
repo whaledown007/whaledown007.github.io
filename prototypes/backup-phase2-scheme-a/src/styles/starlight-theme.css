@@ -1,0 +1,76 @@
+@import './tokens.css';
+
+/* ============================================================
+   把 WhaleSpace token 映射到 Starlight 的 --sl-* 变量。
+   目的：分区页面复用同一套颜色与字体，避免主站与 TechLab 视觉割裂。
+   Starlight 用 html[data-theme] 控制明暗，与 tokens.css 的键一致，
+   因此同一个切换状态可以同时驱动门户与分区。
+   ============================================================ */
+
+:root {
+  --sl-font: var(--ws-font);
+  --sl-font-mono: var(--ws-mono);
+
+  --sl-color-bg: var(--ws-paper);
+  --sl-color-bg-nav: var(--ws-paper);
+  --sl-color-bg-sidebar: var(--ws-paper);
+  --sl-color-bg-inline-code: var(--ws-surface);
+
+  --sl-color-text: var(--ws-ink);
+  --sl-color-text-accent: var(--ws-accent);
+  --sl-color-text-invert: var(--ws-on-accent);
+
+  --sl-color-white: var(--ws-ink);
+  --sl-color-black: var(--ws-paper);
+
+  --sl-color-gray-1: var(--ws-ink);
+  --sl-color-gray-2: var(--ws-ink-soft);
+  --sl-color-gray-3: var(--ws-ink-faint);
+  --sl-color-gray-4: var(--ws-ink-faint);
+  --sl-color-gray-5: var(--ws-line);
+  --sl-color-gray-6: var(--ws-line-soft);
+  --sl-color-gray-7: var(--ws-surface);
+
+  --sl-color-accent-low: var(--ws-accent-soft);
+  --sl-color-accent: var(--ws-accent);
+  --sl-color-accent-high: var(--ws-accent);
+
+  --sl-color-hairline: var(--ws-line);
+  --sl-color-hairline-light: var(--ws-line-soft);
+  --sl-color-hairline-shade: var(--ws-line);
+
+  --sl-content-width: 48rem;
+  --sl-sidebar-width: 17rem;
+}
+
+/* 站点标题：与门户 wordmark 的排版语言一致 */
+.site-title {
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+/* 侧边栏：去掉圆角与阴影的「卡片感」，回到纸面排线 */
+.sidebar-pane {
+  border-inline-end: 1px solid var(--ws-line);
+}
+
+/* 搜索框与门户输入控件同形 */
+site-search button[data-open-modal] {
+  border-radius: var(--ws-radius);
+  border-color: var(--ws-line);
+  background: var(--ws-surface);
+}
+
+/* 代码块与表格：细线，不用大面积圆角 */
+.sl-markdown-content table {
+  border-collapse: collapse;
+}
+
+.sl-markdown-content :is(th, td) {
+  border-color: var(--ws-line);
+}
+
+/* 顶级标题避免过大，和门户的尺度靠拢 */
+.content-panel h1 {
+  letter-spacing: -0.025em;
+}

@@ -1,0 +1,469 @@
+/* ============================================================
+   方案 B · 研究期刊（Field Journal）
+   浅色优先。主体是「研究者的手账 / 一期自出版物」。
+   设计语言：宋体刊头 + 双细线刊规 + 目录点线 + 朱红印章。
+   刻意的选择：
+   - 中文标题用宋体（系统宋体栈，无网络字体），与 A/C 的黑体形成根本差异
+   - 印章是唯一的装饰物，也是品牌符号：朱红方印，微旋转
+   - 分区索引用「目录」而非卡片或面板，点线跟随内容是真实的页序
+   - 几乎无动效，唯一的动效是链接的下划线「洇开」
+   ============================================================ */
+
+.sb-root {
+  --sb-paper: #fafaf5;
+  --sb-paper2: #f3f2ea;
+  --sb-ink: #17191d;
+  --sb-ink2: #4b4f55;
+  --sb-ink3: #8a8d91;
+  --sb-rule: #d8d5c9;
+  --sb-rule2: #e6e4d8;
+  --sb-seal: #b03a2e;
+  --sb-seal-soft: rgba(176, 58, 46, 0.07);
+  --sb-accent: #1f4e5f;
+
+  --sb-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC",
+    "STSong", "SimSun", serif;
+  --sb-sans: ui-sans-serif, -apple-system, "PingFang SC", "Microsoft YaHei",
+    "Noto Sans SC", sans-serif;
+  --sb-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  color-scheme: light;
+  background: var(--sb-paper);
+  color: var(--sb-ink);
+  font-family: var(--sb-sans);
+  min-height: 100vh;
+}
+
+html[data-theme='dark'] .sb-root {
+  --sb-paper: #17191c;
+  --sb-paper2: #1e2125;
+  --sb-ink: #e9e5d8;
+  --sb-ink2: #a9a698;
+  --sb-ink3: #6f6d63;
+  --sb-rule: #33362f;
+  --sb-rule2: #2a2d28;
+  --sb-seal: #d4655a;
+  --sb-seal-soft: rgba(212, 101, 90, 0.12);
+  --sb-accent: #7fb8c9;
+  color-scheme: dark;
+}
+
+/* 纸面纤维感：极淡的双向排线，距离产生纸纹而非网格 */
+.sb-root::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(to bottom, var(--sb-rule2) 1px, transparent 1px);
+  background-size: 100% 34px;
+  opacity: 0.3;
+}
+
+.sb-wrap {
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 0 clamp(1.25rem, 5vw, 2rem);
+}
+
+/* ---------- 刊头 ---------- */
+.sb-masthead {
+  padding-top: 1.8rem;
+}
+
+.sb-masthead__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: 0.78rem;
+  color: var(--sb-ink3);
+  padding-bottom: 0.7rem;
+}
+
+.sb-masthead__bar a {
+  color: inherit;
+}
+
+.sb-masthead__brand {
+  font-family: var(--sb-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--sb-ink);
+  letter-spacing: 0.35em;
+}
+
+.sb-masthead__nav {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.sb-theme-btn {
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--sb-ink3);
+  background: none;
+  border: 1px solid var(--sb-rule);
+  border-radius: 2px;
+  padding: 0.25rem 0.55rem;
+  cursor: pointer;
+}
+
+.sb-theme-btn:hover {
+  color: var(--sb-seal);
+  border-color: var(--sb-seal);
+}
+
+.sb-theme-btn:focus-visible,
+.sb-root a:focus-visible {
+  outline: 2px solid var(--sb-seal);
+  outline-offset: 2px;
+}
+
+/* 双细线刊规：上粗下细，是期刊的经典书口 */
+.sb-rule-double {
+  border: 0;
+  border-top: 2.5px solid var(--sb-ink);
+  border-bottom: 0.75px solid var(--sb-ink);
+  height: 3px;
+  margin: 0;
+}
+
+/* ---------- 封面 ---------- */
+.sb-cover {
+  position: relative;
+  padding-block: clamp(2.8rem, 8vw, 4.8rem) clamp(2rem, 5vw, 3rem);
+}
+
+.sb-cover__issue {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-family: var(--sb-serif);
+  font-size: 0.85rem;
+  color: var(--sb-ink3);
+  letter-spacing: 0.2em;
+  margin-bottom: 1.6rem;
+}
+
+.sb-cover__issue::after {
+  content: '';
+  flex: 1;
+  border-top: 0.75px solid var(--sb-rule);
+}
+
+.sb-cover__title {
+  margin: 0;
+  font-family: var(--sb-serif);
+  font-size: clamp(3rem, 9vw, 5.2rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.12;
+  color: var(--sb-ink);
+}
+
+.sb-cover__sub {
+  margin: 1.1rem 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.sb-cover__latin {
+  font-size: 0.8rem;
+  letter-spacing: 0.42em;
+  color: var(--sb-ink3);
+  font-family: var(--sb-mono);
+}
+
+.sb-cover__lede {
+  margin: 1.8rem 0 0;
+  max-width: 33rem;
+  font-family: var(--sb-serif);
+  font-size: 1.02rem;
+  line-height: 2.1;
+  color: var(--sb-ink2);
+  text-align: justify;
+}
+
+.sb-cover__lede strong {
+  color: var(--sb-ink);
+}
+
+/* 印章：唯一的装饰物 */
+.sb-seal {
+  position: absolute;
+  top: clamp(3rem, 8vw, 4.6rem);
+  right: clamp(0.2rem, 2vw, 1rem);
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  background: var(--sb-seal);
+  color: #fdf7f2;
+  font-family: var(--sb-serif);
+  font-weight: 900;
+  font-size: 1.9rem;
+  border-radius: 6px;
+  transform: rotate(-4deg);
+  box-shadow: 0 2px 10px rgba(176, 58, 46, 0.25);
+  user-select: none;
+}
+
+.sb-seal::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1.5px solid rgba(253, 247, 242, 0.85);
+  border-radius: 3px;
+}
+
+/* ---------- 凡例（meta 表格） ---------- */
+.sb-colophon {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 0.75px solid var(--sb-rule);
+  border-bottom: 0.75px solid var(--sb-rule);
+  margin-bottom: 0.5rem;
+}
+
+.sb-colophon div {
+  padding: 0.85rem 0.9rem;
+}
+
+.sb-colophon div + div {
+  border-left: 0.75px solid var(--sb-rule);
+}
+
+.sb-colophon dt {
+  font-size: 0.72rem;
+  color: var(--sb-ink3);
+  letter-spacing: 0.15em;
+  margin-bottom: 0.25rem;
+}
+
+.sb-colophon dd {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--sb-ink);
+}
+
+/* ---------- 目录 ---------- */
+.sb-section {
+  padding-block: clamp(2.2rem, 6vw, 3.2rem);
+}
+
+.sb-section__title {
+  margin: 0 0 0.4rem;
+  font-family: var(--sb-serif);
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+.sb-section__note {
+  font-size: 0.8rem;
+  color: var(--sb-ink3);
+  margin-bottom: 1.6rem;
+}
+
+.sb-toc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sb-toc__item {
+  border-bottom: 0.75px solid var(--sb-rule2);
+}
+
+.sb-toc__link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  padding-block: 1.05rem;
+  text-decoration: none;
+  color: var(--sb-ink);
+}
+
+.sb-toc__name {
+  font-family: var(--sb-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.sb-toc__latin {
+  font-family: var(--sb-mono);
+  font-size: 0.7rem;
+  color: var(--sb-ink3);
+  letter-spacing: 0.1em;
+}
+
+/* 点线跟随：目录的经典构成，承载真实内容（摘要）而非装饰 */
+.sb-toc__leader {
+  flex: 1;
+  border-bottom: 1.5px dotted var(--sb-rule);
+  transform: translateY(-4px);
+  min-width: 2rem;
+}
+
+.sb-toc__desc {
+  font-size: 0.84rem;
+  color: var(--sb-ink2);
+  text-align: right;
+  max-width: 46%;
+}
+
+.sb-toc__state {
+  font-size: 0.74rem;
+  color: var(--sb-ink3);
+  white-space: nowrap;
+}
+
+.sb-toc__item--live .sb-toc__state {
+  color: var(--sb-seal);
+  font-weight: 600;
+}
+
+.sb-toc__link:hover .sb-toc__name {
+  color: var(--sb-seal);
+}
+
+.sb-toc__link:hover .sb-toc__leader {
+  border-bottom-color: var(--sb-seal);
+}
+
+.sb-toc__item--pending .sb-toc__link {
+  cursor: default;
+}
+
+.sb-toc__item--pending .sb-toc__name,
+.sb-toc__item--pending .sb-toc__desc {
+  color: var(--sb-ink3);
+}
+
+/* ---------- TechLab 栏目 ---------- */
+.sb-columns {
+  display: grid;
+  gap: 0;
+  border-top: 0.75px solid var(--sb-rule);
+}
+
+.sb-col {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-bottom: 0.75px solid var(--sb-rule2);
+  text-decoration: none;
+  color: var(--sb-ink);
+  align-items: start;
+}
+
+.sb-col svg {
+  color: var(--sb-accent);
+  margin-top: 0.2rem;
+}
+
+.sb-col__name {
+  font-family: var(--sb-serif);
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+
+.sb-col__summary {
+  font-size: 0.82rem;
+  color: var(--sb-ink2);
+  margin-top: 0.15rem;
+}
+
+.sb-col:hover .sb-col__name {
+  color: var(--sb-seal);
+}
+
+/* ---------- 编辑手记（当前在做） ---------- */
+.sb-note {
+  border-left: 3px solid var(--sb-seal);
+  background: var(--sb-seal-soft);
+  padding: 1.2rem 1.4rem;
+}
+
+.sb-note__title {
+  margin: 0 0 0.5rem;
+  font-family: var(--sb-serif);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--sb-seal);
+  letter-spacing: 0.1em;
+}
+
+.sb-note p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.9;
+  color: var(--sb-ink2);
+}
+
+.sb-note progress {
+  width: 100%;
+  height: 4px;
+  margin-top: 0.9rem;
+  appearance: none;
+}
+
+.sb-note progress::-webkit-progress-bar {
+  background: var(--sb-rule);
+}
+
+.sb-note progress::-webkit-progress-value {
+  background: var(--sb-seal);
+}
+
+.sb-note progress::-moz-progress-bar {
+  background: var(--sb-seal);
+}
+
+/* ---------- 页脚 ---------- */
+.sb-footer {
+  border-top: 2.5px solid var(--sb-ink);
+  margin-top: 1rem;
+  padding-block: 1.2rem 5rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: var(--sb-ink3);
+}
+
+.sb-footer a {
+  color: var(--sb-ink2);
+}
+
+@media (max-width: 640px) {
+  .sb-colophon {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sb-colophon div:nth-child(3) {
+    border-left: 0;
+    border-top: 0.75px solid var(--sb-rule);
+  }
+
+  .sb-colophon div:nth-child(4) {
+    border-top: 0.75px solid var(--sb-rule);
+  }
+
+  .sb-toc__desc {
+    display: none;
+  }
+
+  .sb-seal {
+    width: 52px;
+    height: 52px;
+    font-size: 1.5rem;
+  }
+}

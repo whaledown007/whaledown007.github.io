@@ -1,0 +1,15 @@
+{
+  "id": "r-2026-12-08-starlight-pagefind",
+  "title": "Starlight 默认内置 Pagefind 全文搜索，支持按页排除索引",
+  "summary": "官方中文文档写明 Starlight 默认基于 Pagefind 提供全文搜索，且可用 frontmatter 的 pagefind: false 将单页排除出索引。",
+  "date": "2026-12-08",
+  "kind": "关键功能",
+  "source": "官方文档",
+  "url": "https://starlight.astro.build/zh-cn/reference/frontmatter/",
+  "evidence": "读取 withastro/starlight 仓库 docs/src/content/docs/zh-cn/guides/site-search.mdx 原文，含「默认情况下基于 Pagefind」与 pagefind: false 示例。",
+  "confidence": "已核验",
+  "direction": "前端工程",
+  "tags": ["search", "pagefind", "privacy"],
+  "sample": false,
+  "updated": "2026-12-08"
+}

@@ -1,0 +1,185 @@
+---
+import { getCollection } from 'astro:content';
+import PortalLayout from '../../../layouts/PortalLayout.astro';
+import '../../../styles/techlab.css';
+
+const projects = await getCollection('projects');
+
+const items = projects
+  .map((entry) => entry.data)
+  .sort((a, b) => (b.stars ?? -1) - (a.stars ?? -1));
+
+const statuses = [...new Set(items.map((i) => i.status))];
+const directions = [...new Set(items.map((i) => i.direction))];
+const sampleCount = items.filter((i) => i.sample).length;
+---
+
+<PortalLayout
+  title="项目资源库 · TechLab"
+  description="按状态、方向与标签筛选的开源项目台账，含许可证、Star 采集时间与运行验证状态。"
+  active="techlab"
+>
+  <div class="ws-wrap ws-page" data-pagefind-body>
+    <div class="ws-page__head">
+      <p class="ws-page__crumb"><a href="/">WhaleSpace</a> / <a href="/techlab/">TechLab</a> / 项目资源库</p>
+      <h1 class="ws-page__title">项目资源库</h1>
+      <p class="ws-page__desc">
+        每个项目都记录许可证、Star 与采集时间、维护状态和是否实际运行过。
+        共 {items.length} 条，其中 {sampleCount} 条为<strong>明确标注的示例数据</strong>。
+      </p>
+    </div>
+
+    <form class="ws-filter" role="search" onsubmit="return false">
+      <label class="ws-filter__label" for="q">关键词</label>
+      <input
+        class="ws-input"
+        id="q"
+        name="q"
+        type="search"
+        placeholder="项目名、仓库、标签或简介…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+
+      <label class="ws-filter__label" for="status">状态</label>
+      <select class="ws-select" id="status" name="status">
+        <option value="">全部</option>
+        {statuses.map((s) => <option value={s}>{s}</option>)}
+      </select>
+
+      <label class="ws-filter__label" for="direction">方向</label>
+      <select class="ws-select" id="direction" name="direction">
+        <option value="">全部</option>
+        {directions.map((d) => <option value={d}>{d}</option>)}
+      </select>
+
+      <input id="hide-sample" name="hideSample" type="checkbox" />
+      <label class="ws-filter__label" for="hide-sample">隐藏示例</label>
+
+      <button class="ws-reset" type="button" id="reset">清除筛选</button>
+      <span class="ws-filter__count" id="count" aria-live="polite"></span>
+    </form>
+
+    <ul class="ws-list" id="list">
+      {
+        items.map((p) => (
+          <li
+            class="ws-item"
+            data-item
+            data-search={[p.title, p.ownerRepo, p.summary, p.direction, p.language, ...(p.tags ?? [])]
+              .join(' ')
+              .toLowerCase()}
+            data-status={p.status}
+            data-direction={p.direction}
+            data-sample={String(p.sample)}
+          >
+            <div class="ws-item__top">
+              <h2 class="ws-item__title">
+                <a href={p.url} rel="noopener noreferrer" target="_blank">
+                  {p.title}
+                </a>
+              </h2>
+              <span class="ws-tagset">
+                {p.sample && <span class="ws-tag ws-tag--sample">示例数据</span>}
+                <span class="ws-tag">{p.status}</span>
+                <span class="ws-tag">{p.level}</span>
+              </span>
+            </div>
+            <p class="ws-item__summary">{p.summary}</p>
+            <div class="ws-item__facts">
+              <span>仓库 <b>{p.ownerRepo}</b></span>
+              <span>语言 <b>{p.language}</b></span>
+              <span>许可证 <b>{p.license}</b></span>
+              <span>
+                Star <b>{p.stars === null ? '未采集' : p.stars.toLocaleString('zh-CN')}</b>
+                {p.starsCollectedAt && <span>（{p.starsCollectedAt}）</span>}
+              </span>
+              <span>方向 <b>{p.direction}</b></span>
+              <span>运行验证 <b>{p.verifiedByRun ? '已运行' : '未运行'}</b></span>
+            </div>
+            {p.tags && p.tags.length > 0 && (
+              <div class="ws-item__facts">
+                <span class="ws-tagset">
+                  {p.tags.map((t) => <span class="ws-tag">{t}</span>)}
+                </span>
+              </div>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="ws-empty" id="empty" hidden>
+      没有符合条件的项目。试着放宽关键词，或清除筛选。
+    </p>
+  </div>
+</PortalLayout>
+
+<script is:inline>
+  (function () {
+    var q = document.getElementById('q');
+    var status = document.getElementById('status');
+    var direction = document.getElementById('direction');
+    var hideSample = document.getElementById('hide-sample');
+    var reset = document.getElementById('reset');
+    var count = document.getElementById('count');
+    var empty = document.getElementById('empty');
+    var items = Array.prototype.slice.call(document.querySelectorAll('[data-item]'));
+    var total = items.length;
+
+    function apply(push) {
+      var kw = (q.value || '').trim().toLowerCase();
+      var st = status.value;
+      var dir = direction.value;
+      var noSample = hideSample.checked;
+      var visible = 0;
+
+      items.forEach(function (el) {
+        var ok = true;
+        if (kw && el.dataset.search.indexOf(kw) === -1) ok = false;
+        if (ok && st && el.dataset.status !== st) ok = false;
+        if (ok && dir && el.dataset.direction !== dir) ok = false;
+        if (ok && noSample && el.dataset.sample === 'true') ok = false;
+        el.hidden = !ok;
+        if (ok) visible++;
+      });
+
+      count.textContent = '显示 ' + visible + ' / ' + total + ' 条';
+      empty.hidden = visible !== 0;
+
+      // 让筛选状态进入 URL，便于分享与刷新后保持
+      var params = new URLSearchParams();
+      if (kw) params.set('q', q.value.trim());
+      if (st) params.set('status', st);
+      if (dir) params.set('direction', dir);
+      if (noSample) params.set('hideSample', '1');
+      var qs = params.toString();
+      var next = window.location.pathname + (qs ? '?' + qs : '');
+      if (window.location.pathname + window.location.search !== next) {
+        history.replaceState(null, '', next);
+      }
+    }
+
+    // 初始状态从 URL 读取
+    var initial = new URLSearchParams(window.location.search);
+    q.value = initial.get('q') || '';
+    status.value = initial.get('status') || '';
+    direction.value = initial.get('direction') || '';
+    hideSample.checked = initial.get('hideSample') === '1';
+
+    [q, status, direction, hideSample].forEach(function (el) {
+      el.addEventListener('input', apply);
+      el.addEventListener('change', apply);
+    });
+
+    reset.addEventListener('click', function () {
+      q.value = '';
+      status.value = '';
+      direction.value = '';
+      hideSample.checked = false;
+      apply();
+    });
+
+    apply();
+  })();
+</script>

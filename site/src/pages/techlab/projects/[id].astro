@@ -1,0 +1,189 @@
+---
+import PortalLayout from '../../../layouts/PortalLayout.astro';
+import DSectionNav from '../../../components/DSectionNav.astro';
+import { getCollection } from 'astro:content';
+import { progressOf } from '../../../lib/learning';
+import { site } from '../../../config/modules';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((entry) => ({
+    params: { id: entry.data.slug },
+    props: { project: entry.data },
+  }));
+}
+
+const { project: p } = Astro.props;
+
+const docs = await getCollection('docs');
+const learning = (await getCollection('learning')).map((e) => e.data);
+const works = (await getCollection('works')).map((e) => e.data);
+
+const relatedNotes = (p.relatedNotes ?? [])
+  .map((slug: string) => docs.find((d) => d.id === `techlab/knowledge/${slug}`))
+  .filter(Boolean);
+const referencingNotes = docs.filter(
+  (d) => d.data.projectId === p.id && !relatedNotes.some((r) => r.id === d.id)
+);
+const allNotes = [...relatedNotes, ...referencingNotes];
+const relatedLearning = learning.filter((l) => l.projectId === p.id);
+const relatedWorks = works.filter((w) => w.upstreamProjectId === p.id);
+const fmt = (n: number) => n.toLocaleString('zh-CN');
+
+const hasEvaluation =
+  p.recommendation || p.fit || p.highlights.length > 0 || p.prerequisites.length > 0 || p.environmentCost || p.risks.length > 0;
+---
+
+<PortalLayout title={`${p.title} · 项目详情 — ${site.zhName}`} active="techlab" description={p.summary}>
+  <section class="d-subhero">
+    <div class="d-wrap">
+      <p class="d-crumb">
+        <a href="/">首页</a> / <a href="/techlab/">TechLab</a> /
+        <a href="/techlab/projects/">项目资源库</a> / {p.title}
+      </p>
+      <h1 class="d-subhero__title">
+        {p.title}
+        {p.sample && <span class="d-tag d-tag--warn">示例数据</span>}
+      </h1>
+      <p class="d-subhero__sub">{p.summary}</p>
+      <div class="d-hot">
+        <span class="d-tag d-tag--gray">{p.status}</span>
+        <span class="d-tag">{p.level}</span>
+        <span class="d-tag d-tag--gray">{p.direction}</span>
+        <span class="d-tag d-tag--live">{p.verifiedByRun ? '已运行验证' : '未运行验证'}</span>
+      </div>
+    </div>
+  </section>
+
+  <DSectionNav active="projects" />
+
+  <section class="d-section d-section--tight">
+    <div class="d-wrap d-detail">
+      <div>
+        <div class="d-panelbox">
+          <h2 class="d-panelbox__title">基本信息与核验</h2>
+          <dl class="d-fields">
+            <div><dt>仓库</dt><dd><a href={p.url} rel="noopener noreferrer" target="_blank">{p.ownerRepo}</a></dd></div>
+            <div><dt>稳定 ID</dt><dd>{p.id}</dd></div>
+            <div><dt>许可证</dt><dd>{p.license}</dd></div>
+            <div><dt>主要语言</dt><dd>{p.language}</dd></div>
+            <div><dt>Star</dt><dd>{p.stars === null ? '未采集' : `${fmt(p.stars)}（采集于 ${p.starsCollectedAt}）`}</dd></div>
+            <div><dt>学习状态</dt><dd>{p.status} · 目标 {p.level}</dd></div>
+            {p.upstream && (
+              <div><dt>上游 / fork</dt><dd><a href={p.upstream.url} rel="noopener noreferrer" target="_blank">{p.upstream.ownerRepo}</a></dd></div>
+            )}
+            <div><dt>标签</dt><dd>{(p.tags ?? []).join('、') || '无'}</dd></div>
+            <div>
+              <dt>封面</dt>
+              <dd>{p.coverImage ? '真实封面（本地资源）' : p.logo ? '官方 Logo' : '默认自绘封面'}</dd>
+            </div>
+            {p.logo && (
+              <div>
+                <dt>Logo 授权</dt>
+                <dd>
+                  {p.logoSource.license}
+                  <br />
+                  <a href={p.logoSource.url} rel="noopener noreferrer" target="_blank">来源</a>
+                  <span class="d-muted">（采集于 {p.logoSource.collectedAt}）</span>
+                </dd>
+              </div>
+            )}
+          </dl>
+        </div>
+
+        {hasEvaluation && (
+          <div class="d-panelbox">
+            <h2 class="d-panelbox__title">评估</h2>
+            <dl class="d-fields">
+              {p.recommendation && <div><dt>推荐理由</dt><dd>{p.recommendation}</dd></div>}
+              {p.fit && <div><dt>适配度</dt><dd>{p.fit}</dd></div>}
+              {p.environmentCost && <div><dt>环境成本</dt><dd>{p.environmentCost}</dd></div>}
+              {p.highlights.length > 0 && <div><dt>技术亮点</dt><dd>{p.highlights.join('；')}</dd></div>}
+              {p.prerequisites.length > 0 && <div><dt>前置知识</dt><dd>{p.prerequisites.join('、')}</dd></div>}
+              {p.risks.length > 0 && <div><dt>潜在风险</dt><dd>{p.risks.join('；')}</dd></div>}
+            </dl>
+          </div>
+        )}
+
+        <div class="d-panelbox">
+          <h2 class="d-panelbox__title">收录说明</h2>
+          <div class="d-prose">
+            <p>{p.summary}</p>
+            {p.sample && (
+              <p>本条为示例数据，仅用于验证页面与筛选逻辑，不代表真实仓库或已完成的学习成果。</p>
+            )}
+            {!p.verifiedByRun && !p.sample && (
+              <p>截至最近更新（{p.updated}），本人尚未实际运行该项目；相关结论以源码与文档核验为准。</p>
+            )}
+          </div>
+        </div>
+
+        {relatedLearning.length > 0 && (
+          <div class="d-panelbox">
+            <h2 class="d-panelbox__title">学习过程</h2>
+            {relatedLearning.map((l) => {
+              const pct = progressOf(l.tasks);
+              return (
+                <div class="d-prose">
+                  <p>
+                    <strong>{l.title}</strong>（{l.level} · 进度 {pct}%）
+                    {!l.confirmedByUser && <span class="d-tag d-tag--warn">待本人确认</span>}
+                  </p>
+                  <p>阶段目标：{l.goal}</p>
+                  <p>下一步：{l.nextAction}</p>
+                  {l.blockers && <p>阻塞：{l.blockers}</p>}
+                  <p><a href="/techlab/learning/">在学习工作台查看任务清单 →</a></p>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {relatedWorks.length > 0 && (
+          <div class="d-panelbox">
+            <h2 class="d-panelbox__title">二次开发与成果</h2>
+            {relatedWorks.map((w) => (
+              <div class="d-prose">
+                <p><strong>{w.title}</strong>{w.sample && '（示例）'}</p>
+                <p>测试：{w.testsSummary}</p>
+                <p>个人贡献：{w.contribution}</p>
+                <p>许可证声明：{w.licenseNotice}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div class="d-detail__side">
+        <div class="d-panelbox">
+          <h2 class="d-panelbox__title">关联笔记</h2>
+          <div class="d-rel">
+            {allNotes.length === 0 && (
+              <span class="d-muted">暂无关联笔记。</span>
+            )}
+            {allNotes.map((n) => (
+              <a href={`/techlab/knowledge/${n.id.replace('techlab/knowledge/', '')}/`}>
+                <b>{n.data.title}</b>
+                <span>知识库笔记</span>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div class="d-panelbox">
+          <h2 class="d-panelbox__title">原仓库</h2>
+          <div class="d-rel">
+            <a href={p.url} rel="noopener noreferrer" target="_blank">
+              <b>{p.ownerRepo}</b>
+              <span>在 GitHub 打开（新标签）</span>
+            </a>
+            <a href="/techlab/projects/">
+              <b>返回资源库</b>
+              <span>继续筛选其他项目</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</PortalLayout>

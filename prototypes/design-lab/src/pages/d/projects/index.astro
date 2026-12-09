@@ -1,0 +1,132 @@
+---
+import Lab from '../../../layouts/Lab.astro';
+import DNav from '../../../components/DNav.astro';
+import DFooter from '../../../components/DFooter.astro';
+import ProjectCard from '../../../components/ProjectCard.astro';
+import { brand, projects } from '../../../data-d';
+import '../../../styles/d.css';
+
+const statuses = [...new Set(projects.map((p) => p.status))];
+const directions = [...new Set(projects.map((p) => p.direction))];
+const sampleCount = projects.filter((p) => p.sample).length;
+---
+
+<Lab title={`项目资源库 · TechLab — ${brand.zh}`} scheme="d">
+  <div class="d-root">
+    <DNav active="projects" />
+
+    <section class="d-subhero">
+      <div class="d-wrap">
+        <p class="d-crumb"><a href="/d/">首页</a> / <a href="/d/techlab/">TechLab</a> / 项目资源库</p>
+        <h1 class="d-subhero__title">项目资源库</h1>
+        <p class="d-subhero__sub">
+          共 {projects.length} 条收录，其中 {sampleCount} 条为明确标注的示例数据。
+          每条记录许可证、Star 与采集时间、维护状态和是否实际运行过。
+        </p>
+      </div>
+    </section>
+
+    <!-- 筛选条 -->
+    <div class="d-filter">
+      <div class="d-wrap d-filter__inner">
+        <label for="q">关键词</label>
+        <input class="d-input" id="q" name="q" type="search" placeholder="项目名、仓库、标签或简介…" autocomplete="off" spellcheck="false" />
+        <label for="status">状态</label>
+        <select class="d-select" id="status" name="status">
+          <option value="">全部</option>
+          {statuses.map((s) => <option value={s}>{s}</option>)}
+        </select>
+        <label for="direction">方向</label>
+        <select class="d-select" id="direction" name="direction">
+          <option value="">全部</option>
+          {directions.map((d) => <option value={d}>{d}</option>)}
+        </select>
+        <input id="hide-sample" name="hideSample" type="checkbox" />
+        <label for="hide-sample">隐藏示例</label>
+        <button class="d-reset" type="button" id="reset">清除筛选</button>
+        <span class="d-filter__count" id="count" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <section class="d-section" style="padding-block:var(--sp-6)">
+      <div class="d-wrap">
+        <div class="d-grid-3" id="list">
+          {projects.map((p) => <ProjectCard p={p} />)}
+        </div>
+        <p class="d-empty" id="empty" hidden>
+          没有符合条件的项目。试着放宽关键词，或清除筛选。
+        </p>
+      </div>
+    </section>
+
+    <DFooter />
+  </div>
+</Lab>
+
+<script is:inline>
+  (function () {
+    var q = document.getElementById('q');
+    var status = document.getElementById('status');
+    var direction = document.getElementById('direction');
+    var hideSample = document.getElementById('hide-sample');
+    var reset = document.getElementById('reset');
+    var count = document.getElementById('count');
+    var empty = document.getElementById('empty');
+    var items = Array.prototype.slice.call(document.querySelectorAll('[data-item]'));
+    var total = items.length;
+
+    function apply() {
+      var kw = (q.value || '').trim().toLowerCase();
+      var st = status.value;
+      var dir = direction.value;
+      var noSample = hideSample.checked;
+      var visible = 0;
+
+      items.forEach(function (el) {
+        var ok = true;
+        if (kw && el.dataset.search.indexOf(kw) === -1) ok = false;
+        if (ok && st && el.dataset.status !== st) ok = false;
+        if (ok && dir && el.dataset.direction !== dir) ok = false;
+        if (ok && noSample && el.dataset.sample === 'true') ok = false;
+        el.hidden = !ok;
+        el.style.display = ok ? '' : 'none';
+        if (ok) visible++;
+      });
+
+      count.textContent = '显示 ' + visible + ' / ' + total + ' 条';
+      empty.hidden = visible !== 0;
+
+      var params = new URLSearchParams();
+      if (kw) params.set('q', q.value.trim());
+      if (st) params.set('status', st);
+      if (dir) params.set('direction', dir);
+      if (noSample) params.set('hideSample', '1');
+      var qs = params.toString();
+      var next = window.location.pathname + (qs ? '?' + qs : '');
+      if (window.location.pathname + window.location.search !== next) {
+        history.replaceState(null, '', next);
+      }
+    }
+
+    var initial = new URLSearchParams(window.location.search);
+    q.value = initial.get('q') || '';
+    status.value = initial.get('status') || '';
+    direction.value = initial.get('direction') || '';
+    hideSample.checked = initial.get('hideSample') === '1';
+
+    [q, status, direction, hideSample].forEach(function (el) {
+      el.addEventListener('input', apply);
+      el.addEventListener('change', apply);
+    });
+
+    reset.addEventListener('click', function () {
+      q.value = '';
+      status.value = '';
+      direction.value = '';
+      hideSample.checked = false;
+      apply();
+    });
+
+    apply();
+  })();
+</script>

@@ -1,0 +1,15 @@
+{
+  "id": "r-2026-12-08-navfolio-zh",
+  "title": "astro-navfolio 明确面向中文：force_language 设为 zh",
+  "summary": "该模板的 pagefind.yml 直接写入 force_language: zh 与 root_selector: main，说明中文检索是其设计目标而非附带能力。",
+  "date": "2026-12-08",
+  "kind": "新增仓库",
+  "source": "GitHub",
+  "url": "https://github.com/dodolalorc/astro-navfolio",
+  "evidence": "解包仓库归档后读取 pagefind.yml：site: dist、output_subdir: pagefind、root_selector: main、force_language: zh、exclude_selectors: ['[data-pagefind-ignore]']。",
+  "confidence": "已核验",
+  "direction": "前端工程",
+  "tags": ["pagefind", "中文", "模板"],
+  "sample": false,
+  "updated": "2026-12-08"
+}

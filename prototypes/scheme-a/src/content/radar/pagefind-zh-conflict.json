@@ -1,0 +1,15 @@
+{
+  "id": "r-2026-12-08-pagefind-zh-conflict",
+  "title": "Pagefind 中文分词：官方文档与第三方实践存在冲突",
+  "summary": "官方文档称中文在 extended 构建中索引与查询都会分词；第三方 2026-04 的实践文章则称索引分词但查询不分词，需要 Intl.Segmenter 补丁。",
+  "date": "2026-12-08",
+  "kind": "关键功能",
+  "source": "官方文档",
+  "url": "https://pagefind.app/docs/multilingual/",
+  "evidence": "官方 v1.6.0 文档「Specialized languages」段落称 Chinese 支持 segmentation 且查询会被分词；第三方文章 opentil.ai/@biao29/pagefind-6uwtx8xf 称浏览器端查询默认不分词。两者表述直接矛盾，尚未实测。",
+  "confidence": "已核验",
+  "direction": "前端工程",
+  "tags": ["pagefind", "中文分词", "待实测"],
+  "sample": false,
+  "updated": "2026-12-08"
+}

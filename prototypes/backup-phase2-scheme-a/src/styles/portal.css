@@ -1,0 +1,182 @@
+/* ============================================================
+   门户首页
+   ============================================================ */
+
+.ws-hero {
+  padding-block: clamp(3rem, 9vw, 6rem) 0;
+}
+
+.ws-hero__kicker {
+  font-size: 0.82rem;
+  color: var(--ws-ink-faint);
+  letter-spacing: 0.06em;
+  margin-bottom: 1.1rem;
+}
+
+.ws-hero__title {
+  font-size: clamp(2.6rem, 8vw, 4.6rem);
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.ws-hero__latin {
+  font-size: clamp(0.95rem, 2vw, 1.1rem);
+  color: var(--ws-ink-soft);
+  letter-spacing: 0.14em;
+  margin-bottom: 2rem;
+}
+
+.ws-lede {
+  max-width: 34rem;
+  font-size: clamp(1.02rem, 1.6vw, 1.14rem);
+  line-height: 1.85;
+  color: var(--ws-ink-soft);
+  text-wrap: pretty;
+}
+
+.ws-lede strong {
+  color: var(--ws-ink);
+  font-weight: 600;
+}
+
+.ws-lede--small {
+  font-size: 0.92rem;
+}
+
+.ws-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  margin-top: 2.4rem;
+  padding-top: 1rem;
+  border-top: var(--ws-hair) solid var(--ws-line);
+  font-size: 0.82rem;
+  color: var(--ws-ink-faint);
+}
+
+.ws-meta b {
+  font-weight: 500;
+  color: var(--ws-ink);
+}
+
+/* ---------- 分区索引：用行，不用卡片 ---------- */
+.ws-section {
+  margin-top: clamp(3.5rem, 8vw, 5.5rem);
+}
+
+.ws-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.2rem;
+}
+
+.ws-section__title {
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.ws-section__note {
+  font-size: 0.82rem;
+  color: var(--ws-ink-faint);
+}
+
+.ws-index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--ws-hair) solid var(--ws-line);
+}
+
+.ws-index__row {
+  border-bottom: var(--ws-hair) solid var(--ws-line);
+}
+
+.ws-index__link {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) 1fr auto;
+  gap: 0.5rem 1.5rem;
+  align-items: baseline;
+  padding-block: 1.15rem;
+  text-decoration: none;
+  transition: background-color 140ms ease;
+}
+
+.ws-index__link:hover {
+  background: var(--ws-accent-soft);
+  color: var(--ws-ink);
+  text-decoration: none;
+}
+
+.ws-index__name {
+  font-weight: 600;
+  font-size: 1.02rem;
+  color: var(--ws-ink);
+}
+
+.ws-index__name span {
+  display: block;
+  font-weight: 400;
+  font-size: 0.78rem;
+  color: var(--ws-ink-faint);
+  letter-spacing: 0.04em;
+}
+
+.ws-index__desc {
+  font-size: 0.9rem;
+  color: var(--ws-ink-soft);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.ws-index__state {
+  justify-self: end;
+}
+
+.ws-index__row--pending .ws-index__name,
+.ws-index__row--pending .ws-index__desc {
+  color: var(--ws-ink-faint);
+}
+
+/* ---------- 当前在做 ---------- */
+.ws-now {
+  margin-top: 3.5rem;
+  padding: 1.35rem 1.5rem;
+  border-left: 2px solid var(--ws-accent);
+  background: var(--ws-surface);
+}
+
+.ws-now__title {
+  font-size: 0.85rem;
+  color: var(--ws-ink-faint);
+  margin-bottom: 0.45rem;
+}
+
+.ws-now p {
+  font-size: 0.94rem;
+  color: var(--ws-ink-soft);
+  max-width: 40rem;
+}
+
+.ws-now a {
+  color: var(--ws-accent);
+}
+
+@media (max-width: 640px) {
+  .ws-index__link {
+    grid-template-columns: 1fr auto;
+  }
+
+  .ws-index__desc {
+    grid-column: 1 / -1;
+  }
+
+  .ws-index__state {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}

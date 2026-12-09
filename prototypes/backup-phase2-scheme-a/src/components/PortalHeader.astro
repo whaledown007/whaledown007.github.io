@@ -1,0 +1,72 @@
+---
+import { site, modules } from '../config/modules';
+
+interface Props {
+  active?: string;
+}
+
+const { active = '' } = Astro.props;
+const liveModules = modules.filter((m) => m.status === 'live');
+---
+
+<header class="ws-header">
+  <div class="ws-wrap ws-header__inner">
+    <a class="ws-wordmark" href="/">
+      <span class="ws-wordmark__latin">WhaleSpace</span>
+      <span class="ws-wordmark__zh">鲸屿空间</span>
+    </a>
+    <nav class="ws-header__nav" aria-label="站点导航">
+      <a href="/" aria-current={active === 'home' ? 'page' : undefined}>主页</a>
+      {
+        liveModules.map((m) => (
+          <a
+            href={m.path}
+            aria-current={active === m.id ? 'page' : undefined}
+          >
+            {m.name}
+          </a>
+        ))
+      }
+      <button
+        class="ws-toggle"
+        id="ws-theme-toggle"
+        type="button"
+        aria-label="切换深浅色模式"
+      >
+        深色
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="ws-depth" aria-hidden="true"></div>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('ws-theme-toggle');
+    if (!btn) return;
+    var KEY = 'starlight-theme';
+    var root = document.documentElement;
+    function systemDark() {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    function current() {
+      return root.dataset.theme || (systemDark() ? 'dark' : 'light');
+    }
+    function paint(mode) {
+      btn.textContent = mode === 'dark' ? '浅色' : '深色';
+      btn.setAttribute(
+        'aria-label',
+        mode === 'dark' ? '切换到浅色模式' : '切换到深色模式'
+      );
+    }
+    paint(current());
+    btn.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem(KEY, next);
+      } catch (e) {}
+      paint(next);
+    });
+  })();
+</script>
