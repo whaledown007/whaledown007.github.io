@@ -3,7 +3,7 @@
   "title": "AstroWind",
   "summary": "面向落地页与博客的 Astro 模板，版式成熟，是「个人门户底座」的备选对照方案；本轮仅做元数据核验，未读源码。",
   "ownerRepo": "arthelokyo/astrowind",
-  "repoId": null,
+  "repoId": 506862351,
   "url": "https://github.com/arthelokyo/astrowind",
   "upstream": {
     "ownerRepo": "onwidget/astrowind",

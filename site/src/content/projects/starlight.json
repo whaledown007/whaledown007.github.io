@@ -3,7 +3,7 @@
   "title": "Starlight",
   "summary": "Astro 官方文档站框架，内置 Pagefind 全文搜索、侧边栏、i18n 与无障碍基线，支持挂载到站内子路径。",
   "ownerRepo": "withastro/starlight",
-  "repoId": null,
+  "repoId": 614933136,
   "url": "https://github.com/withastro/starlight",
   "upstream": null,
   "language": "TypeScript",

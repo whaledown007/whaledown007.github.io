@@ -3,7 +3,7 @@
   "title": "Quartz",
   "summary": "面向数字花园的整站生成器，双链、反向链接与关系图是核心能力；自有构建流水线，无法作为 Astro 子分区挂载。",
   "ownerRepo": "jackyzha0/quartz",
-  "repoId": null,
+  "repoId": 387213208,
   "url": "https://github.com/jackyzha0/quartz",
   "upstream": null,
   "language": "TypeScript",
