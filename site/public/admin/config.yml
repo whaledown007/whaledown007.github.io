@@ -21,6 +21,11 @@ backend:
   root_dir: site
   auth_methods: [token]
 
+# Phase 6C：所有内容集合启用 Editorial Workflow。
+# 保存只写入 cms/... 分支并创建 PR；合并 PR 才会进入 master 并触发部署。
+# 默认三阶段：Draft → In Review → Ready（Pending Publish），不启用 direct_publish。
+publish_mode: editorial_workflow
+
 # 发布模式保持默认（保存即提交到 master），草稿与审核流程留待 Phase 6B
 output:
   omit_empty_optional_fields: true
