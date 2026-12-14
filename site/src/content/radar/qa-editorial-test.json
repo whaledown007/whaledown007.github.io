@@ -1,0 +1,14 @@
+{
+  "id": "r-qa-editorial-test",
+  "title": "QA Editorial Test",
+  "summary": "This is a temporary entry used to verify the Sveltia editorial workflow and pull request review.",
+  "date": "2026-12-14",
+  "kind": "关键功能",
+  "source": "社区",
+  "url": "https://example.com/qa-editorial",
+  "evidence": "Temporary evidence text for editorial workflow verification only.",
+  "confidence": "推测",
+  "direction": "QA",
+  "sample": false,
+  "updated": "2026-12-14"
+}
