@@ -36,6 +36,11 @@ const coverSource =
   (p.coverSourceUrl && p.coverLicense && p.coverCollectedAt
     ? { url: p.coverSourceUrl, license: p.coverLicense, collectedAt: p.coverCollectedAt }
     : null);
+const logoSrc =
+  p.logoSource ??
+  (p.logoSourceUrl && p.logoLicense && p.logoCollectedAt
+    ? { url: p.logoSourceUrl, license: p.logoLicense, collectedAt: p.logoCollectedAt }
+    : null);
 
 const hasEvaluation =
   p.recommendation || p.fit || p.highlights.length > 0 || p.prerequisites.length > 0 || p.environmentCost || p.risks.length > 0;
@@ -107,14 +112,14 @@ const hasEvaluation =
               <dt>封面</dt>
               <dd>{p.coverImage ? '真实封面（本地资源）' : p.logo ? '官方 Logo' : '默认自绘封面'}</dd>
             </div>
-            {p.logo && (
+            {p.logo && logoSrc && (
               <div>
                 <dt>Logo 授权</dt>
                 <dd>
-                  {p.logoSource.license}
+                  {logoSrc.license}
                   <br />
-                  <a href={p.logoSource.url} rel="noopener noreferrer" target="_blank">来源</a>
-                  <span class="d-muted">（采集于 {p.logoSource.collectedAt}）</span>
+                  <a href={logoSrc.url} rel="noopener noreferrer" target="_blank">来源</a>
+                  <span class="d-muted">（采集于 {logoSrc.collectedAt}）</span>
                 </dd>
               </div>
             )}
