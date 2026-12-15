@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { getSite, getTopModules, getChildModules } from '../lib/modules';
+import { moduleHref } from '../lib/nav';
 const site = await getSite();
 const topModules = await getTopModules();
 const techlabChildren = await getChildModules('techlab');
@@ -23,20 +24,22 @@ const techlabChildren = await getChildModules('techlab');
       <h2 class="d-footer__title">分区</h2>
       <ul>
         {
-          topModules.map((m) =>
-            m.status === 'live' ? (
-              <li><a href={m.routeMode === 'external' ? m.externalUrl : m.path}>{m.name}</a></li>
-            ) : (
-              <li><span>{m.name}（筹备中）</span></li>
-            ),
-          )
+          topModules.map((m) => {
+            const href = moduleHref(m);
+            return href ? <li><a href={href}>{m.name}</a></li> : <li><span>{m.name}（筹备中）</span></li>;
+          })
         }
       </ul>
     </div>
     <div class="d-footer__col">
       <h2 class="d-footer__title">TechLab</h2>
       <ul>
-        {techlabChildren.map((m) => <li><a href={m.path}>{m.name}</a></li>)}
+        {
+          techlabChildren.map((m) => {
+            const href = moduleHref(m);
+            return href ? <li><a href={href}>{m.name}</a></li> : <li><span>{m.name}（筹备中）</span></li>;
+          })
+        }
       </ul>
     </div>
     <div class="d-footer__col">

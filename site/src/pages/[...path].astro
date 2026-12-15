@@ -3,6 +3,7 @@ import PortalLayout from '../layouts/PortalLayout.astro';
 import DRail from '../components/DRail.astro';
 import Icon from '../components/Icon.astro';
 import { getSite, getModules } from '../lib/modules';
+import { moduleHref } from '../lib/nav';
 
 export async function getStaticPaths() {
   const modules = await getModules({ includeHidden: true });
@@ -27,7 +28,7 @@ const active = parent ? parent.id : m.id;
     <div class="d-wrap">
       <p class="d-crumb">
         <a href="/">首页</a>
-        {parent && <> / <a href={parent.path}>{parent.name}</a></>}
+        {parent && (moduleHref(parent) ? <> / <a href={moduleHref(parent)}>{parent.name}</a></> : <> / <span>{parent.name}</span></>)}
         {' / '}{m.name}
       </p>
       <h1 class="d-subhero__title">{m.name}</h1>
@@ -50,18 +51,32 @@ const active = parent ? parent.id : m.id;
         <div class="d-section__grid" style="margin-top:var(--sp-6)">
           <DRail en="MODULES" title="模块" desc="该分区下的模块入口。" />
           <div class="d-grid-3">
-            {children.map((child) => (
-              <a class="d-card" href={child.routeMode === 'external' ? child.externalUrl : child.path}>
-                <span class="d-card__body">
-                  <span class="d-card__title">
-                    <Icon name={child.icon as any} size={18} />
-                    {child.name}
+            {children.map((child) =>
+              moduleHref(child) ? (
+                <a class="d-card" href={moduleHref(child)}>
+                  <span class="d-card__body">
+                    <span class="d-card__title">
+                      <Icon name={child.icon as any} size={18} />
+                      {child.name}
+                    </span>
+                    <span class="d-card__desc">{child.desc ?? child.summary}</span>
+                    <span class="d-card__meta"><span>{child.latin ?? '模块'}</span></span>
                   </span>
-                  <span class="d-card__desc">{child.desc ?? child.summary}</span>
-                  <span class="d-card__meta"><span>{child.latin ?? '模块'}</span></span>
-                </span>
-              </a>
-            ))}
+                </a>
+              ) : (
+                <div class="d-card d-card--planned" aria-disabled="true">
+                  <span class="d-card__body">
+                    <span class="d-card__title">
+                      <Icon name={child.icon as any} size={18} />
+                      {child.name}
+                    </span>
+                    <span class="d-card__desc">{child.desc ?? child.summary}</span>
+                    <span class="d-card__meta"><span>{child.latin ?? '模块'}</span></span>
+                    <span class="d-card__foot">筹备中</span>
+                  </span>
+                </div>
+              ),
+            )}
           </div>
         </div>
       ) : (

@@ -7,6 +7,7 @@ import Icon from '../components/Icon.astro';
 import { getCollection } from 'astro:content';
 import { getSiteStats } from '../lib/stats';
 import { getSite, getTopModules } from '../lib/modules';
+import { moduleHref } from '../lib/nav';
 import { featuredProjectSlugs } from '../config/modules';
 
 const site = await getSite();
@@ -88,7 +89,7 @@ const plannedZones = modules.filter((m) => m.status === 'planned');
       <div class="d-grid-3">
         {
           liveZones.map((z) => (
-            <a class="d-card d-feature" href={z.routeMode === 'external' ? z.externalUrl : z.path}>
+            <a class="d-card d-feature" href={moduleHref(z) ?? z.path}>
               <span class="d-card__cover">
                 <svg viewBox="0 0 400 168" role="img" aria-label="TechLab 分区封面">
                   <rect width="400" height="168" fill="transparent" />

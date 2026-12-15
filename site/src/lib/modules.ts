@@ -37,7 +37,11 @@ export async function getSite(): Promise<SiteSettings> {
 export async function getModules({ includeHidden = false } = {}): Promise<SiteModule[]> {
   const entries = await getCollection('modules');
   return entries
-    .map((e) => e.data)
+    .map((e) => {
+      const d = e.data;
+      // CMS 的可选字段可能写成空字符串，统一归一化为 null
+      return { ...d, parentId: d.parentId || null, externalUrl: d.externalUrl || null } as SiteModule;
+    })
     .filter((m) => includeHidden || m.visible)
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 }

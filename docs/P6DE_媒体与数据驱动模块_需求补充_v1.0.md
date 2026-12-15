@@ -15,7 +15,8 @@
 | 分区/模块 | 迁移到 `src/content/modules/*.json`；支持增删改查、排序、启停、图标、名称、路径、父子关系 |
 | 站点设置 | 单例 `src/content/site/settings.json`（名称、标语、首页引言、GitHub、默认描述） |
 | 通用页面 | `routeMode=generic` 且 `status=live` 的分区/模块自动生成页面；`custom` 保留代码路由（TechLab） |
-| TechLab 兼容 | 五个模块路径、功能与数据不变；模块入口由数据生成，但渲染仍走原有自定义页面 |
+| TechLab 兼容 | 五个模块的 id、路径、routeMode 固定不变；额外 TechLab 子模块被校验拒绝，需新建一级分区 |
+| 链接规则 | planned/hidden 不可点击；external 使用 externalUrl；generic/custom 使用 path；父分区不可为 external |
 | 发布控制 | 全部内容与设置沿用 Editorial Workflow；合并 PR 后才构建部署 |
 
 ## 2. 数据模型
@@ -60,6 +61,9 @@
 - 顶部导航取一级分区（`parentId=null`）：live 显示链接，planned 显示为“筹备中”；`visible=false` 不显示。
 - 门户“功能分区”同样由一级模块数据渲染。
 - TechLab 首页的模块网格读取 `parentId=techlab` 的模块数据，但页面路由仍是 `src/pages/techlab/**`。
+- TechLab 只允许固定五个子模块（radar/projects/learning/knowledge/works），id、路径与 `routeMode=custom` 均由校验锁定；新增其他模块必须建一级分区并使用 generic 或 external。
+- planned 或 `visible=false` 的模块在导航、页脚、首页与父分区页均不可点击；planned 子模块只显示“筹备中”卡片，不生成页面。
+- external 模块在所有入口统一使用 `externalUrl`；generic/custom 使用 `path`；external 分区不能拥有子模块。
 - 现有 `/`、`/techlab/`、五个模块、知识库路径保持不变；planned 的“关于/随笔”仍不可访问，直到改为 live。
 
 ## 4. 校验与保护

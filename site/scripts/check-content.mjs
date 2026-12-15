@@ -135,6 +135,13 @@ for (const note of notes) {
 const moduleById = new Map();
 const moduleByPath = new Map();
 const RESERVED_PATHS = new Set(['/', '/admin/', '/pagefind/', '/404/']);
+const TECH_LAB_PATHS = {
+  radar: '/techlab/radar/',
+  projects: '/techlab/projects/',
+  learning: '/techlab/learning/',
+  knowledge: '/techlab/knowledge/',
+  works: '/techlab/works/',
+};
 const modulePathPattern = /^\/(?:[a-z0-9-]+\/)*$/;
 
 for (const { file, data } of modules) {
@@ -161,11 +168,35 @@ for (const { file, data } of modules) {
     continue;
   }
   if (parent.data.kind !== 'section') errors.push(`${file}: 上级 "${data.parentId}" 不是分区（kind=section）`);
+  if (parent.data.routeMode === 'external') errors.push(`${file}: 上级 "${data.parentId}" 是外链分区，不能拥有子模块`);
   if (!String(data.path).startsWith(String(parent.data.path))) {
     errors.push(`${file}: 子模块路径 "${data.path}" 必须以父分区路径 "${parent.data.path}" 开头`);
   }
   if (data.status === 'live' && parent.data.status !== 'live') {
     errors.push(`${file}: 子模块为 live，但上级分区 "${data.parentId}" 尚未开放（status=${parent.data.status}）`);
+  }
+}
+
+/* TechLab 是固定自定义路由：五个模块的 id/路径必须保持，额外子模块必须另建一级分区 */
+const techlab = modules.find((m) => m.data.id === 'techlab');
+if (!techlab) {
+  errors.push('modules/: 缺少 TechLab 分区（id=techlab）');
+} else if (techlab.data.path !== '/techlab/' || techlab.data.routeMode !== 'custom') {
+  errors.push('modules/techlab.json: TechLab 必须保持 path=/techlab/ 且 routeMode=custom');
+}
+for (const { file, data } of modules) {
+  if (data.parentId !== 'techlab') continue;
+  const expected = TECH_LAB_PATHS[data.id];
+  if (!expected) {
+    errors.push(`${file}: TechLab 只允许固定五模块（${Object.keys(TECH_LAB_PATHS).join('/')}）；新增模块请建一级分区`);
+    continue;
+  }
+  if (data.path !== expected) errors.push(`${file}: TechLab 模块 "${data.id}" 的路径必须保持为 ${expected}`);
+  if (data.routeMode !== 'custom') errors.push(`${file}: TechLab 模块 "${data.id}" 必须使用 routeMode=custom`);
+}
+for (const id of Object.keys(TECH_LAB_PATHS)) {
+  if (!modules.some((m) => m.data.id === id && m.data.parentId === 'techlab')) {
+    warnings.push(`modules/${id}.json: TechLab 固定模块 "${id}" 缺失，首页将少一个入口`);
   }
 }
 
