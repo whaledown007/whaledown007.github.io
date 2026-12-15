@@ -62,7 +62,7 @@ const currentProgress = current ? progressOf(current.tasks) : 0;
 
   <section class="d-section" id="modules">
     <div class="d-wrap d-section__grid">
-      <DRail en="MODULES" title="五个模块" desc="雷达、台账、工作台、知识库与成果，各自独立组织内容；计数只含真实条目。" />
+      <DRail en="MODULES" title="模块" desc="雷达、台账、工作台、知识库、成果，以及后续新增的扩展模块；计数只含真实条目。" />
       <div class="d-modgrid">
         {
           techlabCards.map((m) => (
@@ -71,7 +71,7 @@ const currentProgress = current ? progressOf(current.tasks) : 0;
               <span class="d-mod__name">{m.name}</span>
               <span class="d-mod__desc">{m.desc ?? m.summary}</span>
               <span class="d-mod__count">
-                {m.count ? `${m.count.n} ${m.count.unit} →` : '自定义模块 →'}
+                {m.count ? `${m.count.n} ${m.count.unit} →` : m.routeMode === 'external' ? '外部链接 →' : '前往模块 →'}
                 {m.count && m.count.sample > 0 && <em class="d-mod__sample">另 {m.count.sample} 示例</em>}
               </span>
             </a>

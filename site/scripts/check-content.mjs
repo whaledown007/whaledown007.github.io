@@ -153,7 +153,10 @@ for (const { file, data } of modules) {
 
   if (RESERVED_PATHS.has(data.path)) errors.push(`${file}: path "${data.path}" 与系统路由冲突`);
   if (data.routeMode === 'generic' && String(data.path).startsWith('/techlab/')) {
-    errors.push(`${file}: /techlab/ 下已有 Starlight 与自定义路由，不能使用 generic 路由`);
+    const fixed = Object.values(TECH_LAB_PATHS);
+    if (fixed.includes(data.path) || String(data.path).startsWith('/techlab/knowledge/')) {
+      errors.push(`${file}: generic 路径 "${data.path}" 与 TechLab 自定义/知识库路由冲突`);
+    }
   }
   if (data.routeMode === 'external' && !data.externalUrl) {
     errors.push(`${file}: routeMode 为 external 时必须填写 externalUrl`);
@@ -194,12 +197,19 @@ if (!techlab) {
 for (const { file, data } of modules) {
   if (data.parentId !== 'techlab') continue;
   const expected = TECH_LAB_PATHS[data.id];
-  if (!expected) {
-    errors.push(`${file}: TechLab 只允许固定五模块（${Object.keys(TECH_LAB_PATHS).join('/')}）；新增模块请建一级分区`);
+  if (expected) {
+    // 五个专用模块继续锁定代码路由
+    if (data.path !== expected) errors.push(`${file}: TechLab 模块 "${data.id}" 的路径必须保持为 ${expected}`);
+    if (data.routeMode !== 'custom') errors.push(`${file}: TechLab 模块 "${data.id}" 必须使用 routeMode=custom`);
     continue;
   }
-  if (data.path !== expected) errors.push(`${file}: TechLab 模块 "${data.id}" 的路径必须保持为 ${expected}`);
-  if (data.routeMode !== 'custom') errors.push(`${file}: TechLab 模块 "${data.id}" 必须使用 routeMode=custom`);
+  // 其他 TechLab 子模块允许 generic/external，但不能再占用固定路由
+  if (data.routeMode === 'custom') {
+    errors.push(`${file}: TechLab 新增模块只支持 generic 或 external；custom 仅限固定五模块`);
+  }
+  if (data.routeMode === 'generic' && String(data.path).startsWith('/techlab/knowledge/')) {
+    errors.push(`${file}: 该路径位于知识库路由下，不能新建 generic 模块`);
+  }
 }
 for (const id of Object.keys(TECH_LAB_PATHS)) {
   if (!modules.some((m) => m.data.id === id && m.data.parentId === 'techlab')) {
