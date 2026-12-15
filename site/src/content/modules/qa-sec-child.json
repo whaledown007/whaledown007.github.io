@@ -6,7 +6,7 @@
   "summary": "用于验证 TechLab 外的通用子模块页面与父分区卡片。",
   "desc": "临时子模块说明。",
   "status": "live",
-  "visible": true,
+  "visible": false,
   "order": 1,
   "icon": "book",
   "parentId": "qa-sec",
