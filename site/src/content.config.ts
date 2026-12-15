@@ -124,7 +124,7 @@ const projects = defineCollection({
       /** 真实项目封面（本地资源，推荐 800×336 或同比例） */
       coverImage: z.string().regex(LOCAL_ASSET, '封面必须是 public/ 下的本地图片路径，如 /covers/xxx.webp').nullable().default(null),
       coverImageAlt: z.string().min(4).nullable().default(null),
-      /** 封面来源与授权记录（上传真实封面时必填） */
+      /** 封面来源与授权记录（上传真实封面时三项均必填） */
       coverSource: z
         .object({
           url: z.string().url(),
@@ -133,6 +133,10 @@ const projects = defineCollection({
         })
         .nullable()
         .default(null),
+      /** 扁平来源字段（CMS 5.7.5 对象字段渲染不稳定，新数据优先写这三个字段） */
+      coverSourceUrl: z.string().url().nullable().default(null),
+      coverLicense: z.string().min(4, '必须写清封面的授权依据或使用条件').nullable().default(null),
+      coverCollectedAt: z.string().regex(ISO_DATE).nullable().default(null),
       /** 官方 Logo（本地资源）；必须同时登记来源与许可证 */
       logo: z.string().regex(LOCAL_ASSET, 'Logo 必须是 public/ 下的本地图片路径，如 /logos/xxx.svg').nullable().default(null),
       logoSource: z
@@ -143,6 +147,10 @@ const projects = defineCollection({
         })
         .nullable()
         .default(null),
+      /** 扁平 Logo 来源字段（新数据优先写这三个字段） */
+      logoSourceUrl: z.string().url().nullable().default(null),
+      logoLicense: z.string().min(4, '必须写清 Logo 的授权依据或使用条件').nullable().default(null),
+      logoCollectedAt: z.string().regex(ISO_DATE).nullable().default(null),
 
       /* ---------- 需求 6.3 的评估字段（可为空，但不允许 AI 代填假内容） ---------- */
       recommendation: z.string().min(10).nullable().default(null),
@@ -164,17 +172,25 @@ const projects = defineCollection({
       message: '示例条目必须使用 example/ 前缀，避免与真实仓库混淆',
       path: ['ownerRepo'],
     })
-    .refine((v) => v.logo === null || v.logoSource !== null, {
-      message: '使用官方 Logo 必须登记 logoSource（来源链接、授权依据、采集日期）',
+    .refine((v) => v.logo === null || v.logoSource !== null || Boolean(v.logoSourceUrl && v.logoLicense && v.logoCollectedAt), {
+      message: '使用官方 Logo 必须登记来源（logoSource 或扁平三字段：logoSourceUrl/logoLicense/logoCollectedAt）',
       path: ['logoSource'],
+    })
+    .refine((v) => [v.logoSourceUrl, v.logoLicense, v.logoCollectedAt].every((x) => x === null) || Boolean(v.logoSourceUrl && v.logoLicense && v.logoCollectedAt), {
+      message: 'Logo 扁平来源三项必须同时填写或同时留空',
+      path: ['logoSourceUrl'],
     })
     .refine((v) => v.coverImage === null || v.coverImageAlt !== null, {
       message: '使用真实封面必须写 coverImageAlt（图片替代文本）',
       path: ['coverImageAlt'],
     })
-    .refine((v) => v.coverImage === null || v.coverSource !== null, {
-      message: '使用真实封面必须登记 coverSource（来源链接、授权依据、采集日期）',
+    .refine((v) => v.coverImage === null || v.coverSource !== null || Boolean(v.coverSourceUrl && v.coverLicense && v.coverCollectedAt), {
+      message: '使用真实封面必须登记来源（coverSource 或扁平三字段：coverSourceUrl/coverLicense/coverCollectedAt）',
       path: ['coverSource'],
+    })
+    .refine((v) => [v.coverSourceUrl, v.coverLicense, v.coverCollectedAt].every((x) => x === null) || Boolean(v.coverSourceUrl && v.coverLicense && v.coverCollectedAt), {
+      message: '封面扁平来源三项必须同时填写或同时留空',
+      path: ['coverSourceUrl'],
     }),
 });
 

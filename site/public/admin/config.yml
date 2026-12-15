@@ -170,25 +170,13 @@ collections:
         hint: "选择已存在的知识库笔记；笔记侧也可用 projectId 反向关联"
       - { label: 真实封面, name: coverImage, widget: image, required: false, media_folder: ../../../public/covers, public_folder: /covers, hint: "本地图片；上传后自动转 WebP（最长边 1600）" }
       - { label: 封面替代文本, name: coverImageAlt, widget: string, required: false, pattern: ['^.{4,}$', '至少 4 个字符'], hint: "使用真实封面时必填（无障碍）" }
-      - label: 封面来源与授权
-        name: coverSource
-        widget: object
-        required: false
-        collapsed: true
-        fields:
-          - { label: 来源链接, name: url, widget: string, required: true, pattern: ['^https?://', '必须是 http(s) 链接'] }
-          - { label: 授权依据, name: license, widget: string, required: true, pattern: ['^.{4,}$', '至少 4 个字符；写清授权条款或使用条件'], hint: "写清授权条款或使用条件" }
-          - { label: 采集日期, name: collectedAt, widget: string, required: true, pattern: ['^\d{4}-\d{2}-\d{2}$', '格式 YYYY-MM-DD'] }
+      - { label: 封面来源链接, name: coverSourceUrl, widget: string, required: false, pattern: ['^https?://', '必须是 http(s) 链接'], hint: "上传真实封面时，来源三项均必填" }
+      - { label: 封面授权说明, name: coverLicense, widget: string, required: false, pattern: ['^.{4,}$', '至少 4 个字符'], hint: "写清授权条款或使用条件；与来源链接、采集日期同时填写" }
+      - { label: 封面采集日期, name: coverCollectedAt, widget: string, required: false, pattern: ['^\d{4}-\d{2}-\d{2}$', '格式 YYYY-MM-DD'] }
       - { label: 官方 Logo, name: logo, widget: image, required: false, media_folder: ../../../public/logos, public_folder: /logos, hint: "仅在获得授权时使用；必须同时登记来源与授权" }
-      - label: Logo 来源与授权
-        name: logoSource
-        widget: object
-        required: false
-        collapsed: true
-        fields:
-          - { label: 来源链接, name: url, widget: string, required: true, pattern: ['^https?://', '必须是 http(s) 链接'] }
-          - { label: 授权依据, name: license, widget: string, required: true, pattern: ['^.{4,}$', '至少 4 个字符；写清授权条款或使用条件'], hint: "写清授权条款或使用条件" }
-          - { label: 采集日期, name: collectedAt, widget: string, required: true, pattern: ['^\d{4}-\d{2}-\d{2}$', '格式 YYYY-MM-DD'] }
+      - { label: Logo 来源链接, name: logoSourceUrl, widget: string, required: false, pattern: ['^https?://', '必须是 http(s) 链接'], hint: "使用官方 Logo 时，来源三项均必填" }
+      - { label: Logo 授权说明, name: logoLicense, widget: string, required: false, pattern: ['^.{4,}$', '至少 4 个字符'], hint: "写清授权条款或使用条件；与来源链接、采集日期同时填写" }
+      - { label: Logo 采集日期, name: logoCollectedAt, widget: string, required: false, pattern: ['^\d{4}-\d{2}-\d{2}$', '格式 YYYY-MM-DD'] }
       - { label: 推荐理由, name: recommendation, widget: text, required: false, hint: "需求 6.3 评估字段；没有证据时留空" }
       - { label: 适配度, name: fit, widget: string, required: false }
       - label: 技术亮点

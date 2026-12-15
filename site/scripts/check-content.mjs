@@ -90,9 +90,19 @@ for (const { file, data } of projects) {
     if (!value.startsWith('/')) errors.push(`${file}: ${label} 必须是 public/ 下的绝对路径`);
     else if (!existsSync(join(publicDir, value.slice(1)))) errors.push(`${file}: ${label} 文件不存在 —— public${value}`);
   }
-  if (data.logo && !data.logoSource) errors.push(`${file}: 使用 Logo 必须登记 logoSource`);
+  const coverSource = data.coverSource || (data.coverSourceUrl && data.coverLicense && data.coverCollectedAt ? {} : null);
+  const logoSource = data.logoSource || (data.logoSourceUrl && data.logoLicense && data.logoCollectedAt ? {} : null);
+  if (data.logo && !logoSource) errors.push(`${file}: 使用 Logo 必须登记来源（对象或扁平三字段）`);
   if (data.coverImage && !data.coverImageAlt) errors.push(`${file}: 使用真实封面必须写 coverImageAlt`);
-  if (data.coverImage && !data.coverSource) errors.push(`${file}: 使用真实封面必须登记 coverSource`);
+  if (data.coverImage && !coverSource) errors.push(`${file}: 使用真实封面必须登记来源（coverSource 或扁平三字段）`);
+  const flatCover = [data.coverSourceUrl, data.coverLicense, data.coverCollectedAt];
+  const flatLogo = [data.logoSourceUrl, data.logoLicense, data.logoCollectedAt];
+  if (flatCover.some(Boolean) && !flatCover.every(Boolean)) {
+    errors.push(`${file}: 封面扁平来源三项必须同时填写`);
+  }
+  if (flatLogo.some(Boolean) && !flatLogo.every(Boolean)) {
+    errors.push(`${file}: Logo 扁平来源三项必须同时填写`);
+  }
 
   for (const noteSlug of data.relatedNotes || []) {
     if (!notes.some((n) => n.slug === noteSlug)) {

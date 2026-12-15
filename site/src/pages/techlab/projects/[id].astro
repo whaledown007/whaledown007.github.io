@@ -31,6 +31,11 @@ const allNotes = [...relatedNotes, ...referencingNotes];
 const relatedLearning = learning.filter((l) => l.projectId === p.id);
 const relatedWorks = works.filter((w) => w.upstreamProjectId === p.id);
 const fmt = (n: number) => n.toLocaleString('zh-CN');
+const coverSource =
+  p.coverSource ??
+  (p.coverSourceUrl && p.coverLicense && p.coverCollectedAt
+    ? { url: p.coverSourceUrl, license: p.coverLicense, collectedAt: p.coverCollectedAt }
+    : null);
 
 const hasEvaluation =
   p.recommendation || p.fit || p.highlights.length > 0 || p.prerequisites.length > 0 || p.environmentCost || p.risks.length > 0;
@@ -77,10 +82,10 @@ const hasEvaluation =
                 logo={p.logo}
               />
             </div>
-            {p.coverSource && (
+            {coverSource && (
               <p class="d-muted" style="margin-top:var(--sp-3)">
-                封面来源：<a href={p.coverSource.url} rel="noopener noreferrer" target="_blank">链接</a>
-                · 授权：{p.coverSource.license} · 采集于 {p.coverSource.collectedAt}
+                封面来源：<a href={coverSource.url} rel="noopener noreferrer" target="_blank">链接</a>
+                · 授权：{coverSource.license} · 采集于 {coverSource.collectedAt}
               </p>
             )}
           </div>
