@@ -88,7 +88,7 @@ const plannedZones = modules.filter((m) => m.status === 'planned');
       <div class="d-grid-3">
         {
           liveZones.map((z) => (
-            <a class="d-card d-feature" href={z.path}>
+            <a class="d-card d-feature" href={z.routeMode === 'external' ? z.externalUrl : z.path}>
               <span class="d-card__cover">
                 <svg viewBox="0 0 400 168" role="img" aria-label="TechLab 分区封面">
                   <rect width="400" height="168" fill="transparent" />

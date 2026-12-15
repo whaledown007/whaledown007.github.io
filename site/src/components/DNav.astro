@@ -11,7 +11,7 @@ const modules = await getTopModules();
 const live = modules.filter((m) => m.status === 'live');
 const navLinks = [
   { id: 'home', href: '/', label: '首页' },
-  ...live.map((m) => ({ id: m.id, href: m.path, label: m.name })),
+  ...live.map((m) => ({ id: m.id, href: m.routeMode === 'external' ? m.externalUrl : m.path, label: m.name })),
   ...modules.filter((m) => m.status === 'planned').map((m) => ({ id: m.id, href: null, label: m.name })),
 ];
 ---

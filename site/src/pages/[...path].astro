@@ -51,7 +51,7 @@ const active = parent ? parent.id : m.id;
           <DRail en="MODULES" title="模块" desc="该分区下的模块入口。" />
           <div class="d-grid-3">
             {children.map((child) => (
-              <a class="d-card" href={child.path}>
+              <a class="d-card" href={child.routeMode === 'external' ? child.externalUrl : child.path}>
                 <span class="d-card__body">
                   <span class="d-card__title">
                     <Icon name={child.icon as any} size={18} />
