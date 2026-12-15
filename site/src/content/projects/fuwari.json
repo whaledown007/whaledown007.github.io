@@ -24,15 +24,6 @@
   "relatedNotes": [
     "pagefind-chinese"
   ],
-  "coverImage": "/covers/qa-cover.webp",
-  "coverImageAlt": "QA 测试封面",
-  "coverSourceUrl": "https://example.com/qa-cover",
-  "coverLicense": "Temporary test asset generated locally",
-  "coverCollectedAt": "2026-12-15",
-  "logo": "/logos/qa-logo.svg",
-  "logoSourceUrl": "https://example.com/qa-logo",
-  "logoLicense": "Temporary test asset generated locally",
-  "logoCollectedAt": "2026-12-15",
   "sample": false,
   "updated": "2026-12-08"
 }
