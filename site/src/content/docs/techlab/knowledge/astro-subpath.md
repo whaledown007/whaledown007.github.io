@@ -1,7 +1,7 @@
 ---
-projectId: gh:withastro/starlight
 title: 为什么 /techlab/ 能挂在同一个 Astro 站点里
 description: Starlight 子路径挂载的官方做法与代价。
+projectId: gh:withastro/starlight
 ---
 
 ## 官方做法
@@ -33,4 +33,4 @@ src/content/docs/
 ## 状态
 
 - 子路径挂载：**已核验**（官方文档 + 本轮构建产物）
-- 升级兼容性：**未验证**（需跨版本实测）
+- 升级兼容性：**未验证**（需跨版本实测）![QA 笔记插图](/notes/qa-cover.webp)
