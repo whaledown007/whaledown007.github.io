@@ -257,7 +257,7 @@ collections:
     extension: md
     format: frontmatter
     create: true
-    media_folder: public/notes
+    media_folder: ../../../../../public/notes
     public_folder: /notes
     identifier_field: title
     summary: "{{title}}"
