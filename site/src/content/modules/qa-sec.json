@@ -1,0 +1,14 @@
+{
+  "id": "qa-sec",
+  "name": "QA 测试分区",
+  "latin": "QA",
+  "path": "/qa-sec/",
+  "summary": "这是一个用于线上验收的临时分区，验证数据驱动页面与导航。",
+  "desc": "临时分区说明。",
+  "status": "live",
+  "visible": true,
+  "order": 5,
+  "icon": "book",
+  "kind": "section",
+  "routeMode": "generic"
+}
