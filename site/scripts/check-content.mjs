@@ -158,6 +158,10 @@ for (const { file, data } of modules) {
   if (data.routeMode === 'external' && !data.externalUrl) {
     errors.push(`${file}: routeMode 为 external 时必须填写 externalUrl`);
   }
+  // custom 只允许 TechLab 的代码路由；其他模块新增时必须用 generic 或 external
+  if (data.routeMode === 'custom' && data.id !== 'techlab' && data.parentId !== 'techlab') {
+    errors.push(`${file}: custom 路由仅限 TechLab；新增分区/模块请使用 generic 或 external`);
+  }
 }
 
 for (const { file, data } of modules) {
@@ -174,6 +178,9 @@ for (const { file, data } of modules) {
   }
   if (data.status === 'live' && parent.data.status !== 'live') {
     errors.push(`${file}: 子模块为 live，但上级分区 "${data.parentId}" 尚未开放（status=${parent.data.status}）`);
+  }
+  if (data.status === 'live' && parent.data.visible === false) {
+    errors.push(`${file}: 子模块为 live，但上级分区 "${data.parentId}" 已隐藏（visible=false）`);
   }
 }
 
