@@ -1,11 +1,11 @@
 {
   "id": "gh:saicaca/fuwari",
   "title": "Fuwari",
+  "slug": "fuwari",
   "summary": "Astro 博客模板，中文排版与文章组织成熟，构建期用 Pagefind 建索引；但结构只有文章与关于页，缺少分区概念。",
   "ownerRepo": "saicaca/fuwari",
   "repoId": 706723945,
   "url": "https://github.com/saicaca/fuwari",
-  "upstream": null,
   "language": "Astro",
   "license": "MIT",
   "stars": 5206,
@@ -20,11 +20,17 @@
     "视觉参考"
   ],
   "verifiedByRun": false,
-  "sample": false,
-  "updated": "2026-12-08",
   "hue": 190,
   "relatedNotes": [
     "pagefind-chinese"
   ],
-  "slug": "fuwari"
+  "coverImage": "/covers/qa-cover.webp",
+  "coverImageAlt": "QA 测试封面",
+  "coverSource": {
+    "url": "",
+    "license": "",
+    "collectedAt": ""
+  },
+  "sample": false,
+  "updated": "2026-12-08"
 }
