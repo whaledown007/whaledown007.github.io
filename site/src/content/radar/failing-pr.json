@@ -1,0 +1,17 @@
+{
+    "id":  "r-qa-failing-pr",
+    "sample":  false,
+    "confidence":  "推测",
+    "title":  "x",
+    "tags":  [
+                 "qa"
+             ],
+    "url":  "https://example.com/fail",
+    "direction":  "QA",
+    "source":  "社区",
+    "kind":  "关键功能",
+    "summary":  "x",
+    "evidence":  "x",
+    "date":  "2026-12-15",
+    "updated":  "2026-12-15"
+}
