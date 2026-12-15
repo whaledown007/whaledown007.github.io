@@ -1,0 +1,87 @@
+---
+import PortalLayout from '../layouts/PortalLayout.astro';
+import DRail from '../components/DRail.astro';
+import Icon from '../components/Icon.astro';
+import { getSite, getModules } from '../lib/modules';
+import { moduleHref } from '../lib/nav';
+
+export async function getStaticPaths() {
+  const modules = await getModules({ includeHidden: true });
+  return modules
+    .filter((m) => m.status === 'live' && m.visible && m.routeMode === 'generic' && m.path !== '/')
+    .map((m) => ({
+      params: { path: m.path.replace(/^\/+|\/+$/g, '') },
+      props: { module: m },
+    }));
+}
+
+const { module: m } = Astro.props;
+const site = await getSite();
+const all = await getModules({ includeHidden: true });
+const parent = m.parentId ? all.find((x) => x.id === m.parentId) : null;
+const children = (await getModules()).filter((x) => x.parentId === m.id);
+const active = parent ? parent.id : m.id;
+---
+
+<PortalLayout title={`${m.name} — ${site.zhName}`} active={active} description={m.summary}>
+  <section class="d-subhero">
+    <div class="d-wrap">
+      <p class="d-crumb">
+        <a href="/">首页</a>
+        {parent && (moduleHref(parent) ? <> / <a href={moduleHref(parent)}>{parent.name}</a></> : <> / <span>{parent.name}</span></>)}
+        {' / '}{m.name}
+      </p>
+      <h1 class="d-subhero__title">{m.name}</h1>
+      <p class="d-subhero__sub">{m.summary}</p>
+      {m.latin && <p class="d-hot"><span class="d-tag d-tag--gray">{m.latin}</span></p>}
+    </div>
+  </section>
+
+  <section class="d-section d-section--tight">
+    <div class="d-wrap">
+      <div class="d-panelbox">
+        <h2 class="d-panelbox__title">分区说明</h2>
+        <div class="d-prose">
+          <p>{m.desc ?? m.summary}</p>
+          <p>该分区由内容集合驱动；模块、导航与入口可在 Sveltia 后台「分区与模块」中维护。</p>
+        </div>
+      </div>
+
+      {children.length > 0 ? (
+        <div class="d-section__grid" style="margin-top:var(--sp-6)">
+          <DRail en="MODULES" title="模块" desc="该分区下的模块入口。" />
+          <div class="d-grid-3">
+            {children.map((child) =>
+              moduleHref(child) ? (
+                <a class="d-card" href={moduleHref(child)}>
+                  <span class="d-card__body">
+                    <span class="d-card__title">
+                      <Icon name={child.icon as any} size={18} />
+                      {child.name}
+                    </span>
+                    <span class="d-card__desc">{child.desc ?? child.summary}</span>
+                    <span class="d-card__meta"><span>{child.latin ?? '模块'}</span></span>
+                  </span>
+                </a>
+              ) : (
+                <div class="d-card d-card--planned" aria-disabled="true">
+                  <span class="d-card__body">
+                    <span class="d-card__title">
+                      <Icon name={child.icon as any} size={18} />
+                      {child.name}
+                    </span>
+                    <span class="d-card__desc">{child.desc ?? child.summary}</span>
+                    <span class="d-card__meta"><span>{child.latin ?? '模块'}</span></span>
+                    <span class="d-card__foot">筹备中</span>
+                  </span>
+                </div>
+              ),
+            )}
+          </div>
+        </div>
+      ) : (
+        <p class="d-empty">该分区的内容仍在整理中。</p>
+      )}
+    </div>
+  </section>
+</PortalLayout>

@@ -169,7 +169,16 @@ collections:
         search_fields: [title]
         hint: "选择已存在的知识库笔记；笔记侧也可用 projectId 反向关联"
       - { label: 真实封面, name: coverImage, widget: image, required: false, media_folder: public/covers, public_folder: /covers, hint: "本地图片；上传后自动转 WebP（最长边 1600）" }
-      - { label: 封面替代文本, name: coverImageAlt, widget: string, required: false, hint: "使用真实封面时必填（无障碍）" }
+      - { label: 封面替代文本, name: coverImageAlt, widget: string, required: false, pattern: ['^.{4,}$', '至少 4 个字符'], hint: "使用真实封面时必填（无障碍）" }
+      - label: 封面来源与授权
+        name: coverSource
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { label: 来源链接, name: url, widget: string, required: true, pattern: ['^https?://', '必须是 http(s) 链接'] }
+          - { label: 授权依据, name: license, widget: string, required: true, pattern: ['^.{4,}$', '至少 4 个字符；写清授权条款或使用条件'], hint: "写清授权条款或使用条件" }
+          - { label: 采集日期, name: collectedAt, widget: string, required: true, pattern: ['^\d{4}-\d{2}-\d{2}$', '格式 YYYY-MM-DD'] }
       - { label: 官方 Logo, name: logo, widget: image, required: false, media_folder: public/logos, public_folder: /logos, hint: "仅在获得授权时使用；必须同时登记来源与授权" }
       - label: Logo 来源与授权
         name: logoSource
@@ -177,9 +186,9 @@ collections:
         required: false
         collapsed: true
         fields:
-          - { label: 来源链接, name: url, widget: string, required: false, pattern: ['^https?://', '必须是 http(s) 链接'] }
-          - { label: 授权依据, name: license, widget: string, required: false, hint: "写清授权条款或使用条件" }
-          - { label: 采集日期, name: collectedAt, widget: string, required: false, pattern: ['^\d{4}-\d{2}-\d{2}$', '格式 YYYY-MM-DD'] }
+          - { label: 来源链接, name: url, widget: string, required: true, pattern: ['^https?://', '必须是 http(s) 链接'] }
+          - { label: 授权依据, name: license, widget: string, required: true, pattern: ['^.{4,}$', '至少 4 个字符；写清授权条款或使用条件'], hint: "写清授权条款或使用条件" }
+          - { label: 采集日期, name: collectedAt, widget: string, required: true, pattern: ['^\d{4}-\d{2}-\d{2}$', '格式 YYYY-MM-DD'] }
       - { label: 推荐理由, name: recommendation, widget: text, required: false, hint: "需求 6.3 评估字段；没有证据时留空" }
       - { label: 适配度, name: fit, widget: string, required: false }
       - label: 技术亮点
@@ -260,6 +269,8 @@ collections:
     extension: md
     format: frontmatter
     create: true
+    media_folder: public/notes
+    public_folder: /notes
     identifier_field: title
     summary: "{{title}}"
     fields:
@@ -320,3 +331,77 @@ collections:
         field: { label: 标签, name: tag, widget: string }
       - { label: 示例数据, name: sample, widget: boolean, required: false, default: false }
       - { label: 更新日期, name: updated, widget: string, required: true, pattern: ['^\d{4}-\d{2}-\d{2}$', '格式 YYYY-MM-DD'] }
+
+  # =========================================================================
+  # 6. 分区与模块（数据驱动导航、门户入口、通用页面）
+  # =========================================================================
+  - name: modules
+    label: 分区与模块
+    label_singular: 分区/模块
+    description: 门户入口、顶部导航与通用分区页面都由这里的数据生成。
+    icon: account_tree
+    folder: src/content/modules
+    extension: json
+    format: json
+    create: true
+    identifier_field: name
+    slug: "{{fields.id}}"
+    summary: "{{name}} · {{path}}"
+    sortable_fields:
+      fields: [order, name, path]
+      default: { field: order, direction: ascending }
+    fields:
+      - { label: 标识, name: id, widget: string, required: true, unique: true, pattern: ['^[a-z0-9-]+$', '仅小写字母、数字、连字符'] }
+      - { label: 名称, name: name, widget: string, required: true }
+      - { label: 英文/副标题, name: latin, widget: string, required: false }
+      - { label: 路径, name: path, widget: string, required: true, unique: true, pattern: ['^/([a-z0-9-]+/)*$', '以 / 开头并以 / 结尾，如 /about/'] }
+      - { label: 简介, name: summary, widget: text, required: true, pattern: ['^[\s\S]{10,}$', '至少 10 个字符'], hint: "导航悬浮与入口卡片使用，至少 10 字" }
+      - { label: 说明, name: desc, widget: text, required: false, hint: "通用页面正文中的补充说明" }
+      - label: 状态
+        name: status
+        widget: select
+        required: true
+        default: planned
+        options: [live, planned]
+      - { label: 显示, name: visible, widget: boolean, required: false, default: true }
+      - { label: 排序, name: order, widget: number, required: false, value_type: int, default: 100, min: 0, hint: "数字越小越靠前" }
+      - label: 图标
+        name: icon
+        widget: select
+        required: false
+        default: book
+        options: [radar, library, workbench, book, trophy, whale]
+      - { label: 上级分区 ID, name: parentId, widget: string, required: false, hint: "留空表示一级分区；子模块填上级 id，如 techlab" }
+      - label: 类型
+        name: kind
+        widget: select
+        required: true
+        default: section
+        options: [section, module]
+      - label: 路由方式
+        name: routeMode
+        widget: select
+        required: true
+        default: generic
+        options: [generic, custom, external]
+        hint: "generic 自动生成页面；custom 由代码提供（如 TechLab）；external 跳外链"
+      - { label: 外部链接, name: externalUrl, widget: string, required: false, pattern: ['^https?://', '必须是 http(s) 链接'] }
+
+  # =========================================================================
+  # 7. 站点设置（单例）
+  # =========================================================================
+  - name: site
+    label: 站点设置
+    description: 站点名称、简介与社交链接；保存后经审核 PR 生效。
+    icon: settings
+    files:
+      - name: settings
+        label: 站点设置
+        file: src/content/site/settings.json
+        fields:
+          - { label: 英文名, name: name, widget: string, required: true }
+          - { label: 中文名, name: zhName, widget: string, required: true }
+          - { label: 标语, name: tagline, widget: string, required: true }
+          - { label: 首页引言, name: lede, widget: text, required: true, pattern: ['^[\s\S]{20,}$', '至少 20 个字符'] }
+          - { label: GitHub 地址, name: github, widget: string, required: true, pattern: ['^https?://', '必须是 http(s) 链接'] }
+          - { label: 默认描述, name: description, widget: text, required: true, pattern: ['^[\s\S]{10,}$', '至少 10 个字符'] }

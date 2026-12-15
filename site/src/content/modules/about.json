@@ -1,0 +1,16 @@
+{
+  "id": "about",
+  "name": "关于",
+  "latin": "About",
+  "path": "/about/",
+  "summary": "个人背景、关注方向与联系方式。内容尚未整理。",
+  "desc": "个人介绍与联系方式。",
+  "status": "planned",
+  "visible": true,
+  "order": 20,
+  "icon": "book",
+  "parentId": null,
+  "kind": "section",
+  "routeMode": "generic",
+  "externalUrl": null
+}

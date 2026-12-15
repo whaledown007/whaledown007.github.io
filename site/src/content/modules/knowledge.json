@@ -1,0 +1,16 @@
+{
+  "id": "knowledge",
+  "name": "技术知识库",
+  "latin": "Knowledge",
+  "path": "/techlab/knowledge/",
+  "summary": "结构化笔记与全文检索。",
+  "desc": "结构化笔记与全文检索",
+  "status": "live",
+  "visible": true,
+  "order": 4,
+  "icon": "book",
+  "parentId": "techlab",
+  "kind": "module",
+  "routeMode": "custom",
+  "externalUrl": null
+}

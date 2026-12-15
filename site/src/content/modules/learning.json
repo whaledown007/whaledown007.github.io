@@ -1,0 +1,16 @@
+{
+  "id": "learning",
+  "name": "学习工作台",
+  "latin": "Learning",
+  "path": "/techlab/learning/",
+  "summary": "当前项目、阶段目标与进度。",
+  "desc": "当前项目、阶段目标与进度",
+  "status": "live",
+  "visible": true,
+  "order": 3,
+  "icon": "workbench",
+  "parentId": "techlab",
+  "kind": "module",
+  "routeMode": "custom",
+  "externalUrl": null
+}

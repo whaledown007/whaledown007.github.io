@@ -40,6 +40,8 @@ const projects = loadJsonDir('projects');
 const radar = loadJsonDir('radar');
 const learning = loadJsonDir('learning');
 const works = loadJsonDir('works');
+const modules = loadJsonDir('modules');
+const siteSettings = loadJsonDir('site');
 
 /** 文档笔记（techlab/knowledge/*.md）只解析 frontmatter 里的 projectId */
 const docsDir = join(contentDir, 'docs', 'techlab', 'knowledge');
@@ -50,7 +52,7 @@ const notes = existsSync(docsDir)
         const raw = readFileSync(join(docsDir, f), 'utf8');
         const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
         const projectId = match ? (match[1].match(/^projectId:\s*(.+)$/m) || [])[1] : undefined;
-        return { slug: f.replace(/\.md$/, ''), projectId: projectId ? projectId.trim() : null };
+        return { slug: f.replace(/\.md$/, ''), body: raw, projectId: projectId ? projectId.trim() : null };
       })
   : [];
 
@@ -90,6 +92,7 @@ for (const { file, data } of projects) {
   }
   if (data.logo && !data.logoSource) errors.push(`${file}: 使用 Logo 必须登记 logoSource`);
   if (data.coverImage && !data.coverImageAlt) errors.push(`${file}: 使用真实封面必须写 coverImageAlt`);
+  if (data.coverImage && !data.coverSource) errors.push(`${file}: 使用真实封面必须登记 coverSource`);
 
   for (const noteSlug of data.relatedNotes || []) {
     if (!notes.some((n) => n.slug === noteSlug)) {
@@ -119,6 +122,109 @@ for (const note of notes) {
   if (note.projectId && !projectIds.has(note.projectId)) {
     errors.push(`docs/techlab/knowledge/${note.slug}.md: projectId "${note.projectId}" 不存在于项目资源库`);
   }
+  // 笔记中的本地图片/附件必须存在；删除仍被引用的资源会让构建失败
+  const refs = [...note.body.matchAll(/!?\[[^\]]*\]\((\/[^)\s]+)\)/g)].map((m) => m[1]);
+  for (const ref of refs) {
+    if (/\.(?:svg|png|jpe?g|webp|avif|pdf|zip)$/i.test(ref) && !existsSync(join(publicDir, ref.slice(1)))) {
+      errors.push(`docs/techlab/knowledge/${note.slug}.md: 引用的资源不存在 —— public${ref}`);
+    }
+  }
+}
+
+/* ---------- 分区与模块：唯一性、路径冲突、父子关系 ---------- */
+const moduleById = new Map();
+const moduleByPath = new Map();
+const RESERVED_PATHS = new Set(['/', '/admin/', '/pagefind/', '/404/']);
+const TECH_LAB_PATHS = {
+  radar: '/techlab/radar/',
+  projects: '/techlab/projects/',
+  learning: '/techlab/learning/',
+  knowledge: '/techlab/knowledge/',
+  works: '/techlab/works/',
+};
+const modulePathPattern = /^\/(?:[a-z0-9-]+\/)*$/;
+
+for (const { file, data } of modules) {
+  if (!modulePathPattern.test(String(data.path))) {
+    errors.push(`${file}: path 必须以 / 开头并以 / 结尾，且只包含小写字母、数字、连字符`);
+  }
+  checkUnique(moduleById, data.id, '模块 id', file);
+  checkUnique(moduleByPath, data.path, '模块 path', file);
+
+  if (RESERVED_PATHS.has(data.path)) errors.push(`${file}: path "${data.path}" 与系统路由冲突`);
+  if (data.routeMode === 'generic' && String(data.path).startsWith('/techlab/')) {
+    const fixed = Object.values(TECH_LAB_PATHS);
+    if (fixed.includes(data.path) || String(data.path).startsWith('/techlab/knowledge/')) {
+      errors.push(`${file}: generic 路径 "${data.path}" 与 TechLab 自定义/知识库路由冲突`);
+    }
+  }
+  if (data.routeMode === 'external' && !data.externalUrl) {
+    errors.push(`${file}: routeMode 为 external 时必须填写 externalUrl`);
+  }
+  // custom 只允许 TechLab 的代码路由；其他模块新增时必须用 generic 或 external
+  if (data.routeMode === 'custom' && data.id !== 'techlab' && data.parentId !== 'techlab') {
+    errors.push(`${file}: custom 路由仅限 TechLab；新增分区/模块请使用 generic 或 external`);
+  }
+}
+
+for (const { file, data } of modules) {
+  if (!data.parentId) continue;
+  const parent = modules.find((m) => m.data.id === data.parentId);
+  if (!parent) {
+    errors.push(`${file}: parentId "${data.parentId}" 不存在`);
+    continue;
+  }
+  if (parent.data.kind !== 'section') errors.push(`${file}: 上级 "${data.parentId}" 不是分区（kind=section）`);
+  if (parent.data.routeMode === 'external') errors.push(`${file}: 上级 "${data.parentId}" 是外链分区，不能拥有子模块`);
+  if (!String(data.path).startsWith(String(parent.data.path))) {
+    errors.push(`${file}: 子模块路径 "${data.path}" 必须以父分区路径 "${parent.data.path}" 开头`);
+  }
+  if (data.status === 'live' && parent.data.status !== 'live') {
+    errors.push(`${file}: 子模块为 live，但上级分区 "${data.parentId}" 尚未开放（status=${parent.data.status}）`);
+  }
+  if (data.status === 'live' && parent.data.visible === false) {
+    errors.push(`${file}: 子模块为 live，但上级分区 "${data.parentId}" 已隐藏（visible=false）`);
+  }
+}
+
+/* TechLab 是固定自定义路由：五个模块的 id/路径必须保持，额外子模块必须另建一级分区 */
+const techlab = modules.find((m) => m.data.id === 'techlab');
+if (!techlab) {
+  errors.push('modules/: 缺少 TechLab 分区（id=techlab）');
+} else if (techlab.data.path !== '/techlab/' || techlab.data.routeMode !== 'custom') {
+  errors.push('modules/techlab.json: TechLab 必须保持 path=/techlab/ 且 routeMode=custom');
+}
+for (const { file, data } of modules) {
+  if (data.parentId !== 'techlab') continue;
+  const expected = TECH_LAB_PATHS[data.id];
+  if (expected) {
+    // 五个专用模块继续锁定代码路由
+    if (data.path !== expected) errors.push(`${file}: TechLab 模块 "${data.id}" 的路径必须保持为 ${expected}`);
+    if (data.routeMode !== 'custom') errors.push(`${file}: TechLab 模块 "${data.id}" 必须使用 routeMode=custom`);
+    continue;
+  }
+  // 其他 TechLab 子模块允许 generic/external，但不能再占用固定路由
+  if (data.routeMode === 'custom') {
+    errors.push(`${file}: TechLab 新增模块只支持 generic 或 external；custom 仅限固定五模块`);
+  }
+  if (data.routeMode === 'generic' && String(data.path).startsWith('/techlab/knowledge/')) {
+    errors.push(`${file}: 该路径位于知识库路由下，不能新建 generic 模块`);
+  }
+}
+for (const id of Object.keys(TECH_LAB_PATHS)) {
+  if (!modules.some((m) => m.data.id === id && m.data.parentId === 'techlab')) {
+    warnings.push(`modules/${id}.json: TechLab 固定模块 "${id}" 缺失，首页将少一个入口`);
+  }
+}
+
+/* ---------- 站点设置：单例且必填 ---------- */
+if (siteSettings.length !== 1) {
+  errors.push(`site/: 必须且只能有一个站点设置 JSON（当前 ${siteSettings.length} 个）`);
+} else {
+  const { data, file } = siteSettings[0];
+  for (const key of ['name', 'zhName', 'tagline', 'lede', 'github', 'description']) {
+    if (!data[key]) errors.push(`${file}: 站点设置缺少 ${key}`);
+  }
 }
 
 const sampleCount = projects.filter((p) => p.data.sample).length;
@@ -132,5 +238,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `内容校验通过：项目 ${projects.length}（示例 ${sampleCount}）、雷达 ${radar.length}、学习 ${learning.length}、成果 ${works.length}、笔记 ${notes.length}`
+  `内容校验通过：项目 ${projects.length}（示例 ${sampleCount}）、雷达 ${radar.length}、学习 ${learning.length}、成果 ${works.length}、笔记 ${notes.length}、分区/模块 ${modules.length}`
 );

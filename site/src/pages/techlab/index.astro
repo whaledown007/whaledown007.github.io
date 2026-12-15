@@ -6,8 +6,12 @@ import Icon from '../../components/Icon.astro';
 import { getCollection } from 'astro:content';
 import { getSiteStats } from '../../lib/stats';
 import { progressOf } from '../../lib/learning';
-import { site, techlabSections, featuredProjectSlugs } from '../../config/modules';
+import { getSite, getChildModules } from '../../lib/modules';
+import { moduleHref } from '../../lib/nav';
+import { featuredProjectSlugs } from '../../config/modules';
 
+const site = await getSite();
+const techlabSections = await getChildModules('techlab');
 const projects = (await getCollection('projects')).map((e) => e.data);
 const radar = (await getCollection('radar')).map((e) => e.data).sort((a, b) => (a.date < b.date ? 1 : -1));
 const learning = (await getCollection('learning')).map((e) => e.data);
@@ -20,6 +24,9 @@ const counts: Record<string, { n: number; sample: number; unit: string }> = {
   knowledge: { n: stats.notes.real, sample: stats.notes.sample, unit: '篇笔记' },
   works: { n: stats.works.real, sample: stats.works.sample, unit: '条记录' },
 };
+const techlabCards = techlabSections
+  .filter((m) => moduleHref(m) !== null)
+  .map((m) => ({ ...m, href: moduleHref(m) ?? m.path, count: counts[m.id] }));
 
 const featured = featuredProjectSlugs
   .map((slug) => projects.find((p) => p.slug === slug))
@@ -55,17 +62,17 @@ const currentProgress = current ? progressOf(current.tasks) : 0;
 
   <section class="d-section" id="modules">
     <div class="d-wrap d-section__grid">
-      <DRail en="MODULES" title="五个模块" desc="雷达、台账、工作台、知识库与成果，各自独立组织内容；计数只含真实条目。" />
+      <DRail en="MODULES" title="模块" desc="雷达、台账、工作台、知识库、成果，以及后续新增的扩展模块；计数只含真实条目。" />
       <div class="d-modgrid">
         {
-          techlabSections.map((m) => (
+          techlabCards.map((m) => (
             <a class="d-mod" href={m.href}>
-              <span class="d-mod__icon"><Icon name={m.icon} size={22} /></span>
+              <span class="d-mod__icon"><Icon name={m.icon as any} size={22} /></span>
               <span class="d-mod__name">{m.name}</span>
-              <span class="d-mod__desc">{m.desc}</span>
+              <span class="d-mod__desc">{m.desc ?? m.summary}</span>
               <span class="d-mod__count">
-                {counts[m.id].n} {counts[m.id].unit} →
-                {counts[m.id].sample > 0 && <em class="d-mod__sample">另 {counts[m.id].sample} 示例</em>}
+                {m.count ? `${m.count.n} ${m.count.unit} →` : m.routeMode === 'external' ? '外部链接 →' : '前往模块 →'}
+                {m.count && m.count.sample > 0 && <em class="d-mod__sample">另 {m.count.sample} 示例</em>}
               </span>
             </a>
           ))

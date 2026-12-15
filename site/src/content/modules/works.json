@@ -1,0 +1,16 @@
+{
+  "id": "works",
+  "name": "成果展示",
+  "latin": "Works",
+  "path": "/techlab/works/",
+  "summary": "二次开发与个人贡献边界。",
+  "desc": "二次开发与个人贡献边界",
+  "status": "live",
+  "visible": true,
+  "order": 5,
+  "icon": "trophy",
+  "parentId": "techlab",
+  "kind": "module",
+  "routeMode": "custom",
+  "externalUrl": null
+}

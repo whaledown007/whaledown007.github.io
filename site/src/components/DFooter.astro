@@ -1,6 +1,10 @@
 ---
 import Icon from './Icon.astro';
-import { site } from '../config/modules';
+import { getSite, getTopModules, getChildModules } from '../lib/modules';
+import { moduleHref } from '../lib/nav';
+const site = await getSite();
+const topModules = await getTopModules();
+const techlabChildren = await getChildModules('techlab');
 ---
 
 <footer class="d-footer">
@@ -19,19 +23,23 @@ import { site } from '../config/modules';
     <div class="d-footer__col">
       <h2 class="d-footer__title">分区</h2>
       <ul>
-        <li><a href="/techlab/">TechLab</a></li>
-        <li><span>关于（筹备中）</span></li>
-        <li><span>随笔（筹备中）</span></li>
+        {
+          topModules.map((m) => {
+            const href = moduleHref(m);
+            return href ? <li><a href={href}>{m.name}</a></li> : <li><span>{m.name}（筹备中）</span></li>;
+          })
+        }
       </ul>
     </div>
     <div class="d-footer__col">
       <h2 class="d-footer__title">TechLab</h2>
       <ul>
-        <li><a href="/techlab/projects/">项目资源库</a></li>
-        <li><a href="/techlab/radar/">技术雷达</a></li>
-        <li><a href="/techlab/knowledge/">技术知识库</a></li>
-        <li><a href="/techlab/learning/">学习工作台</a></li>
-        <li><a href="/techlab/works/">成果展示</a></li>
+        {
+          techlabChildren.map((m) => {
+            const href = moduleHref(m);
+            return href ? <li><a href={href}>{m.name}</a></li> : <li><span>{m.name}（筹备中）</span></li>;
+          })
+        }
       </ul>
     </div>
     <div class="d-footer__col">

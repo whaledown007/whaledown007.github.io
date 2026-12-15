@@ -4,7 +4,8 @@ import DSectionNav from '../../../components/DSectionNav.astro';
 import ProjectCard from '../../../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
 import { getSiteStats } from '../../../lib/stats';
-import { site } from '../../../config/modules';
+import { getSite } from '../../../lib/modules';
+const site = await getSite();
 
 const projects = (await getCollection('projects')).map((e) => e.data);
 const stats = await getSiteStats();

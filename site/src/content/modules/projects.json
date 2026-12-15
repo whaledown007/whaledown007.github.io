@@ -1,0 +1,16 @@
+{
+  "id": "projects",
+  "name": "项目资源库",
+  "latin": "Projects",
+  "path": "/techlab/projects/",
+  "summary": "按状态、方向、标签筛选的台账。",
+  "desc": "按状态、方向、标签筛选的台账",
+  "status": "live",
+  "visible": true,
+  "order": 2,
+  "icon": "library",
+  "parentId": "techlab",
+  "kind": "module",
+  "routeMode": "custom",
+  "externalUrl": null
+}

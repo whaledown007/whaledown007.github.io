@@ -20,6 +20,41 @@ const i18n = defineCollection({
 });
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const PATH = /^\/(?:[a-z0-9-]+\/)*$/;
+
+/** 分区与模块注册表：门户、导航与通用页面由此数据驱动 */
+const modules = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/modules' }),
+  schema: z.object({
+    id: z.string().regex(/^[a-z0-9-]+$/, 'id 仅允许小写字母、数字、连字符'),
+    name: z.string().min(1),
+    latin: z.string().optional(),
+    path: z.string().regex(PATH, 'path 必须以 / 开头并以 / 结尾，如 /about/'),
+    summary: z.string().min(10),
+    desc: z.string().optional(),
+    status: z.enum(['live', 'planned']).default('planned'),
+    visible: z.boolean().default(true),
+    order: z.number().int().min(0).default(100),
+    icon: z.enum(['radar', 'library', 'workbench', 'book', 'trophy', 'whale']).default('book'),
+    parentId: z.string().nullable().default(null),
+    kind: z.enum(['section', 'module']).default('section'),
+    routeMode: z.enum(['generic', 'custom', 'external']).default('generic'),
+    externalUrl: z.string().url().nullable().default(null),
+  }),
+});
+
+/** 站点设置：单例 JSON，供门户、导航与页脚读取 */
+const site = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/site' }),
+  schema: z.object({
+    name: z.string().min(2),
+    zhName: z.string().min(2),
+    tagline: z.string().min(2),
+    lede: z.string().min(20),
+    github: z.string().url(),
+    description: z.string().min(10),
+  }),
+});
 
 /**
  * 本地静态资源路径：必须位于 public/ 下，禁止外链图片。
@@ -89,6 +124,15 @@ const projects = defineCollection({
       /** 真实项目封面（本地资源，推荐 800×336 或同比例） */
       coverImage: z.string().regex(LOCAL_ASSET, '封面必须是 public/ 下的本地图片路径，如 /covers/xxx.webp').nullable().default(null),
       coverImageAlt: z.string().min(4).nullable().default(null),
+      /** 封面来源与授权记录（上传真实封面时必填） */
+      coverSource: z
+        .object({
+          url: z.string().url(),
+          license: z.string().min(4, '必须写清封面的授权依据或使用条件'),
+          collectedAt: z.string().regex(ISO_DATE),
+        })
+        .nullable()
+        .default(null),
       /** 官方 Logo（本地资源）；必须同时登记来源与许可证 */
       logo: z.string().regex(LOCAL_ASSET, 'Logo 必须是 public/ 下的本地图片路径，如 /logos/xxx.svg').nullable().default(null),
       logoSource: z
@@ -127,6 +171,10 @@ const projects = defineCollection({
     .refine((v) => v.coverImage === null || v.coverImageAlt !== null, {
       message: '使用真实封面必须写 coverImageAlt（图片替代文本）',
       path: ['coverImageAlt'],
+    })
+    .refine((v) => v.coverImage === null || v.coverSource !== null, {
+      message: '使用真实封面必须登记 coverSource（来源链接、授权依据、采集日期）',
+      path: ['coverSource'],
     }),
 });
 
@@ -190,4 +238,4 @@ const works = defineCollection({
   }),
 });
 
-export const collections = { docs, i18n, projects, radar, learning, works };
+export const collections = { docs, i18n, modules, site, projects, radar, learning, works };

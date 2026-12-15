@@ -3,7 +3,8 @@ import PortalLayout from '../../../layouts/PortalLayout.astro';
 import DSectionNav from '../../../components/DSectionNav.astro';
 import { getCollection } from 'astro:content';
 import { progressOf } from '../../../lib/learning';
-import { site } from '../../../config/modules';
+import { getSite } from '../../../lib/modules';
+const site = await getSite();
 
 const learning = (await getCollection('learning')).map((e) => e.data);
 const projects = (await getCollection('projects')).map((e) => e.data);

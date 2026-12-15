@@ -1,0 +1,16 @@
+{
+  "id": "radar",
+  "name": "技术雷达",
+  "latin": "Radar",
+  "path": "/techlab/radar/",
+  "summary": "带证据与置信度的技术动态。",
+  "desc": "带证据与置信度的技术动态",
+  "status": "live",
+  "visible": true,
+  "order": 1,
+  "icon": "radar",
+  "parentId": "techlab",
+  "kind": "module",
+  "routeMode": "custom",
+  "externalUrl": null
+}
