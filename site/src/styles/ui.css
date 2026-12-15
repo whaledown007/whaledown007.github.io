@@ -1613,6 +1613,15 @@ a.d-mod:hover {
   border-radius: 2px;
 }
 
+.d-cover-detail :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  aspect-ratio: 400 / 168;
+  object-fit: cover;
+}
+
 .d-commits {
   margin: var(--sp-4) 0 0;
   padding-left: 1.2em;

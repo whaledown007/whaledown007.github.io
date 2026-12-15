@@ -40,6 +40,8 @@ const projects = loadJsonDir('projects');
 const radar = loadJsonDir('radar');
 const learning = loadJsonDir('learning');
 const works = loadJsonDir('works');
+const modules = loadJsonDir('modules');
+const siteSettings = loadJsonDir('site');
 
 /** 文档笔记（techlab/knowledge/*.md）只解析 frontmatter 里的 projectId */
 const docsDir = join(contentDir, 'docs', 'techlab', 'knowledge');
@@ -50,7 +52,7 @@ const notes = existsSync(docsDir)
         const raw = readFileSync(join(docsDir, f), 'utf8');
         const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
         const projectId = match ? (match[1].match(/^projectId:\s*(.+)$/m) || [])[1] : undefined;
-        return { slug: f.replace(/\.md$/, ''), projectId: projectId ? projectId.trim() : null };
+        return { slug: f.replace(/\.md$/, ''), body: raw, projectId: projectId ? projectId.trim() : null };
       })
   : [];
 
@@ -90,6 +92,7 @@ for (const { file, data } of projects) {
   }
   if (data.logo && !data.logoSource) errors.push(`${file}: 使用 Logo 必须登记 logoSource`);
   if (data.coverImage && !data.coverImageAlt) errors.push(`${file}: 使用真实封面必须写 coverImageAlt`);
+  if (data.coverImage && !data.coverSource) errors.push(`${file}: 使用真实封面必须登记 coverSource`);
 
   for (const noteSlug of data.relatedNotes || []) {
     if (!notes.some((n) => n.slug === noteSlug)) {
@@ -119,6 +122,61 @@ for (const note of notes) {
   if (note.projectId && !projectIds.has(note.projectId)) {
     errors.push(`docs/techlab/knowledge/${note.slug}.md: projectId "${note.projectId}" 不存在于项目资源库`);
   }
+  // 笔记中的本地图片/附件必须存在；删除仍被引用的资源会让构建失败
+  const refs = [...note.body.matchAll(/!?\[[^\]]*\]\((\/[^)\s]+)\)/g)].map((m) => m[1]);
+  for (const ref of refs) {
+    if (/\.(?:svg|png|jpe?g|webp|avif|pdf|zip)$/i.test(ref) && !existsSync(join(publicDir, ref.slice(1)))) {
+      errors.push(`docs/techlab/knowledge/${note.slug}.md: 引用的资源不存在 —— public${ref}`);
+    }
+  }
+}
+
+/* ---------- 分区与模块：唯一性、路径冲突、父子关系 ---------- */
+const moduleById = new Map();
+const moduleByPath = new Map();
+const RESERVED_PATHS = new Set(['/', '/admin/', '/pagefind/', '/404/']);
+const modulePathPattern = /^\/(?:[a-z0-9-]+\/)*$/;
+
+for (const { file, data } of modules) {
+  if (!modulePathPattern.test(String(data.path))) {
+    errors.push(`${file}: path 必须以 / 开头并以 / 结尾，且只包含小写字母、数字、连字符`);
+  }
+  checkUnique(moduleById, data.id, '模块 id', file);
+  checkUnique(moduleByPath, data.path, '模块 path', file);
+
+  if (RESERVED_PATHS.has(data.path)) errors.push(`${file}: path "${data.path}" 与系统路由冲突`);
+  if (data.routeMode === 'generic' && String(data.path).startsWith('/techlab/')) {
+    errors.push(`${file}: /techlab/ 下已有 Starlight 与自定义路由，不能使用 generic 路由`);
+  }
+  if (data.routeMode === 'external' && !data.externalUrl) {
+    errors.push(`${file}: routeMode 为 external 时必须填写 externalUrl`);
+  }
+}
+
+for (const { file, data } of modules) {
+  if (!data.parentId) continue;
+  const parent = modules.find((m) => m.data.id === data.parentId);
+  if (!parent) {
+    errors.push(`${file}: parentId "${data.parentId}" 不存在`);
+    continue;
+  }
+  if (parent.data.kind !== 'section') errors.push(`${file}: 上级 "${data.parentId}" 不是分区（kind=section）`);
+  if (!String(data.path).startsWith(String(parent.data.path))) {
+    errors.push(`${file}: 子模块路径 "${data.path}" 必须以父分区路径 "${parent.data.path}" 开头`);
+  }
+  if (data.status === 'live' && parent.data.status !== 'live') {
+    errors.push(`${file}: 子模块为 live，但上级分区 "${data.parentId}" 尚未开放（status=${parent.data.status}）`);
+  }
+}
+
+/* ---------- 站点设置：单例且必填 ---------- */
+if (siteSettings.length !== 1) {
+  errors.push(`site/: 必须且只能有一个站点设置 JSON（当前 ${siteSettings.length} 个）`);
+} else {
+  const { data, file } = siteSettings[0];
+  for (const key of ['name', 'zhName', 'tagline', 'lede', 'github', 'description']) {
+    if (!data[key]) errors.push(`${file}: 站点设置缺少 ${key}`);
+  }
 }
 
 const sampleCount = projects.filter((p) => p.data.sample).length;
@@ -132,5 +190,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `内容校验通过：项目 ${projects.length}（示例 ${sampleCount}）、雷达 ${radar.length}、学习 ${learning.length}、成果 ${works.length}、笔记 ${notes.length}`
+  `内容校验通过：项目 ${projects.length}（示例 ${sampleCount}）、雷达 ${radar.length}、学习 ${learning.length}、成果 ${works.length}、笔记 ${notes.length}、分区/模块 ${modules.length}`
 );

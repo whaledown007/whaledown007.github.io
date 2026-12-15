@@ -6,8 +6,11 @@ import ProjectCard from '../components/ProjectCard.astro';
 import Icon from '../components/Icon.astro';
 import { getCollection } from 'astro:content';
 import { getSiteStats } from '../lib/stats';
-import { site, modules, featuredProjectSlugs } from '../config/modules';
+import { getSite, getTopModules } from '../lib/modules';
+import { featuredProjectSlugs } from '../config/modules';
 
+const site = await getSite();
+const modules = await getTopModules();
 const projects = (await getCollection('projects')).map((e) => e.data);
 const radar = (await getCollection('radar')).map((e) => e.data).sort((a, b) => (a.date < b.date ? 1 : -1));
 const stats = await getSiteStats();

@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
-import { site } from '../config/modules';
+import { getSite } from '../lib/modules';
+const site = await getSite();
 ---
 
 <footer class="d-footer">

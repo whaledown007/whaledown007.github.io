@@ -4,7 +4,7 @@ import '../styles/ui.css';
 import DNav from '../components/DNav.astro';
 import DFooter from '../components/DFooter.astro';
 import SearchDialog from '../components/SearchDialog.astro';
-import { site } from '../config/modules';
+import { getSite } from '../lib/modules';
 
 interface Props {
   title: string;
@@ -14,9 +14,10 @@ interface Props {
   indexable?: boolean;
 }
 
+const site = await getSite();
 const {
   title,
-  description = `${site.zhName}（${site.name}）——个人综合门户，首个分区为 TechLab。`,
+  description = site.description,
   active = '',
   indexable = true,
 } = Astro.props;

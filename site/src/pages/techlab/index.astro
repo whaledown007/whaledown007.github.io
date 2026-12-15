@@ -6,8 +6,11 @@ import Icon from '../../components/Icon.astro';
 import { getCollection } from 'astro:content';
 import { getSiteStats } from '../../lib/stats';
 import { progressOf } from '../../lib/learning';
-import { site, techlabSections, featuredProjectSlugs } from '../../config/modules';
+import { getSite, getChildModules } from '../../lib/modules';
+import { featuredProjectSlugs } from '../../config/modules';
 
+const site = await getSite();
+const techlabSections = await getChildModules('techlab');
 const projects = (await getCollection('projects')).map((e) => e.data);
 const radar = (await getCollection('radar')).map((e) => e.data).sort((a, b) => (a.date < b.date ? 1 : -1));
 const learning = (await getCollection('learning')).map((e) => e.data);
@@ -59,10 +62,10 @@ const currentProgress = current ? progressOf(current.tasks) : 0;
       <div class="d-modgrid">
         {
           techlabSections.map((m) => (
-            <a class="d-mod" href={m.href}>
-              <span class="d-mod__icon"><Icon name={m.icon} size={22} /></span>
+            <a class="d-mod" href={m.path}>
+              <span class="d-mod__icon"><Icon name={m.icon as any} size={22} /></span>
               <span class="d-mod__name">{m.name}</span>
-              <span class="d-mod__desc">{m.desc}</span>
+              <span class="d-mod__desc">{m.desc ?? m.summary}</span>
               <span class="d-mod__count">
                 {counts[m.id].n} {counts[m.id].unit} →
                 {counts[m.id].sample > 0 && <em class="d-mod__sample">另 {counts[m.id].sample} 示例</em>}

@@ -1,6 +1,7 @@
 ---
 import PortalLayout from '../layouts/PortalLayout.astro';
-import { site } from '../config/modules';
+import { getSite } from '../lib/modules';
+const site = await getSite();
 ---
 
 <PortalLayout title={`页面不存在 — ${site.zhName}`} description="请求的地址没有对应内容。" indexable={false}>

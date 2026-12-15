@@ -1,0 +1,16 @@
+{
+  "id": "techlab",
+  "name": "TechLab",
+  "latin": "技术探索与学习",
+  "path": "/techlab/",
+  "summary": "按技术价值与学习目标筛选开源项目，记录从部署、读源码到二次开发的完整过程。",
+  "desc": "雷达、台账、工作台、知识库与成果，各自独立组织内容。",
+  "status": "live",
+  "visible": true,
+  "order": 10,
+  "icon": "whale",
+  "parentId": null,
+  "kind": "section",
+  "routeMode": "custom",
+  "externalUrl": null
+}

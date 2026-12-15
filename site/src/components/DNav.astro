@@ -1,11 +1,13 @@
 ---
 import Icon from './Icon.astro';
-import { site, modules } from '../config/modules';
+import { getSite, getTopModules } from '../lib/modules';
 
 interface Props {
   active?: string;
 }
 const { active = '' } = Astro.props;
+const site = await getSite();
+const modules = await getTopModules();
 const live = modules.filter((m) => m.status === 'live');
 const navLinks = [
   { id: 'home', href: '/', label: '首页' },

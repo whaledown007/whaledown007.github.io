@@ -1,0 +1,16 @@
+{
+  "id": "notes",
+  "name": "随笔",
+  "latin": "Notes",
+  "path": "/notes/",
+  "summary": "与技术无关的长期记录。是否开放待定。",
+  "desc": "长期随笔与杂记。",
+  "status": "planned",
+  "visible": true,
+  "order": 30,
+  "icon": "book",
+  "parentId": null,
+  "kind": "section",
+  "routeMode": "generic",
+  "externalUrl": null
+}

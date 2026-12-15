@@ -1,9 +1,11 @@
 ---
 import PortalLayout from '../../../layouts/PortalLayout.astro';
 import DSectionNav from '../../../components/DSectionNav.astro';
+import ProjectCover from '../../../components/ProjectCover.astro';
 import { getCollection } from 'astro:content';
 import { progressOf } from '../../../lib/learning';
-import { site } from '../../../config/modules';
+import { getSite } from '../../../lib/modules';
+const site = await getSite();
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -60,6 +62,29 @@ const hasEvaluation =
   <section class="d-section d-section--tight">
     <div class="d-wrap d-detail">
       <div>
+        {(p.coverImage || p.logo) && (
+          <div class="d-panelbox">
+            <h2 class="d-panelbox__title">封面</h2>
+            <div class="d-cover-detail">
+              <ProjectCover
+                title={p.title}
+                slug={p.slug}
+                ownerRepo={p.ownerRepo}
+                hue={p.hue ?? 215}
+                sample={p.sample}
+                coverImage={p.coverImage}
+                coverImageAlt={p.coverImageAlt}
+                logo={p.logo}
+              />
+            </div>
+            {p.coverSource && (
+              <p class="d-muted" style="margin-top:var(--sp-3)">
+                封面来源：<a href={p.coverSource.url} rel="noopener noreferrer" target="_blank">链接</a>
+                · 授权：{p.coverSource.license} · 采集于 {p.coverSource.collectedAt}
+              </p>
+            )}
+          </div>
+        )}
         <div class="d-panelbox">
           <h2 class="d-panelbox__title">基本信息与核验</h2>
           <dl class="d-fields">

@@ -3,7 +3,8 @@ import PortalLayout from '../../../layouts/PortalLayout.astro';
 import DSectionNav from '../../../components/DSectionNav.astro';
 import { getCollection } from 'astro:content';
 import { getSiteStats } from '../../../lib/stats';
-import { site } from '../../../config/modules';
+import { getSite } from '../../../lib/modules';
+const site = await getSite();
 
 const items = (await getCollection('radar')).map((e) => e.data).sort((a, b) => (a.date < b.date ? 1 : -1));
 const stats = await getSiteStats();
