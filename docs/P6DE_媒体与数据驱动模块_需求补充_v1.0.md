@@ -47,9 +47,10 @@
 - `status=live` 子模块要求父分区也为 live。
 - `routeMode`：
   - `generic`：由通用模板生成页面；
-  - `custom`：由代码路由提供（如 `/techlab/` 与其五模块）；
+  - `custom`：由代码路由提供；仅限 TechLab 及其固定五模块，其他模块使用 custom 会被校验拒绝；
   - `external`：跳转 `externalUrl`。
 - 通用路由禁止占用 `/`、`/admin/`、`/pagefind/`、`/404/` 与 `/techlab/` 前缀。
+- `visible=false` 的分区不应拥有 live 子模块（校验会报错），避免导航隐藏但页面仍可直达。
 
 ### 2.2 site settings
 
