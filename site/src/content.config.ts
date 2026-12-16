@@ -53,6 +53,18 @@ const site = defineCollection({
     lede: z.string().min(20),
     github: z.string().url(),
     description: z.string().min(10),
+    /** 公开身份（如 Whaledown）：用于首页 Hero 主标题及页脚品牌栏；仅填写已确认可公开的身份名称 */
+    owner: z.string().min(1),
+    /** 首页「关注领域」卡片：描述领域方向本身，不作能力声明 */
+    domains: z
+      .array(z.object({ name: z.string().min(1), desc: z.string().min(1) }))
+      .min(1)
+      .max(6),
+    /** 首页「内容理念」卡片 */
+    principles: z
+      .array(z.object({ title: z.string().min(1), desc: z.string().min(1) }))
+      .min(1)
+      .max(6),
   }),
 });
 

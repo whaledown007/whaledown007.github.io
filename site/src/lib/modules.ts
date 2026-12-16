@@ -24,6 +24,12 @@ export type SiteSettings = {
   lede: string;
   github: string;
   description: string;
+  /** 公开身份：用于首页 Hero 主标题及页脚品牌栏；仅填写已确认可公开的身份名称 */
+  owner: string;
+  /** 首页「关注领域」卡片 */
+  domains: { name: string; desc: string }[];
+  /** 首页「内容理念」卡片 */
+  principles: { title: string; desc: string }[];
 };
 
 /** 站点设置：单例内容集合（src/content/site/settings.json） */
