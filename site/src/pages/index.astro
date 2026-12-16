@@ -2,52 +2,34 @@
 import PortalLayout from '../layouts/PortalLayout.astro';
 import DRail from '../components/DRail.astro';
 import WhaleArt from '../components/WhaleArt.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import Icon from '../components/Icon.astro';
-import { getCollection } from 'astro:content';
-import { getSiteStats } from '../lib/stats';
 import { getSite, getTopModules } from '../lib/modules';
 import { moduleHref } from '../lib/nav';
-import { featuredProjectSlugs } from '../config/modules';
 
 const site = await getSite();
 const modules = await getTopModules();
-const projects = (await getCollection('projects')).map((e) => e.data);
-const radar = (await getCollection('radar')).map((e) => e.data).sort((a, b) => (a.date < b.date ? 1 : -1));
-const stats = await getSiteStats();
-
-const featured = featuredProjectSlugs
-  .map((slug) => projects.find((p) => p.slug === slug))
-  .filter(Boolean);
-const news = radar.filter((n) => !n.sample).slice(0, 3);
-const statCards = [
-  { num: stats.projects.real, unit: '个', label: '收录开源项目', icon: 'library' },
-  { num: stats.radar.real, unit: '条', label: '技术雷达动态', icon: 'radar' },
-  { num: stats.notes.real, unit: '篇', label: '知识库笔记', icon: 'book' },
-];
-const sampleTotal = stats.projects.sample + stats.radar.sample + stats.works.sample;
 
 const liveZones = modules.filter((m) => m.status === 'live');
 const plannedZones = modules.filter((m) => m.status === 'planned');
 ---
 
 <PortalLayout title={`${site.zhName} ${site.name} — 个人综合门户`} active="home">
-  <!-- 首屏 -->
+  <!-- 首屏：身份与定位 -->
   <section class="d-hero">
     <div class="d-wrap d-hero__inner">
       <div>
         <p class="d-hero__kicker d-in d-in--1">{site.name} · {site.tagline}</p>
-        <h1 class="d-hero__title d-in d-in--1">把开源技术，<br />变成自己的资产</h1>
+        <h1 class="d-hero__title d-in d-in--1">{site.owner} 的个人空间</h1>
         <p class="d-hero__sub d-in d-in--2">{site.lede}</p>
         <div class="d-hero__actions d-in d-in--3">
           <a class="d-btn d-btn--solid" href="/techlab/">
             进入 TechLab
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </a>
-          <button class="d-btn d-btn--ghost" type="button" data-search-open>
-            搜索全站
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
-          </button>
+          <a class="d-btn d-btn--ghost" href={site.github} rel="noopener noreferrer" target="_blank">
+            GitHub
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+          </a>
         </div>
       </div>
       <div class="d-hero__art d-in d-in--2">
@@ -56,36 +38,29 @@ const plannedZones = modules.filter((m) => m.status === 'planned');
     </div>
   </section>
 
-  <!-- 真实数据带 -->
-  <section class="d-stats" aria-label="站点内容概览">
-    <div class="d-wrap">
-      <div class="d-stats__grid">
+  <!-- 关注领域 -->
+  <section class="d-section" id="focus">
+    <div class="d-wrap d-section__grid">
+      <DRail en="FOCUS" title="关注领域" desc="主要关注以下技术方向" />
+      <div class="d-grid-2">
         {
-          statCards.map((s) => (
-            <div class="d-stat">
-              <span class="d-stat__wm"><Icon name={s.icon} size={72} /></span>
-              <div class="d-stat__num">
-                {s.num}
-                <small>{s.unit}</small>
-              </div>
-              <div class="d-stat__label">{s.label}</div>
+          site.domains.map((d) => (
+            <div class="d-card">
+              <span class="d-card__body">
+                <span class="d-card__title">{d.name}</span>
+                <span class="d-card__desc">{d.desc}</span>
+              </span>
             </div>
           ))
         }
       </div>
-      {sampleTotal > 0 && (
-        <p class="d-stats__note">
-          统计只计入真实条目；另有 {stats.projects.sample} 条示例项目、{stats.radar.sample} 条示例雷达
-          {stats.works.sample > 0 && `、${stats.works.sample} 条示例成果`}，页面内均带「示例」标注，不计入成果。
-        </p>
-      )}
     </div>
   </section>
 
-  <!-- 分区 -->
-  <section class="d-section" id="zones">
+  <!-- 内容分区 -->
+  <section class="d-section d-section--band" id="zones">
     <div class="d-wrap d-section__grid">
-      <DRail en="SECTIONS" title="功能分区" desc="每个分区有独立的导航与内容模型，互不依赖；新增分区只需要在模块注册表里追加一条。" />
+      <DRail en="SECTIONS" title="内容分区" desc="每个分区拥有独立的导航与内容体系，目前开放 TechLab，其他分区筹备中。" />
       <div class="d-grid-3">
         {
           liveZones.map((z) => (
@@ -135,41 +110,20 @@ const plannedZones = modules.filter((m) => m.status === 'planned');
     </div>
   </section>
 
-  <!-- 精选项目 -->
-  <section class="d-section d-section--band">
+  <!-- 内容理念 -->
+  <section class="d-section" id="principles">
     <div class="d-wrap d-section__grid">
-      <DRail en="PROJECTS" title="精选项目" desc="来自项目资源库的真实收录，Star 数与采集时间一并记录。" actionHref="/techlab/projects/" actionLabel="全部项目" />
-      <div class="d-grid-3">
-        {featured.map((p) => <ProjectCard p={p} />)}
-      </div>
-    </div>
-  </section>
-
-  <!-- 技术雷达 -->
-  <section class="d-section">
-    <div class="d-wrap d-section__grid">
-      <DRail en="RADAR" title="技术雷达" desc="只记录有证据的变化，每条标注来源与置信度。" actionHref="/techlab/radar/" actionLabel="更多动态" />
-      <div class="d-news">
+      <DRail en="PRINCIPLES" title="内容理念" desc="本站内容整理与发布遵循以下原则" />
+      <div class="d-grid-2">
         {
-          news.map((n) => {
-            const [y, m, d] = n.date.split('-');
-            return (
-              <a class="d-news__item" href={n.url} rel="noopener noreferrer" target="_blank">
-                <span class="d-news__date">
-                  <span class="d-news__day">{d}</span>
-                  <span class="d-news__ym">{y}-{m}</span>
-                </span>
-                <div class="d-news__body">
-                  <h3 class="d-news__title">{n.title}</h3>
-                  <p class="d-news__desc">{n.summary}</p>
-                </div>
-                <span class="d-news__tags">
-                  <span class="d-tag">{n.kind}</span>
-                  <span class="d-tag d-tag--live">{n.confidence}</span>
-                </span>
-              </a>
-            );
-          })
+          site.principles.map((p) => (
+            <div class="d-card">
+              <span class="d-card__body">
+                <span class="d-card__title">{p.title}</span>
+                <span class="d-card__desc">{p.desc}</span>
+              </span>
+            </div>
+          ))
         }
       </div>
     </div>
@@ -182,7 +136,7 @@ const plannedZones = modules.filter((m) => m.status === 'planned');
         <p class="d-band__quote">「只记录真正读懂了、跑通了、改过的那几个。」</p>
         <p class="d-band__note">本站只放经确认可公开的内容；示例数据必有标注，未运行验证的项目明确标记。</p>
       </div>
-      <a class="d-btn d-btn--ghost" href="/techlab/">了解 TechLab</a>
+      <a class="d-btn d-btn--ghost" href="/techlab/">进入 TechLab</a>
     </div>
   </section>
 </PortalLayout>

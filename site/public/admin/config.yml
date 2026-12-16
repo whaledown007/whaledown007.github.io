@@ -390,6 +390,27 @@ collections:
           - { label: 英文名, name: name, widget: string, required: true }
           - { label: 中文名, name: zhName, widget: string, required: true }
           - { label: 标语, name: tagline, widget: string, required: true }
-          - { label: 首页引言, name: lede, widget: text, required: true, pattern: ['^[\s\S]{20,}$', '至少 20 个字符'] }
+          - { label: 首页引言, name: lede, widget: text, required: true, pattern: ['^[\s\S]{20,}$', '至少 20 个字符'], hint: "仅用于首页 Hero 简介；保持自然简洁" }
           - { label: GitHub 地址, name: github, widget: string, required: true, pattern: ['^https?://', '必须是 http(s) 链接'] }
           - { label: 默认描述, name: description, widget: text, required: true, pattern: ['^[\s\S]{10,}$', '至少 10 个字符'] }
+          - { label: 公开身份, name: owner, widget: string, required: true, hint: "仅填写已确认可公开的身份名称；用于首页 Hero 主标题及页脚品牌栏" }
+          - label: 关注领域
+            name: domains
+            widget: list
+            required: true
+            min: 1
+            max: 6
+            hint: "首页「关注领域」卡片（建议 4 项，最多 6 项）；只描述领域方向本身，不作能力声明"
+            fields:
+              - { label: 领域名称, name: name, widget: string, required: true }
+              - { label: 领域描述, name: desc, widget: string, required: true, hint: "仅填写已确认可公开的信息" }
+          - label: 内容理念
+            name: principles
+            widget: list
+            required: true
+            min: 1
+            max: 6
+            hint: "首页「内容理念」卡片（建议 4 项，最多 6 项）"
+            fields:
+              - { label: 原则, name: title, widget: string, required: true }
+              - { label: 说明, name: desc, widget: string, required: true, hint: "仅填写已确认可公开的信息" }
