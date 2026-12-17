@@ -97,11 +97,12 @@ export async function scoreItemsWithLLM(items, config, failures) {
     let ai = null;
     let overBudget = false;
     for (let attempt = 0; attempt < 2 && !ai; attempt++) {
-      // 预算按「每次调用」计量（含重试），超额即停止送审，剩余走规则模式
+      // 预算按「每次调用」计量（含失败重试）：先按估算预占，成功时按 API usage 实报校正
       if (budgetUsed + estTokens > config.tokenBudget) {
         overBudget = true;
         break;
       }
+      budgetUsed += estTokens; // 预占估算额度
       try {
         const res = await fetch(`${config.baseUrl}/chat/completions`, {
           method: 'POST',
@@ -127,7 +128,9 @@ export async function scoreItemsWithLLM(items, config, failures) {
           break;
         }
         const data = await res.json();
-        budgetUsed += data.usage?.total_tokens ?? estTokens;
+        if (typeof data.usage?.total_tokens === 'number') {
+          budgetUsed += data.usage.total_tokens - estTokens; // 实报校正预占
+        }
         ai = parseAiJson(data.choices?.[0]?.message?.content);
         if (!ai) {
           failures.push(`LLM 输出非法 JSON，已按规则模式降级（条目：${item.title.slice(0, 30)}…）`);

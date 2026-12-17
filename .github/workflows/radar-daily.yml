@@ -77,16 +77,16 @@ jobs:
       - name: 采集并生成雷达条目
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RADAR_WINDOW: ${{ github.event.inputs.window || '' }}
-          # boolean 输入在不同事件下可能是布尔或字符串，统一按 truthy 处理
-          DRY: ${{ github.event.inputs.dry_run && '--dry-run' || '' }}
+          RADAR_WINDOW: ${{ inputs.window || '' }}
+          # workflow_dispatch 的 boolean 输入经 inputs 上下文读取；定时运行时为空（不预演）
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
           RADAR_LLM_API_KEY: ${{ secrets.RADAR_LLM_API_KEY }}
           RADAR_LLM_BASE_URL: ${{ vars.RADAR_LLM_BASE_URL }}
           RADAR_LLM_MODEL: ${{ vars.RADAR_LLM_MODEL }}
           RADAR_LLM_THRESHOLD: ${{ vars.RADAR_LLM_THRESHOLD }}
           RADAR_LLM_TOKEN_BUDGET: ${{ vars.RADAR_LLM_TOKEN_BUDGET }}
         run: |
-          ARGS=(--extra-history .radar-pending --body-file "$RUNNER_TEMP/radar-pr-body.md")
+          ARGS=(--pending-dir .radar-pending --body-file "$RUNNER_TEMP/radar-pr-body.md")
           if [ -n "$RADAR_WINDOW" ]; then ARGS+=(--window "$RADAR_WINDOW"); fi
           if [ -n "$DRY" ]; then ARGS+=(--dry-run); fi
           node scripts/radar-collect.mjs "${ARGS[@]}"
@@ -98,8 +98,8 @@ jobs:
         run: cat "$RUNNER_TEMP/radar-pr-body.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: 创建 / 更新雷达 PR
-        # dry_run 为 truthy（布尔 true 或字符串 'true'）时跳过 PR 创建
-        if: ${{ !github.event.inputs.dry_run || github.event.inputs.dry_run == 'false' }}
+        # inputs.dry_run 为布尔；定时运行时 inputs 为空，默认正式运行
+        if: ${{ !inputs.dry_run }}
         uses: peter-evans/create-pull-request@v7
         with:
           # RADAR_PR_TOKEN（细粒度 PAT，contents:write + pull-requests:write）可让 PR 正常触发 CI；

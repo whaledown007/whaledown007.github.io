@@ -3,6 +3,7 @@
   "watchWindowDays": 3,
   "maxItemsPerDay": 8,
   "perRepoDailyCap": 1,
+  "pendingRetentionDays": 7,
   "directionWeights": {
     "AI Infra": 35,
     "Agent 工程": 25,
