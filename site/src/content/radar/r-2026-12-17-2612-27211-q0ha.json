@@ -1,0 +1,18 @@
+{
+  "id": "r-2026-12-17-2612-27211-q0ha",
+  "title": "arXiv：Unit Tests for Circuit Boards: Closing the Feedback Loop for AI Hardwa…",
+  "summary": "论文提出 PCBUnit，为 AI 设计的电路板提供单元测试框架：以数据手册和标准作为测试判据，由 harness 计算误差带并评分，在 15 块开源板上检查了 2.8 倍部件。 技术变化：把数据手册中的器件极限转化为可自动执行的电路板单元测试，替代仅覆盖几何规则的 DRC。 值得关注：为 AI 硬件设计 agent 提供可验证的反馈闭环，对做 AI 辅助硬件设计与 agent 评测的团队有参考价值。",
+  "date": "2026-12-17",
+  "kind": "研究成果",
+  "source": "论文",
+  "url": "http://arxiv.org/abs/2612.27211v1",
+  "evidence": "论文来源记录（http://arxiv.org/abs/2612.27211v1），发布于 2026-12-16T18:56:23.000Z。原文摘录：「AI agents can design circuit boards, but they have no unit tests to check their own edits. Design-rule checks cover only the fabricator's geometry rul」",
+  "confidence": "未验证",
+  "direction": "AI Infra",
+  "tags": [
+    "arxiv",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-17"
+}

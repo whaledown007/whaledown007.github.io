@@ -1,0 +1,18 @@
+{
+  "id": "r-2026-12-17-2612-27067-f61j",
+  "title": "arXiv：MolmoWeb2: Advancing Open Visual Web Agents with Reinforcement Learnin…",
+  "summary": "MolmoWeb2 发布 2B/4B/9B/27B 全开源视觉网页 Agent，公开数据、SFT、RL 与安全全流程；27B 在 Online-Mind2Web 达 75.3%，2B 仅需 8GB 显存。 技术变化：开源网页 Agent 首次完整公开训练配方，并用异步 RL 循环与单次 LLM 判官奖励把 RL 步骤提速约 3 倍。 值得关注：对研究网页 Agent 的团队有价值：可复现的 RL 配方与失败模式修复数据，直接指导自建浏览器 Agent 的训练与评测。",
+  "date": "2026-12-17",
+  "kind": "研究成果",
+  "source": "论文",
+  "url": "http://arxiv.org/abs/2612.27067v1",
+  "evidence": "论文来源记录（http://arxiv.org/abs/2612.27067v1），发布于 2026-12-16T17:54:57.000Z。原文摘录：「Web agents automate complex online workflows by directly operating a web browser. The strongest agents today are built on proprietary models behind cl」",
+  "confidence": "未验证",
+  "direction": "Agent 工程",
+  "tags": [
+    "arxiv",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-17"
+}
