@@ -11,7 +11,7 @@ const docs = defineCollection({
       projectId: z.string().optional(),
       /** 内容类型：topic=主题目录（资料整理），note=正式学习笔记（需本人复核） */
       type: z.enum(['topic', 'note']).default('note'),
-      /** 笔记所属主题（topic 页文件名去掉 topic- 前缀，如 ai-infra）；主题页自身不填 */
+      /** 笔记所属主题：主题目录页的文件名（如 topic-ai-infra）；主题页自身不填 */
       topic: z.string().optional(),
     }),
   }),

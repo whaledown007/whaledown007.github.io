@@ -287,10 +287,13 @@ collections:
         hint: "学习笔记=经本人复核的已验证内容；主题目录=资料整理（不代表已掌握）"
       - label: 所属主题
         name: topic
-        widget: select
+        widget: relation
         required: false
-        options: [ai-infra, agent-engineering, deep-learning, knowledge-data, systems-architecture, hardware-frontier]
-        hint: "仅学习笔记填写；主题目录页本身留空"
+        collection: knowledge
+        value_field: "{{slug}}"
+        display_fields: [title]
+        search_fields: [title]
+        hint: "选择该笔记所属的主题目录页（内容类型=主题目录的条目）；主题目录页本身留空。新增主题页后自动出现在选项中，无需改配置"
       - label: 关联项目
         name: projectId
         widget: relation
