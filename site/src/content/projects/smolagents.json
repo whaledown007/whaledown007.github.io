@@ -2,7 +2,7 @@
   "id": "gh:huggingface/smolagents",
   "title": "smolagents",
   "slug": "smolagents",
-  "summary": "Hugging Face 的极简 Agent 库：主打「用代码思考」的 CodeAgent，核心循环仅数百行，是理解 ReAct / CodeAct 范式的最小样本。",
+  "summary": "Hugging Face 的极简 Agent 库：主打「用代码思考」的 CodeAgent，核心循环代码量极小，是理解 ReAct / CodeAct 范式的入门样本。",
   "ownerRepo": "huggingface/smolagents",
   "repoId": 898968194,
   "url": "https://github.com/huggingface/smolagents",

@@ -20,7 +20,7 @@
   "updated": "2026-12-17",
   "hue": 180,
   "relatedNotes": ["topic-knowledge-data"],
-  "recommendation": "观察一个 RAG 产品级系统如何组织解析 → 索引 → 检索 → 生成全链路；其技术栈演进（Go 占比上升）也值得留意。",
+  "recommendation": "观察一个 RAG 产品级系统如何组织解析 → 索引 → 检索 → 生成全链路；GitHub 当前识别其主语言为 Go，技术栈演进值得留意。",
   "highlights": ["文档解析与切块策略", "检索与引用追踪", "上下文工程化"],
   "prerequisites": ["RAG 基本概念"],
   "environmentCost": "Docker 部署体验；源码研读无特殊要求。",

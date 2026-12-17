@@ -1,4 +1,5 @@
 ---
+type: topic
 title: 知识工程与数据系统
 description: RAG、知识图谱、信息抽取与向量检索：从框架抽象到系统实现的主题地图。
 sidebar:

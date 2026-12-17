@@ -21,7 +21,7 @@
   "hue": 215,
   "relatedNotes": ["topic-ai-infra"],
   "recommendation": "AI Infra 主线第一站：硬件门槛低、源码可读、社区活跃，能串起量化、内存带宽与计算图等核心概念。",
-  "highlights": ["GGUF 模型格式与量化体系", "ggml 计算图与张量库", "KV cache 与内存带宽主导的 decode", "CPU/Metal/CUDA 多后端"],
+  "highlights": ["GGUF 模型格式与量化体系", "ggml 计算图与张量库", "KV cache 管理与 decode 阶段的内存带宽敏感性", "CPU/Metal/CUDA 多后端"],
   "prerequisites": ["C/C++ 基础", "Transformer 推理流程常识"],
   "environmentCost": "纯 CPU 即可构建运行；7B 级 Q4 模型约需 4~6 GB 内存，无需 GPU。",
   "risks": ["迭代极快，具体 API 与命令以阅读时的版本为准"]

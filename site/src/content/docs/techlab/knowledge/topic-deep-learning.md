@@ -1,4 +1,5 @@
 ---
+type: topic
 title: 深度学习与算法实现
 description: Transformer、训练、微调、量化与框架实现：用最小代码库建立可迁移的算法直觉。
 sidebar:

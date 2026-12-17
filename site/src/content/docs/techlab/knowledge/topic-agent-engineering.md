@@ -1,4 +1,5 @@
 ---
+type: topic
 title: 大模型与 Agent 工程
 description: Agent Harness、MCP、工具调用与上下文工程：从原理到工程化框架的主题地图。
 sidebar:

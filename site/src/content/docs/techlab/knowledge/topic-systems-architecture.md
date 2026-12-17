@@ -1,4 +1,5 @@
 ---
+type: topic
 title: 软件工程与系统架构
 description: 分布式系统、容器编排与工程自动化：以成熟开源工程为样本的架构主题地图。
 sidebar:

@@ -9,6 +9,10 @@ const docs = defineCollection({
   schema: docsSchema({
     extend: z.object({
       projectId: z.string().optional(),
+      /** 内容类型：topic=主题目录（资料整理），note=正式学习笔记（需本人复核） */
+      type: z.enum(['topic', 'note']).default('note'),
+      /** 笔记所属主题（topic 页文件名去掉 topic- 前缀，如 ai-infra）；主题页自身不填 */
+      topic: z.string().optional(),
     }),
   }),
 });
@@ -40,6 +44,8 @@ const modules = defineCollection({
     kind: z.enum(['section', 'module']).default('section'),
     routeMode: z.enum(['generic', 'custom', 'external']).default('generic'),
     externalUrl: z.string().url().nullable().default(null),
+    /** 精选项目 slug 列表（目前仅 TechLab 分区用于首页展示；须为已存在的项目 slug） */
+    featuredProjects: z.array(z.string()).default([]),
   }),
 });
 
@@ -234,6 +240,11 @@ const learning = defineCollection({
     projectId: z.string().min(1),
     goal: z.string().min(10),
     level: z.enum(['L1', 'L2', 'L3', 'L4', 'L5']),
+    /**
+     * 学习状态：计划中=仅建立计划、尚未开始学习（startedAt 此时为计划建立日期）；
+     * 进行中=已实际开始学习；已完成=目标达成并经本人确认。
+     */
+    status: z.enum(['计划中', '进行中', '已完成']).default('计划中'),
     startedAt: z.string().regex(ISO_DATE),
     /**
      * 进度不再手填：由 tasks 完成比例自动计算（见 src/lib/learning.ts），

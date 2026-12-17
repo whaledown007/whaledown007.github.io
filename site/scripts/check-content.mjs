@@ -227,6 +227,15 @@ for (const id of Object.keys(TECH_LAB_PATHS)) {
   }
 }
 
+/* 分区 featuredProjects（如 TechLab 首页精选）必须指向真实存在的项目 slug */
+for (const { file, data } of modules) {
+  for (const slug of data.featuredProjects || []) {
+    if (!projectBySlug.has(slug)) {
+      errors.push(`${file}: featuredProjects 引用了不存在的项目 slug "${slug}"`);
+    }
+  }
+}
+
 /* ---------- 站点设置：单例且必填 ---------- */
 if (siteSettings.length !== 1) {
   errors.push(`site/: 必须且只能有一个站点设置 JSON（当前 ${siteSettings.length} 个）`);

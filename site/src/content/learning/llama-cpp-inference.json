@@ -5,6 +5,7 @@
   "projectId": "gh:ggml-org/llama.cpp",
   "goal": "能独立讲清 llama.cpp 的推理链路（GGUF 加载 → ggml 计算图 → KV cache → 采样输出），完成一次可复现的本地最小运行验证，并记录可观察的性能数据。",
   "level": "L3",
+  "status": "计划中",
   "startedAt": "2026-12-17",
   "nextAction": "由本人确认计划后启动：先读 README 与 docs/build.md、docs/development/，再完成 Windows 本地 cmake 构建。",
   "blockers": null,

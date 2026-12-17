@@ -1,4 +1,5 @@
 ---
+type: topic
 title: 硬件与前沿交叉技术
 description: GPU 驱动、开源芯片、具身智能与机器人：理解计算栈最底层与最前沿的交叉地带。
 sidebar:
