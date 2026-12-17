@@ -1,0 +1,93 @@
+name: radar-daily
+
+# Phase 7C-3A：技术雷达每日自动采集（GitHub Releases → 规则筛选 → radar JSON → 自动 PR）。
+# 人工核验后才允许合并发布；不自动合并、不自动部署。
+
+on:
+  # UTC 00:30 = 北京时间 08:30
+  schedule:
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '只采集并打印结果，不创建 PR'
+        type: boolean
+        default: true
+      window:
+        description: '时效窗口（天），默认读 radar-sources.json 配置'
+        type: string
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: radar-daily
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: collect-and-open-pr
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: 引入未合并自动 PR 的条目（跨日去重）
+        run: |
+          if git ls-remote --exit-code --heads origin radar/auto >/dev/null 2>&1; then
+            git fetch origin radar/auto --depth 1
+            mkdir -p .radar-pending
+            git archive FETCH_HEAD src/content/radar | tar -x --strip-components=3 -C .radar-pending 2>/dev/null || true
+            echo "已加载 radar/auto 待审条目用于去重：$(ls .radar-pending 2>/dev/null | wc -l) 个文件"
+          else
+            echo "无未合并的 radar/auto 分支"
+          fi
+
+      - name: 采集并生成雷达条目
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RADAR_WINDOW: ${{ github.event.inputs.window || '' }}
+          DRY: ${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
+        run: |
+          ARGS="--extra-history .radar-pending --body-file \"$RUNNER_TEMP/radar-pr-body.md\""
+          if [ -n "$RADAR_WINDOW" ]; then ARGS="--window $RADAR_WINDOW $ARGS"; fi
+          if [ -n "$DRY" ]; then ARGS="$DRY $ARGS"; fi
+          node scripts/radar-collect.mjs $ARGS
+
+      - name: 内容校验（管线内置门禁）
+        run: npm run check:content
+
+      - name: 汇总到 Step Summary
+        run: cat "$RUNNER_TEMP/radar-pr-body.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 创建 / 更新雷达 PR
+        if: github.event.inputs.dry_run != 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          # RADAR_PR_TOKEN（细粒度 PAT，contents:write + pull-requests:write）可让 PR 正常触发 CI；
+          # 未配置时回退 GITHUB_TOKEN（其创建的 PR 不触发 pull_request 工作流）。
+          # 另需仓库设置 Settings → Actions → General 允许「创建拉取请求」。
+          token: ${{ secrets.RADAR_PR_TOKEN || secrets.GITHUB_TOKEN }}
+          branch: radar/auto
+          delete-branch: true
+          add-paths: site/src/content/radar/**
+          commit-message: "Radar: 每日自动采集"
+          title: "雷达自动采集（每日更新）"
+          body-path: ${{ runner.temp }}/radar-pr-body.md
