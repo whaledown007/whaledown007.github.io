@@ -11,6 +11,7 @@ const projects = (await getCollection('projects')).map((e) => e.data);
 const stats = await getSiteStats();
 const statuses = [...new Set(projects.map((p) => p.status))];
 const directions = [...new Set(projects.map((p) => p.direction))];
+const hasProjects = projects.length > 0;
 ---
 
 <PortalLayout title={`项目资源库 · TechLab — ${site.zhName}`} active="techlab">
@@ -19,14 +20,26 @@ const directions = [...new Set(projects.map((p) => p.direction))];
       <p class="d-crumb"><a href="/">首页</a> / <a href="/techlab/">TechLab</a> / 项目资源库</p>
       <h1 class="d-subhero__title">项目资源库</h1>
       <p class="d-subhero__sub">
-        共 {stats.projects.real} 条真实收录，另有 {stats.projects.sample} 条示例数据（默认显示，可一键隐藏）。
-        每条记录许可证、Star 与采集时间、维护状态和是否实际运行过；点击卡片进入详情与关联笔记。
+        {
+          hasProjects
+            ? `共 ${stats.projects.real} 条真实收录${stats.projects.sample > 0 ? `，另有 ${stats.projects.sample} 条示例数据（默认显示，可一键隐藏）` : ''}。每条记录许可证、Star 与采集时间、维护状态和是否实际运行过；点击卡片进入详情与关联笔记。`
+            : '项目候选池正在整理中：将围绕 AI Infra、计算机系统、大模型与 Agent 工程、知识工程等方向筛选真实开源项目，收录后在此展示许可证、Star 采集时间与维护状态。'
+        }
       </p>
     </div>
   </section>
 
   <DSectionNav active="projects" />
 
+  {!hasProjects && (
+    <section class="d-section d-section--tight">
+      <div class="d-wrap">
+        <p class="d-empty">当前暂无已收录的项目。候选池整理完成后，这里会展示真实的开源项目记录。</p>
+      </div>
+    </section>
+  )}
+
+  {hasProjects && (
   <div class="d-filter">
     <div class="d-wrap d-filter__inner">
       <div class="d-field d-field--grow">
@@ -64,6 +77,7 @@ const directions = [...new Set(projects.map((p) => p.direction))];
       <p class="d-empty" id="empty" hidden>没有符合条件的项目。试着放宽关键词，或清除筛选。</p>
     </div>
   </section>
+  )}
 </PortalLayout>
 
 <script is:inline>
@@ -75,6 +89,8 @@ const directions = [...new Set(projects.map((p) => p.direction))];
     var reset = document.getElementById('reset');
     var count = document.getElementById('count');
     var empty = document.getElementById('empty');
+    // 项目集合为空时筛选区不渲染，脚本直接退出
+    if (!q || !status || !direction || !hideSample || !reset || !count || !empty) return;
     var items = Array.prototype.slice.call(document.querySelectorAll('[data-item]'));
     var total = items.length;
 
