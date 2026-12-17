@@ -78,7 +78,9 @@ const levelText: Record<string, string> = {
           );
         })
       }
-      {learning.length === 0 && <p class="d-empty">当前没有在研项目。</p>}
+      {learning.length === 0 && (
+        <p class="d-empty">当前暂无学习记录。新的学习目标确立后，会在此记录阶段目标、任务拆解与进度；只有经本人确认的记录才计为学习成果。</p>
+      )}
     </div>
   </section>
 </PortalLayout>

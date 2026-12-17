@@ -42,7 +42,7 @@ const currentProgress = current ? progressOf(current.tasks) : 0;
     <div class="d-wrap">
       <p class="d-crumb"><a href="/">首页</a> / TechLab</p>
       <h1 class="d-subhero__title">TechLab · 技术探索与学习</h1>
-      <p class="d-subhero__sub">按技术价值与学习目标筛选开源项目，记录从部署、读源码到二次开发的完整过程。</p>
+      <p class="d-subhero__sub">围绕当前值得关注的技术方向——AI Infra、计算机系统、大模型与 Agent 工程、知识工程及前沿交叉技术——持续探索开源项目、学习技术原理、记录知识笔记、沉淀工程实践。</p>
       <form class="d-searchbar" action="/techlab/projects/" method="get" role="search">
         <label class="d-sr-only" for="techlab-q">在项目资源库中搜索</label>
         <input id="techlab-q" type="search" name="q" placeholder="搜索项目名、仓库、标签或简介…" autocomplete="off" spellcheck="false" />
@@ -50,13 +50,6 @@ const currentProgress = current ? progressOf(current.tasks) : 0;
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
         </button>
       </form>
-      <div class="d-hot">
-        <span>热门：</span>
-        <a href="/techlab/projects/?q=astro">Astro</a>
-        <a href="/techlab/projects/?q=pagefind">Pagefind</a>
-        <a href="/techlab/projects/?q=knowledge-graph">知识图谱</a>
-        <a href="/techlab/projects/?q=rag">RAG</a>
-      </div>
     </div>
   </section>
 
@@ -107,41 +100,47 @@ const currentProgress = current ? progressOf(current.tasks) : 0;
     )
   }
 
-  <section class="d-section">
-    <div class="d-wrap d-section__grid">
-      <DRail en="PROJECTS" title="精选项目" desc="真实收录的开源仓库，含许可证与采集时间。" actionHref="/techlab/projects/" actionLabel="进入资源库" />
-      <div class="d-grid-3">
-        {featured.map((p) => <ProjectCard p={p} />)}
-      </div>
-    </div>
-  </section>
+  {
+    featured.length > 0 && (
+      <section class="d-section">
+        <div class="d-wrap d-section__grid">
+          <DRail en="PROJECTS" title="精选项目" desc="真实收录的开源仓库，含许可证与采集时间。" actionHref="/techlab/projects/" actionLabel="进入资源库" />
+          <div class="d-grid-3">
+            {featured.map((p) => <ProjectCard p={p} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
 
-  <section class="d-section d-section--band" id="radar">
-    <div class="d-wrap d-section__grid">
-      <DRail en="RADAR" title="最新雷达" desc="带证据与置信度的技术动态。" actionHref="/techlab/radar/" actionLabel="全部动态" />
-      <div class="d-news">
-        {
-          news.map((n) => {
-            const [y, m, d] = n.date.split('-');
-            return (
-              <a class="d-news__item" href={n.url} rel="noopener noreferrer" target="_blank">
-                <span class="d-news__date">
-                  <span class="d-news__day">{d}</span>
-                  <span class="d-news__ym">{y}-{m}</span>
-                </span>
-                <div class="d-news__body">
-                  <h3 class="d-news__title">{n.title}</h3>
-                  <p class="d-news__desc">{n.summary}</p>
-                </div>
-                <span class="d-news__tags">
-                  <span class="d-tag">{n.kind}</span>
-                  <span class="d-tag d-tag--live">{n.confidence}</span>
-                </span>
-              </a>
-            );
-          })
-        }
-      </div>
-    </div>
-  </section>
+  {
+    news.length > 0 && (
+      <section class="d-section d-section--band" id="radar">
+        <div class="d-wrap d-section__grid">
+          <DRail en="RADAR" title="最新雷达" desc="带证据与置信度的技术动态。" actionHref="/techlab/radar/" actionLabel="全部动态" />
+          <div class="d-news">
+            {news.map((n) => {
+              const [y, m, d] = n.date.split('-');
+              return (
+                <a class="d-news__item" href={n.url} rel="noopener noreferrer" target="_blank">
+                  <span class="d-news__date">
+                    <span class="d-news__day">{d}</span>
+                    <span class="d-news__ym">{y}-{m}</span>
+                  </span>
+                  <div class="d-news__body">
+                    <h3 class="d-news__title">{n.title}</h3>
+                    <p class="d-news__desc">{n.summary}</p>
+                  </div>
+                  <span class="d-news__tags">
+                    <span class="d-tag">{n.kind}</span>
+                    <span class="d-tag d-tag--live">{n.confidence}</span>
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    )
+  }
 </PortalLayout>

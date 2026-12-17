@@ -10,6 +10,7 @@ const items = (await getCollection('radar')).map((e) => e.data).sort((a, b) => (
 const stats = await getSiteStats();
 const kinds = [...new Set(items.map((i) => i.kind))];
 const confidences = [...new Set(items.map((i) => i.confidence))];
+const hasItems = items.length > 0;
 ---
 
 <PortalLayout title={`技术雷达 · TechLab — ${site.zhName}`} active="techlab">
@@ -18,14 +19,26 @@ const confidences = [...new Set(items.map((i) => i.confidence))];
       <p class="d-crumb"><a href="/">首页</a> / <a href="/techlab/">TechLab</a> / 技术雷达</p>
       <h1 class="d-subhero__title">技术雷达</h1>
       <p class="d-subhero__sub">
-        只记录有证据的变化，不为凑数输出；允许存在零条更新的周期。共 {stats.radar.real} 条真实动态
-        {stats.radar.sample > 0 && `、${stats.radar.sample} 条示例`}，每条标注来源、采集日期与置信度。
+        {
+          hasItems
+            ? `只记录有证据的变化，不为凑数输出；允许存在零条更新的周期。共 ${stats.radar.real} 条真实动态${stats.radar.sample > 0 ? `、${stats.radar.sample} 条示例` : ''}，每条标注来源、采集日期与置信度。`
+            : '只记录有证据的变化，不为凑数输出；允许存在零条更新的周期。当前暂无经过核验的技术动态，每条动态都会标注来源、采集日期与置信度。'
+        }
       </p>
     </div>
   </section>
 
   <DSectionNav active="radar" />
 
+  {!hasItems && (
+    <section class="d-section d-section--tight">
+      <div class="d-wrap">
+        <p class="d-empty">当前暂无经过核验的技术动态。雷达坚持证据优先，不为凑数更新。</p>
+      </div>
+    </section>
+  )}
+
+  {hasItems && (
   <div class="d-filter">
     <div class="d-wrap d-filter__inner">
       <div class="d-field">
@@ -89,6 +102,7 @@ const confidences = [...new Set(items.map((i) => i.confidence))];
       <p class="d-empty" id="empty" hidden>没有符合筛选条件的动态。</p>
     </div>
   </section>
+  )}
 </PortalLayout>
 
 <script is:inline>
@@ -98,6 +112,8 @@ const confidences = [...new Set(items.map((i) => i.confidence))];
     var reset = document.getElementById('reset');
     var count = document.getElementById('count');
     var empty = document.getElementById('empty');
+    // 雷达集合为空时筛选区不渲染，脚本直接退出
+    if (!kind || !conf || !reset || !count || !empty) return;
     var items = Array.prototype.slice.call(document.querySelectorAll('[data-item]'));
     var total = items.length;
 
