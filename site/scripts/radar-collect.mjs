@@ -51,7 +51,7 @@ const DRY_RUN = args.includes('--dry-run');
 const NO_LLM = args.includes('--no-llm');
 const WINDOW_DAYS = Number(argValue('--window') ?? config.watchWindowDays);
 const BODY_FILE = argValue('--body-file');
-const EXTRA_HISTORY = argValue('--extra-history');
+const PENDING_DIR = argValue('--pending-dir'); // 未合并自动 PR 解出的待审条目目录：拷回 + 去重 + 超期清理
 const MAX_ITEMS = Number(argValue('--max') ?? config.maxItemsPerDay);
 const PER_REPO_CAP = config.perRepoDailyCap ?? 1;
 const TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || null;
@@ -90,7 +90,31 @@ function loadWatchRepos() {
   return [...repos.values()];
 }
 
-/* ---------- 历史去重库（既有雷达 + 未合并自动 PR 条目） ---------- */
+/* ---------- 待审条目处理：拷回保留 + 超期清理（防长期无人审核时无限累积） ---------- */
+// 规则：人工动过的条目（confidence 非「未验证」或非自动采集）永久保留；
+// 自动且未核验的条目超过 pendingRetentionDays 天从待审 PR 移除（git 历史仍可查）。
+const pendingRetentionDays = config.pendingRetentionDays ?? 7;
+let pendingKept = 0;
+let pendingExpired = 0;
+if (PENDING_DIR && existsSync(join(root, PENDING_DIR))) {
+  mkdirSync(radarDir, { recursive: true });
+  for (const f of readdirSync(join(root, PENDING_DIR)).filter((f) => f.endsWith('.json'))) {
+    try {
+      const e = JSON.parse(readFileSync(join(root, PENDING_DIR, f), 'utf8'));
+      const isAuto = Array.isArray(e.tags) && e.tags.includes('自动采集');
+      const isUnverified = e.confidence === '未验证';
+      const ageDays = (Date.now() - new Date(e.updated).getTime()) / 86400000;
+      if (!isAuto || !isUnverified || ageDays < pendingRetentionDays) {
+        writeFileSync(join(radarDir, f), JSON.stringify(e, null, 2) + '\n', 'utf8');
+        pendingKept++;
+      } else {
+        pendingExpired++;
+      }
+    } catch { /* 单个损坏跳过 */ }
+  }
+}
+
+/* ---------- 历史去重库（既有雷达 + 刚拷回的待审条目） ---------- */
 const normalizeUrl = (u) => String(u || '').trim().toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '');
 function loadExisting() {
   const urls = new Set();
@@ -98,7 +122,7 @@ function loadExisting() {
   const arxivIds = new Set();
   let todayAuto = 0; // 今日已产出的自动条目数（含未合并 PR），用于每日上限的幂等控制
   const countedIds = new Set(); // 同一条目可能同时存在于内容目录与待审副本，按 id 去重计数
-  const dirs = [radarDir, ...(EXTRA_HISTORY ? [join(root, EXTRA_HISTORY)] : [])];
+  const dirs = [radarDir];
   for (const dir of dirs) {
     if (!existsSync(dir)) continue;
     for (const f of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
@@ -196,38 +220,40 @@ console.log(`监控仓库 ${watch.length} 个（候选池自动读取 + extraRep
 console.log(`时效窗口：近 ${WINDOW_DAYS} 天；日期基准（北京）：${TODAY}`);
 if (!TOKEN) console.log('提示：未提供 GH_TOKEN/GITHUB_TOKEN，GitHub 使用未认证限额（60 次/时）');
 
-/* 采集（每源独立容错） */
+/* 采集（每源独立容错：HTTP 错误与解析异常都隔离记录，区分全部失败/部分失败/真实零更新） */
 let candidates = [];
 const sourceStats = [];
+const sourcesFailed = [];
+let sourcesOk = 0;
+const collectSource = async (name, fn) => {
+  try {
+    const items = await fn();
+    sourceStats.push(`${name} ${items.length} 条`);
+    sourcesOk++;
+    candidates.push(...items);
+  } catch (err) {
+    failures.push(`${name}: ${err.message}（解析或内部异常）`);
+    sourcesFailed.push(name);
+    sourceStats.push(`${name} 失败`);
+  }
+};
 if (src.githubReleases?.enabled !== false) {
-  const items = await collectGitHubReleases({ watchRepos: watch, windowStart, perRepoCap: PER_REPO_CAP, token: TOKEN, failures });
-  sourceStats.push(`GitHub Releases ${items.length} 条`);
-  candidates.push(...items);
+  await collectSource('GitHub Releases', () => collectGitHubReleases({ watchRepos: watch, windowStart, perRepoCap: PER_REPO_CAP, token: TOKEN, failures }));
 }
 if (src.githubTrending?.enabled) {
-  const items = await collectGitHubTrending({ ...src.githubTrending, token: TOKEN, failures, keywords: config.directionKeywords || [] });
-  sourceStats.push(`GitHub 新兴项目 ${items.length} 条`);
-  candidates.push(...items);
+  await collectSource('GitHub 新兴项目', () => collectGitHubTrending({ ...src.githubTrending, token: TOKEN, failures, keywords: config.directionKeywords || [] }));
 }
 if (src.arxiv?.enabled) {
-  const items = await collectArxiv({ ...src.arxiv, windowStart, keywords: config.directionKeywords || [], failures });
-  sourceStats.push(`arXiv ${items.length} 条`);
-  candidates.push(...items);
+  await collectSource('arXiv', () => collectArxiv({ ...src.arxiv, windowStart, keywords: config.directionKeywords || [], failures }));
 }
 if (src.hackerNews?.enabled) {
-  const items = await collectHackerNews({ ...src.hackerNews, windowStart, failures });
-  sourceStats.push(`HackerNews ${items.length} 条`);
-  candidates.push(...items);
+  await collectSource('HackerNews', () => collectHackerNews({ ...src.hackerNews, windowStart, failures }));
 }
 if (src.huggingFacePapers?.enabled) {
-  const items = await collectHFPapers({ ...src.huggingFacePapers, windowStart, failures });
-  sourceStats.push(`HF Papers ${items.length} 条`);
-  candidates.push(...items);
+  await collectSource('HF Papers', () => collectHFPapers({ ...src.huggingFacePapers, windowStart, failures }));
 }
 if (src.rss?.enabled && Array.isArray(src.rss.feeds)) {
-  const items = await collectRSS({ feeds: src.rss.feeds, windowStart, failures });
-  sourceStats.push(`RSS 博客 ${items.length} 条`);
-  candidates.push(...items);
+  await collectSource('RSS 博客', () => collectRSS({ feeds: src.rss.feeds, windowStart, failures }));
 }
 
 /* 历史去重 + 人工排除 + 批次内论文 ID 去重（arXiv 与 HF Papers 同源合并） */
@@ -339,7 +365,7 @@ for (const { item: c, ai } of picked) {
 /* ---------- 汇总输出（区分采集失败与真实零更新） ---------- */
 const lines = [];
 lines.push(`## 雷达自动采集（${TODAY}）`, '');
-lines.push(`模式：${mode}${llmConfig ? `（模型 ${llmConfig.model}，阈值 ≥${llmConfig.threshold}，预算已用 ${llmResult?.budgetUsed ?? 0} tokens / 上限 ${llmConfig.tokenBudget}）` : ''}`);
+lines.push(`模式：${mode}${llmConfig ? `（模型 ${llmConfig.model}，阈值 ≥${llmConfig.threshold}；单次运行 token 预算已用约 ${llmResult?.budgetUsed ?? 0} / 上限 ${llmConfig.tokenBudget}，按 API usage 实报校正、失败调用按估算计入）` : ''}`);
 lines.push(`采集：${sourceStats.join('；') || '无来源启用'}；历史去重 ${historyDropped} 条；跨源合并 ${crossDropped} 条；今日已占名额 ${existing.todayAuto} 条；本次产出 ${written.length} 条（每日上限 ${MAX_ITEMS}）。`, '');
 if (written.length) {
   lines.push('| 动态 | 方向 | 评分 | 发布于 | 来源 |', '| --- | --- | --- | --- | --- |');
@@ -348,12 +374,17 @@ if (written.length) {
   }
   lines.push('');
   lines.push('> 全部条目为自动采集草稿（confidence=未验证）。请人工核验证据后将 confidence 改为「已核验」再合并；不需要的条目直接在 PR 中删除对应文件。要永久排除某条（窗口期内防止重新采集）：删除其 JSON 文件，并把链接加入 `site/scripts/radar-dismissed.txt`（一行一个）。');
-} else if (failures.length && candidates.length === 0 && historyDropped === 0) {
-  lines.push('**本次无产出：采集全部失败**（见下方异常列表），非真实零更新。');
+} else if (sourcesFailed.length > 0 && sourcesOk === 0) {
+  lines.push(`**本次无产出：全部来源采集失败**（${sourcesFailed.join('、')}，见下方异常列表），非真实零更新。`);
+} else if (sourcesFailed.length > 0) {
+  lines.push(`本次无产出：部分来源失败（${sourcesFailed.join('、')}），其余来源无有效更新。`);
 } else if (existing.todayAuto >= MAX_ITEMS) {
   lines.push(`今日已达每日上限（${MAX_ITEMS} 条，含未合并 PR 中的条目），本次不再新增。`);
 } else {
   lines.push('本次无符合条件的新动态（真实零更新，属正常结果，不为更新而凑数）。');
+}
+if (pendingKept > 0 || pendingExpired > 0) {
+  lines.push('', `> 待审条目：保留 ${pendingKept} 条${pendingExpired > 0 ? `，清理超期（>${pendingRetentionDays} 天）未核验条目 ${pendingExpired} 条（git 历史可查）` : ''}。`);
 }
 if (llmResult && (llmResult.budgetSkipped > 0 || llmResult.degraded.length)) {
   lines.push('', '### AI 降级与预算');
