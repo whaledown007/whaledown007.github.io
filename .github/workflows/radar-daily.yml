@@ -85,6 +85,11 @@ jobs:
           RADAR_LLM_MODEL: ${{ vars.RADAR_LLM_MODEL }}
           RADAR_LLM_THRESHOLD: ${{ vars.RADAR_LLM_THRESHOLD }}
           RADAR_LLM_TOKEN_BUDGET: ${{ vars.RADAR_LLM_TOKEN_BUDGET }}
+          # 备用供应商（可选）：主供应商网络不可达/鉴权失败/限流/预算耗尽时自动切换
+          RADAR_LLM_BACKUP_API_KEY: ${{ secrets.RADAR_LLM_BACKUP_API_KEY }}
+          RADAR_LLM_BACKUP_BASE_URL: ${{ vars.RADAR_LLM_BACKUP_BASE_URL }}
+          RADAR_LLM_BACKUP_MODEL: ${{ vars.RADAR_LLM_BACKUP_MODEL }}
+          RADAR_LLM_BACKUP_TOKEN_BUDGET: ${{ vars.RADAR_LLM_BACKUP_TOKEN_BUDGET }}
         run: |
           ARGS=(--pending-dir .radar-pending --body-file "$RUNNER_TEMP/radar-pr-body.md")
           if [ -n "$RADAR_WINDOW" ]; then ARGS+=(--window "$RADAR_WINDOW"); fi

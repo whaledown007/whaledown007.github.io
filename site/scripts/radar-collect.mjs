@@ -279,14 +279,14 @@ const beforeCross = candidates.length;
 candidates = dedupCrossSource(candidates);
 const crossDropped = beforeCross - candidates.length;
 
-/* AI 评分（可降级） */
+/* AI 评分（可降级，支持主/备供应商故障转移） */
 const llmConfig = NO_LLM ? null : llmConfigFromEnv(process.env);
 let llmResult = null;
 let mode = '规则模式';
 if (llmConfig) {
   llmResult = await scoreItemsWithLLM(candidates, llmConfig, failures);
   if (llmResult && llmResult.scores.size > 0) {
-    mode = `AI 评分模式（${llmResult.scores.size} 条 AI 评分）`;
+    mode = `AI 评分模式（${llmResult.providerUsed} ${llmResult.modelUsed}，${llmResult.scores.size} 条 AI 评分）`;
   } else if (candidates.length > 0) {
     mode = '规则模式（AI 全部失败或预算耗尽，已降级）';
   } else {
@@ -308,7 +308,7 @@ const scored = candidates.map((c) => {
 /* AI 阈值过滤：AI 已评分条目低于阈值淘汰；降级/未送审条目回退规则评分、保留入选资格 */
 let pool = scored;
 if (llmResult) {
-  pool = scored.filter((s) => (s.ai ? s.ai.score >= llmConfig.threshold : true));
+  pool = scored.filter((s) => (s.ai ? s.ai.score >= llmConfig.primary.threshold : true));
 }
 pool.sort((a, b) => b.final - a.final || b.item.publishedAt - a.item.publishedAt);
 // 每日上限按天幂等：今日已产出（含未合并 PR）的自动条目占用名额，重跑不超额
@@ -365,7 +365,17 @@ for (const { item: c, ai } of picked) {
 /* ---------- 汇总输出（区分采集失败与真实零更新） ---------- */
 const lines = [];
 lines.push(`## 雷达自动采集（${TODAY}）`, '');
-lines.push(`模式：${mode}${llmConfig ? `（模型 ${llmConfig.model}，阈值 ≥${llmConfig.threshold}；单次运行 token 预算已用约 ${llmResult?.budgetUsed ?? 0} / 上限 ${llmConfig.tokenBudget}，按 API usage 实报校正、失败调用按估算计入）` : ''}`);
+lines.push(`模式：${mode}`);
+if (llmConfig && llmResult) {
+  const budgetText = Object.entries(llmResult.budgetByProvider)
+    .map(([name, used]) => {
+      const prov = name === llmConfig.primary.name ? llmConfig.primary : llmConfig.backup;
+      const cap = prov.tokenBudget > 0 ? ` / 单次上限 ${prov.tokenBudget}` : '（不限量）';
+      return `${name}约 ${used} tokens${cap}`;
+    })
+    .join('；');
+  lines.push(`Token 消耗（单次运行，按 API usage 实报校正、失败调用按估算计入）：${budgetText}。`);
+}
 lines.push(`采集：${sourceStats.join('；') || '无来源启用'}；历史去重 ${historyDropped} 条；跨源合并 ${crossDropped} 条；今日已占名额 ${existing.todayAuto} 条；本次产出 ${written.length} 条（每日上限 ${MAX_ITEMS}）。`, '');
 if (written.length) {
   lines.push('| 动态 | 方向 | 评分 | 发布于 | 来源 |', '| --- | --- | --- | --- | --- |');
@@ -386,8 +396,9 @@ if (written.length) {
 if (pendingKept > 0 || pendingExpired > 0) {
   lines.push('', `> 待审条目：保留 ${pendingKept} 条${pendingExpired > 0 ? `，清理超期（>${pendingRetentionDays} 天）未核验条目 ${pendingExpired} 条（git 历史可查）` : ''}。`);
 }
-if (llmResult && (llmResult.budgetSkipped > 0 || llmResult.degraded.length)) {
-  lines.push('', '### AI 降级与预算');
+if (llmResult && (llmResult.budgetSkipped > 0 || llmResult.degraded.length || llmResult.failoverEvents.length)) {
+  lines.push('', '### AI 降级、故障转移与预算');
+  for (const e of llmResult.failoverEvents) lines.push(`- 故障转移：${e}`);
   if (llmResult.budgetSkipped > 0) lines.push(`- 超出 token 预算，${llmResult.budgetSkipped} 条未送 AI 评分（按规则模式处理）`);
   for (const u of llmResult.degraded) lines.push(`- AI 输出异常，按规则模式降级：${u}`);
 }
