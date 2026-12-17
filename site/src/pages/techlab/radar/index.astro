@@ -93,6 +93,7 @@ const hasItems = items.length > 0;
                   <span class="d-tag">{n.kind}</span>
                   <span class="d-tag d-tag--live">{n.confidence}</span>
                   <span class="d-tag d-tag--gray">{n.source}</span>
+                  {n.tags?.includes('自动采集') && <span class="d-tag d-tag--warn">自动采集</span>}
                 </span>
               </a>
             );
