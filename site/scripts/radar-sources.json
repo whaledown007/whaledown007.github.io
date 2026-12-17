@@ -1,5 +1,5 @@
 {
-  "comment": "技术雷达自动采集配置（Phase 7C-3A/3B）。监控仓库 = src/content/projects/ 候选池自动读取 + extraRepos 扩展；其余来源按 sources 开关。",
+  "comment": "技术雷达自动采集配置（Phase 7C-3A/3B/3C）。监控仓库 = src/content/projects/ 候选池自动读取 + extraRepos 扩展；其余来源按 sources 开关。directionKeywordMap 用于规则模式的方向归类（AI 模式由 AI 归类）。",
   "watchWindowDays": 3,
   "maxItemsPerDay": 8,
   "perRepoDailyCap": 1,
@@ -12,95 +12,40 @@
     "硬件前沿": 5
   },
   "directionKeywords": [
-    "llm",
-    "large language model",
-    "inference",
-    "gpu",
-    "cuda",
-    "transformer",
-    "agent",
-    "rag",
-    "retrieval",
-    "vector",
-    "embedding",
-    "quantization",
-    "kernel",
-    "distributed",
-    "moe",
-    "attention",
-    "finetune",
-    "fine-tuning",
-    "benchmark",
-    "multimodal",
-    "mcp",
-    "reasoning",
-    "serving",
-    "kv cache",
-    "tensor",
-    "pipeline parallel",
-    "rlhf",
-    "reinforcement",
-    "checkpoint",
-    "推理",
-    "大模型",
-    "量化",
-    "算子",
-    "分布式",
-    "智能体",
-    "知识图谱"
+    "llm", "large language model", "inference", "gpu", "cuda", "transformer", "agent", "rag",
+    "retrieval", "vector", "embedding", "quantization", "kernel", "distributed", "moe",
+    "attention", "finetune", "fine-tuning", "benchmark", "multimodal", "mcp", "reasoning",
+    "serving", "kv cache", "tensor", "pipeline parallel", "rlhf", "reinforcement", "checkpoint",
+    "推理", "大模型", "量化", "算子", "分布式", "智能体", "知识图谱"
   ],
+  "directionKeywordMap": {
+    "AI Infra": ["inference", "推理", "gpu", "cuda", "kernel", "算子", "serving", "kv cache", "tensor", "quantization", "量化", "distributed training", "分布式训练", "pipeline parallel", "tensor parallel", "nccl", "roofline", "memory bandwidth", "显存", "mlperf", "cluster", "集群"],
+    "Agent 工程": ["agent", "智能体", "mcp", "tool use", "工具调用", "multi-agent", "agentic", "function calling", "agent framework", "skills", "上下文工程", "context engineering"],
+    "深度学习": ["training", "训练", "finetune", "fine-tuning", "微调", "transformer", "attention", "backpropagation", "optimizer", "checkpoint", "rlhf", "reinforcement", "distillation", "蒸馏", "moe", "pretrain", "预训练"],
+    "知识工程": ["rag", "retrieval", "检索", "vector", "向量", "embedding", "knowledge graph", "知识图谱", "graphrag", "ner", "信息抽取", "vector database", "知识库"],
+    "系统架构": ["kubernetes", "distributed system", "分布式系统", "microservice", "微服务", "database", "数据库", "observability", "可观测", "container", "容器", "raft", "scheduler", "调度"],
+    "硬件前沿": ["chip", "芯片", "robot", "机器人", "embodied", "具身", "fpga", "silicon", "nvidia jetson", "riscv", "hardware", "硬件", "jetson"]
+  },
   "sources": {
-    "githubReleases": {
-      "enabled": true
-    },
-    "githubTrending": {
-      "enabled": true,
-      "createdDays": 7,
-      "minStars": 100
-    },
+    "githubReleases": { "enabled": true },
+    "githubTrending": { "enabled": true, "createdDays": 7, "minStars": 100 },
     "arxiv": {
       "enabled": true,
-      "categories": [
-        "cs.CL",
-        "cs.LG",
-        "cs.DC",
-        "cs.AI"
-      ],
+      "categories": ["cs.CL", "cs.LG", "cs.DC", "cs.AI"],
       "maxResults": 30
     },
     "hackerNews": {
       "enabled": true,
       "minPoints": 100,
-      "keywords": [
-        "LLM",
-        "GPU",
-        "inference engine",
-        "CUDA",
-        "AI agent"
-      ]
+      "keywords": ["LLM", "GPU", "inference engine", "CUDA", "AI agent"]
     },
-    "huggingFacePapers": {
-      "enabled": true,
-      "maxResults": 10
-    },
+    "huggingFacePapers": { "enabled": true, "maxResults": 10 },
     "rss": {
       "enabled": true,
       "feeds": [
-        {
-          "name": "Hugging Face Blog",
-          "url": "https://huggingface.co/blog/feed.xml",
-          "direction": null
-        },
-        {
-          "name": "OpenAI News",
-          "url": "https://openai.com/news/rss.xml",
-          "direction": null
-        },
-        {
-          "name": "NVIDIA 开发者博客",
-          "url": "https://developer.nvidia.com/blog/feed/",
-          "direction": "AI Infra"
-        }
+        { "name": "Hugging Face Blog", "url": "https://huggingface.co/blog/feed.xml", "direction": null },
+        { "name": "OpenAI News", "url": "https://openai.com/news/rss.xml", "direction": null },
+        { "name": "NVIDIA 开发者博客", "url": "https://developer.nvidia.com/blog/feed/", "direction": "AI Infra" }
       ]
     }
   },

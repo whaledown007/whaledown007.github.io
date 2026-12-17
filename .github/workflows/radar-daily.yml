@@ -57,13 +57,18 @@ jobs:
           if git ls-remote --exit-code --heads origin radar/auto >/dev/null 2>&1; then
             git fetch origin radar/auto
             mkdir -p .radar-pending src/content/radar
-            # 仓库相对路径为 site/src/content/radar；解出后拷贝回内容目录，
-            # 使未审核条目保留在 PR 中（不因窗口滑动被覆盖丢失，零更新日也不会误关 PR）
-            if git archive FETCH_HEAD site/src/content/radar | tar -x --strip-components=4 -C .radar-pending 2>/dev/null; then
-              cp -n .radar-pending/*.json src/content/radar/ 2>/dev/null || true
-              echo "已保留 radar/auto 待审条目：$(ls .radar-pending 2>/dev/null | wc -l) 个文件"
-            else
-              echo "radar/auto 分支无 radar 内容"
+            # 逐文件解出（git ls-tree + git show，避免 tar 管道差异）；
+            # 拷贝回内容目录使未审核条目保留在 PR 中（不因窗口滑动丢失，零更新日不误关 PR）；
+            # cp -n 不覆盖：与 master 同名文件以 master 为准
+            for f in $(git ls-tree -r --name-only FETCH_HEAD -- site/src/content/radar); do
+              git show "FETCH_HEAD:$f" > ".radar-pending/$(basename "$f")" 2>/dev/null || true
+            done
+            cp -n .radar-pending/*.json src/content/radar/ 2>/dev/null || true
+            echo "已保留 radar/auto 待审条目：$(ls .radar-pending 2>/dev/null | wc -l) 个文件"
+            # 待审分支中的人工排除清单以分支版本为准（用户在 PR 中的编辑优先）
+            if git cat-file -e FETCH_HEAD:site/scripts/radar-dismissed.txt 2>/dev/null; then
+              git show FETCH_HEAD:site/scripts/radar-dismissed.txt > scripts/radar-dismissed.txt
+              echo "已加载待审分支的人工排除清单"
             fi
           else
             echo "无未合并的 radar/auto 分支"
@@ -103,7 +108,9 @@ jobs:
           token: ${{ secrets.RADAR_PR_TOKEN || secrets.GITHUB_TOKEN }}
           branch: radar/auto
           delete-branch: true
-          add-paths: site/src/content/radar/**
+          add-paths: |
+            site/src/content/radar/**
+            site/scripts/radar-dismissed.txt
           commit-message: "Radar: 每日自动采集"
           title: "雷达自动采集（每日更新）"
           body-path: ${{ runner.temp }}/radar-pr-body.md
