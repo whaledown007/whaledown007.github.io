@@ -1,0 +1,20 @@
+{
+  "id": "r-2026-12-16-ggml-2z2c",
+  "title": "ggml：v1.3.0",
+  "summary": "ggml v1.3.0 新增组大小 128 的三值量化 PTQ1_0，支持 BF16 计算类型与多算子，扩展 RPC 协议至 12 并加入 rdma_cm，Metal/Vulkan 原生 FP8 与多项后端优化。 技术变化：ggml 引入三值量化格式 PTQ1_0、BF16 计算类型与共享计算缓冲，并扩展 RPC 协议与多后端 FP8 支持。 值得关注：对本地推理引擎与量化部署开发者有价值，涉及低比特量化、跨后端加速与分布式 RPC 能力。",
+  "date": "2026-12-16",
+  "kind": "关键功能",
+  "source": "GitHub",
+  "url": "https://github.com/ggml-org/ggml/releases/tag/v1.3.0",
+  "evidence": "GitHub 记录（https://github.com/ggml-org/ggml/releases/tag/v1.3.0），发布于 2026-12-16T09:55:50.000Z。原文摘录：「Overview ggml v1.3.0 adds the PTQ1_0 ternary quantization format at group size 128, introduces a per-context compute type with BF16 results for MUL_MA」",
+  "confidence": "未验证",
+  "direction": "AI Infra",
+  "tags": [
+    "tensor-library",
+    "cpp",
+    "compute-graph",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-17"
+}

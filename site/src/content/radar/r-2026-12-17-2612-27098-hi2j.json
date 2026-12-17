@@ -1,0 +1,18 @@
+{
+  "id": "r-2026-12-17-2612-27098-hi2j",
+  "title": "arXiv：Skydive Duo: Bridge, Don't Swallow -- A Differentiable Latent Harness …",
+  "summary": "论文提出 Skydive Duo 可微潜在桥接框架：冻结 LLM 与轻量语音塔通过逐层低秩加性投影耦合，复用同一冻结模型与语音塔构建四条状态隔离流，仅更新不到 1% 参数，实现 4.30 倍实时语音理解与合成、160ms 首响。 技术变化：从离散文本桥接或暴力对齐，转向冻结 LLM 上的可微潜在桥接与全双工权重对称训练。 值得关注：对做全双工语音大模型与多模态 LLM 适配的团队有参考价值，展示了冻结主干下极低参数更新的可行路径。",
+  "date": "2026-12-17",
+  "kind": "研究成果",
+  "source": "论文",
+  "url": "http://arxiv.org/abs/2612.27098v1",
+  "evidence": "论文来源记录（http://arxiv.org/abs/2612.27098v1），发布于 2026-12-16T18:10:35.000Z。原文摘录：「Bridging modalities matters. It determines how a large language model (LLM) perceives, reasons over, and acts upon continuous sensory streams without 」",
+  "confidence": "未验证",
+  "direction": "AI Infra",
+  "tags": [
+    "arxiv",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-17"
+}
