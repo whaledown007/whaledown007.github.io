@@ -1,0 +1,15 @@
+{
+  "comment": "技术雷达自动采集配置（Phase 7C-3A）。watchRepos 自动并入 src/content/projects/ 候选池；extraRepos 用于收录未入候选池的仓库。",
+  "watchWindowDays": 3,
+  "maxItemsPerDay": 8,
+  "perRepoDailyCap": 1,
+  "directionWeights": {
+    "AI Infra": 35,
+    "Agent 工程": 25,
+    "深度学习": 15,
+    "知识工程": 10,
+    "系统架构": 10,
+    "硬件前沿": 5
+  },
+  "extraRepos": []
+}
