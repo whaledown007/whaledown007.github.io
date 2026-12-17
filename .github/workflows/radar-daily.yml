@@ -1,7 +1,10 @@
 name: radar-daily
 
-# Phase 7C-3A：技术雷达每日自动采集（GitHub Releases → 规则筛选 → radar JSON → 自动 PR）。
+# Phase 7C-3A/3B：技术雷达每日自动采集（多源采集 → 规则筛选 → 去重 → AI 初筛 → radar JSON → 自动 PR）。
 # 人工核验后才允许合并发布；不自动合并、不自动部署。
+# AI 配置：RADAR_LLM_API_KEY（Secret）+ RADAR_LLM_BASE_URL / RADAR_LLM_MODEL /
+# RADAR_LLM_THRESHOLD / RADAR_LLM_TOKEN_BUDGET（Variables，均有默认值）。
+# 未配置 API Key 时自动降级为纯规则模式，不中断采集。
 
 on:
   # UTC 00:30 = 北京时间 08:30
@@ -49,13 +52,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: 引入未合并自动 PR 的条目（跨日去重）
+      - name: 引入未合并自动 PR 的条目（跨日去重与保留）
         run: |
           if git ls-remote --exit-code --heads origin radar/auto >/dev/null 2>&1; then
-            git fetch origin radar/auto --depth 1
-            mkdir -p .radar-pending
-            git archive FETCH_HEAD src/content/radar | tar -x --strip-components=3 -C .radar-pending 2>/dev/null || true
-            echo "已加载 radar/auto 待审条目用于去重：$(ls .radar-pending 2>/dev/null | wc -l) 个文件"
+            git fetch origin radar/auto
+            mkdir -p .radar-pending src/content/radar
+            # 仓库相对路径为 site/src/content/radar；解出后拷贝回内容目录，
+            # 使未审核条目保留在 PR 中（不因窗口滑动被覆盖丢失，零更新日也不会误关 PR）
+            if git archive FETCH_HEAD site/src/content/radar | tar -x --strip-components=4 -C .radar-pending 2>/dev/null; then
+              cp -n .radar-pending/*.json src/content/radar/ 2>/dev/null || true
+              echo "已保留 radar/auto 待审条目：$(ls .radar-pending 2>/dev/null | wc -l) 个文件"
+            else
+              echo "radar/auto 分支无 radar 内容"
+            fi
           else
             echo "无未合并的 radar/auto 分支"
           fi
@@ -66,11 +75,16 @@ jobs:
           RADAR_WINDOW: ${{ github.event.inputs.window || '' }}
           # boolean 输入在不同事件下可能是布尔或字符串，统一按 truthy 处理
           DRY: ${{ github.event.inputs.dry_run && '--dry-run' || '' }}
+          RADAR_LLM_API_KEY: ${{ secrets.RADAR_LLM_API_KEY }}
+          RADAR_LLM_BASE_URL: ${{ vars.RADAR_LLM_BASE_URL }}
+          RADAR_LLM_MODEL: ${{ vars.RADAR_LLM_MODEL }}
+          RADAR_LLM_THRESHOLD: ${{ vars.RADAR_LLM_THRESHOLD }}
+          RADAR_LLM_TOKEN_BUDGET: ${{ vars.RADAR_LLM_TOKEN_BUDGET }}
         run: |
-          ARGS="--extra-history .radar-pending --body-file \"$RUNNER_TEMP/radar-pr-body.md\""
-          if [ -n "$RADAR_WINDOW" ]; then ARGS="--window $RADAR_WINDOW $ARGS"; fi
-          if [ -n "$DRY" ]; then ARGS="$DRY $ARGS"; fi
-          node scripts/radar-collect.mjs $ARGS
+          ARGS=(--extra-history .radar-pending --body-file "$RUNNER_TEMP/radar-pr-body.md")
+          if [ -n "$RADAR_WINDOW" ]; then ARGS+=(--window "$RADAR_WINDOW"); fi
+          if [ -n "$DRY" ]; then ARGS+=(--dry-run); fi
+          node scripts/radar-collect.mjs "${ARGS[@]}"
 
       - name: 内容校验（管线内置门禁）
         run: npm run check:content
