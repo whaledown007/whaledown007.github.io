@@ -64,7 +64,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RADAR_WINDOW: ${{ github.event.inputs.window || '' }}
-          DRY: ${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
+          # boolean 输入在不同事件下可能是布尔或字符串，统一按 truthy 处理
+          DRY: ${{ github.event.inputs.dry_run && '--dry-run' || '' }}
         run: |
           ARGS="--extra-history .radar-pending --body-file \"$RUNNER_TEMP/radar-pr-body.md\""
           if [ -n "$RADAR_WINDOW" ]; then ARGS="--window $RADAR_WINDOW $ARGS"; fi
@@ -78,7 +79,8 @@ jobs:
         run: cat "$RUNNER_TEMP/radar-pr-body.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: 创建 / 更新雷达 PR
-        if: github.event.inputs.dry_run != 'true'
+        # dry_run 为 truthy（布尔 true 或字符串 'true'）时跳过 PR 创建
+        if: ${{ !github.event.inputs.dry_run || github.event.inputs.dry_run == 'false' }}
         uses: peter-evans/create-pull-request@v7
         with:
           # RADAR_PR_TOKEN（细粒度 PAT，contents:write + pull-requests:write）可让 PR 正常触发 CI；
