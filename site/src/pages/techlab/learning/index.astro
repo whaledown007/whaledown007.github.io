@@ -43,6 +43,7 @@ const levelText: Record<string, string> = {
               <h2 class="d-panelbox__title">
                 {b.title}
                 <span class="d-tag">{levelText[b.level]}</span>
+                <span class={b.status === '进行中' ? 'd-tag d-tag--live' : 'd-tag'}>{b.status}</span>
                 <span class="d-tag d-tag--live">进度 {pct}%</span>
                 {!b.confirmedByUser && <span class="d-tag d-tag--warn">待本人确认</span>}
               </h2>
@@ -53,7 +54,7 @@ const levelText: Record<string, string> = {
                 <div>
                   <p class="d-learn__meta">
                     项目：{proj ? <a href={`/techlab/projects/${proj.slug}/`} style="color:var(--d-blue)">{proj.title}</a> : b.projectId}
-                    · 开始于 {b.startedAt} · 任务 {doneCount}/{b.tasks.length}
+                    · {b.status === '计划中' ? '计划建立于' : '开始于'} {b.startedAt} · 任务 {doneCount}/{b.tasks.length}
                   </p>
                   <p class="d-learn__next">阶段目标：{b.goal}</p>
                   <ul class="d-tasks">

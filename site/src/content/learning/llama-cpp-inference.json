@@ -1,0 +1,22 @@
+{
+  "id": "learning-llama-cpp-inference",
+  "title": "读懂 llama.cpp：从 GGUF 到本地推理",
+  "summary": "本记录为 2026-12-17 建立的学习计划（startedAt 是计划建立日期，不代表已实际开始学习）。目标是围绕 llama.cpp 建立对 LLM 推理引擎的系统理解：架构、GGUF 与量化、最小运行验证与性能观察。",
+  "projectId": "gh:ggml-org/llama.cpp",
+  "goal": "能独立讲清 llama.cpp 的推理链路（GGUF 加载 → ggml 计算图 → KV cache → 采样输出），完成一次可复现的本地最小运行验证，并记录可观察的性能数据。",
+  "level": "L3",
+  "status": "计划中",
+  "startedAt": "2026-12-17",
+  "nextAction": "由本人确认计划后启动：先读 README 与 docs/build.md、docs/development/，再完成 Windows 本地 cmake 构建。",
+  "blockers": null,
+  "confirmedByUser": false,
+  "tasks": [
+    { "text": "阅读 llama.cpp 架构文档与主流程代码（llama.cpp 主库与 ggml 计算图）", "done": false },
+    { "text": "本地 cmake 构建 llama.cpp，用一个小参数 GGUF 模型完成 CPU 推理冒烟验证", "done": false },
+    { "text": "研读 GGUF 格式与量化实现（如 Q4_K / Q8_0），推算并核对模型内存占用", "done": false },
+    { "text": "观察并记录 prefill / decode 速度（tokens/s）与内存占用，对比至少两个量化等级", "done": false },
+    { "text": "把结论整理为知识库笔记（推理链路与量化原理），提交本人复核后再发布", "done": false }
+  ],
+  "sample": false,
+  "updated": "2026-12-17"
+}

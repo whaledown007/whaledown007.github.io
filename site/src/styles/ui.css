@@ -1314,6 +1314,7 @@ a.d-mod:hover {
   font-weight: 600;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 

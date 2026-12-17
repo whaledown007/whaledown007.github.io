@@ -1,0 +1,65 @@
+---
+/**
+ * 知识库首页的数据驱动目录：
+ * - 自动从 docs 集合读取 techlab/knowledge/ 下的全部内容页
+ * - 按 frontmatter `type` 区分「主题目录」与「学习笔记」
+ * - 主题按 sidebar.order 排序；笔记按标题排序
+ * - 无笔记时显示空状态；新增/删除内容页后无需修改本组件
+ */
+import { getCollection } from 'astro:content';
+
+const entries = (await getCollection('docs')).filter(
+  (d) => d.id.startsWith('techlab/knowledge/') && !d.id.endsWith('/index')
+);
+const href = (id: string) => `/techlab/knowledge/${id.replace('techlab/knowledge/', '')}/`;
+const order = (d: (typeof entries)[number]) =>
+  typeof d.data.sidebar?.order === 'number' ? d.data.sidebar.order : 999;
+
+const topics = entries
+  .filter((d) => d.data.type === 'topic')
+  .sort((a, b) => order(a) - order(b) || a.id.localeCompare(b.id));
+const notes = entries
+  .filter((d) => d.data.type !== 'topic')
+  .sort((a, b) => a.data.title.localeCompare(b.data.title, 'zh-CN'));
+---
+
+<h2>主题目录</h2>
+{
+  topics.length > 0 ? (
+    <>
+      <p>共 {topics.length} 个主题。主题目录是学习地图（资料整理），代表「计划学」，不代表「已掌握」。</p>
+      <ul>
+        {topics.map((t) => (
+          <li>
+            <a href={href(t.id)}>{t.data.title}</a>
+            {t.data.description && <span> —— {t.data.description}</span>}
+          </li>
+        ))}
+      </ul>
+    </>
+  ) : (
+    <p>暂无主题目录。</p>
+  )
+}
+
+<h2>学习笔记</h2>
+{
+  notes.length > 0 ? (
+    <>
+      <p>共 {notes.length} 篇笔记。只有经过实际阅读、核查或实验并经本人复核的内容才会出现在这里。</p>
+      <ul>
+        {notes.map((n) => (
+          <li>
+            <a href={href(n.id)}>{n.data.title}</a>
+            {n.data.description && <span> —— {n.data.description}</span>}
+          </li>
+        ))}
+      </ul>
+    </>
+  ) : (
+    <p>
+      暂无已发布笔记。学习笔记将在实际学习并经本人复核后发布；当前学习计划见
+      <a href="/techlab/learning/">学习工作台</a>。
+    </p>
+  )
+}

@@ -43,7 +43,7 @@ const works = loadJsonDir('works');
 const modules = loadJsonDir('modules');
 const siteSettings = loadJsonDir('site');
 
-/** 文档笔记（techlab/knowledge/*.md）只解析 frontmatter 里的 projectId */
+/** 文档笔记（techlab/knowledge/*.md）解析 frontmatter 里的 projectId / type / topic */
 const docsDir = join(contentDir, 'docs', 'techlab', 'knowledge');
 const notes = existsSync(docsDir)
   ? readdirSync(docsDir)
@@ -51,8 +51,15 @@ const notes = existsSync(docsDir)
       .map((f) => {
         const raw = readFileSync(join(docsDir, f), 'utf8');
         const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-        const projectId = match ? (match[1].match(/^projectId:\s*(.+)$/m) || [])[1] : undefined;
-        return { slug: f.replace(/\.md$/, ''), body: raw, projectId: projectId ? projectId.trim() : null };
+        const fm = match ? match[1] : '';
+        const pick = (key) => (fm.match(new RegExp(`^${key}:\\s*(.+)$`, 'm')) || [])[1];
+        return {
+          slug: f.replace(/\.md$/, ''),
+          body: raw,
+          projectId: pick('projectId') ? pick('projectId').trim() : null,
+          type: pick('type') ? pick('type').trim() : 'note',
+          topic: pick('topic') ? pick('topic').trim() : null,
+        };
       })
   : [];
 
@@ -125,6 +132,14 @@ const projectIds = new Set(projects.map((p) => p.data.id));
 for (const { file, data } of works) {
   if (data.upstreamProjectId && !projectIds.has(data.upstreamProjectId)) {
     errors.push(`${file}: upstreamProjectId "${data.upstreamProjectId}" 不存在于项目资源库`);
+  }
+}
+
+/* 笔记的 topic 字段必须指向真实存在的主题目录页（type: topic） */
+const topicSlugs = new Set(notes.filter((n) => n.type === 'topic').map((n) => n.slug));
+for (const note of notes) {
+  if (note.topic && !topicSlugs.has(note.topic)) {
+    errors.push(`docs/techlab/knowledge/${note.slug}.md: topic "${note.topic}" 不存在或不是主题目录页（type: topic）`);
   }
 }
 
@@ -224,6 +239,15 @@ for (const { file, data } of modules) {
 for (const id of Object.keys(TECH_LAB_PATHS)) {
   if (!modules.some((m) => m.data.id === id && m.data.parentId === 'techlab')) {
     warnings.push(`modules/${id}.json: TechLab 固定模块 "${id}" 缺失，首页将少一个入口`);
+  }
+}
+
+/* 分区 featuredProjects（如 TechLab 首页精选）必须指向真实存在的项目 slug */
+for (const { file, data } of modules) {
+  for (const slug of data.featuredProjects || []) {
+    if (!projectBySlug.has(slug)) {
+      errors.push(`${file}: featuredProjects 引用了不存在的项目 slug "${slug}"`);
+    }
   }
 }
 

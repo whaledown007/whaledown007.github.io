@@ -191,15 +191,15 @@ const hasEvaluation =
 
       <div class="d-detail__side">
         <div class="d-panelbox">
-          <h2 class="d-panelbox__title">关联笔记</h2>
+          <h2 class="d-panelbox__title">关联主题与笔记</h2>
           <div class="d-rel">
             {allNotes.length === 0 && (
-              <span class="d-muted">暂无关联笔记。</span>
+              <span class="d-muted">暂无关联内容。</span>
             )}
             {allNotes.map((n) => (
               <a href={`/techlab/knowledge/${n.id.replace('techlab/knowledge/', '')}/`}>
                 <b>{n.data.title}</b>
-                <span>知识库笔记</span>
+                <span>{n.data.type === 'topic' ? '主题目录' : '学习笔记'}</span>
               </a>
             ))}
           </div>

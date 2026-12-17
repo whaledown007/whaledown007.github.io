@@ -230,7 +230,14 @@ collections:
         widget: select
         required: true
         options: [L1, L2, L3, L4, L5]
-      - { label: 开始日期, name: startedAt, widget: string, required: true, pattern: ['^\d{4}-\d{2}-\d{2}$', '格式 YYYY-MM-DD'] }
+      - label: 学习状态
+        name: status
+        widget: select
+        required: true
+        default: 计划中
+        options: [计划中, 进行中, 已完成]
+        hint: "「计划中」表示仅建立计划、尚未开始学习；实际开始后改为「进行中」"
+      - { label: 开始日期, name: startedAt, widget: string, required: true, pattern: ['^\d{4}-\d{2}-\d{2}$', '格式 YYYY-MM-DD'], hint: "状态为「计划中」时填写计划建立日期；进入「进行中」后更新为实际开始日期" }
       - { label: 下一步, name: nextAction, widget: string, required: true }
       - { label: 阻塞, name: blockers, widget: text, required: false }
       - { label: 本人已确认, name: confirmedByUser, widget: boolean, required: false, default: false, hint: "AI 辅助整理的记录保持关闭，显示“待本人确认”" }
@@ -247,11 +254,13 @@ collections:
 
   # =========================================================================
   # 4. 技术知识库（Starlight 文档集合，Markdown + frontmatter）
+  #    字段须覆盖全部已有 frontmatter（type/topic/sidebar.order/projectId），
+  #    否则编辑保存时未定义字段会被丢弃。
   # =========================================================================
   - name: knowledge
     label: 技术知识库
-    label_singular: 知识笔记
-    description: Markdown 笔记；文件名即 URL，改用例需谨慎。
+    label_singular: 知识内容
+    description: 主题目录与学习笔记；文件名即 URL，改用例需谨慎。
     icon: menu_book
     folder: src/content/docs/techlab/knowledge
     extension: md
@@ -261,9 +270,30 @@ collections:
     public_folder: /notes
     identifier_field: title
     summary: "{{title}}"
+    sortable_fields:
+      fields: [title]
+      default: { field: title, direction: ascending }
     fields:
       - { label: 标题, name: title, widget: string, required: true }
       - { label: 摘要, name: description, widget: text, required: false, hint: "用于列表与 SEO" }
+      - label: 内容类型
+        name: type
+        widget: select
+        required: true
+        default: note
+        options:
+          - { label: 学习笔记, value: note }
+          - { label: 主题目录, value: topic }
+        hint: "学习笔记=经本人复核的已验证内容；主题目录=资料整理（不代表已掌握）"
+      - label: 所属主题
+        name: topic
+        widget: relation
+        required: false
+        collection: knowledge
+        value_field: "{{slug}}"
+        display_fields: [title]
+        search_fields: [title]
+        hint: "选择该笔记所属的主题目录页（内容类型=主题目录的条目）；主题目录页本身留空。新增主题页后自动出现在选项中，无需改配置"
       - label: 关联项目
         name: projectId
         widget: relation
@@ -272,6 +302,13 @@ collections:
         value_field: id
         display_fields: [title]
         search_fields: [title, ownerRepo]
+      - label: 侧边栏
+        name: sidebar
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { label: 排序, name: order, widget: number, required: false, value_type: int, hint: "数字越小越靠前；主题目录页必须填写以保持目录顺序" }
       - { label: 正文, name: body, widget: markdown, required: true }
 
   # =========================================================================
@@ -374,6 +411,16 @@ collections:
         options: [generic, custom, external]
         hint: "generic 自动生成页面；custom 由代码提供（如 TechLab）；external 跳外链"
       - { label: 外部链接, name: externalUrl, widget: string, required: false, pattern: ['^https?://', '必须是 http(s) 链接'] }
+      - label: 精选项目
+        name: featuredProjects
+        widget: relation
+        required: false
+        multiple: true
+        collection: projects
+        value_field: "{{slug}}"
+        display_fields: [title]
+        search_fields: [title, ownerRepo]
+        hint: "仅 TechLab 分区使用：决定 /techlab/ 首页精选项目展示与顺序"
 
   # =========================================================================
   # 7. 站点设置（单例）

@@ -6,11 +6,11 @@ import Icon from '../../components/Icon.astro';
 import { getCollection } from 'astro:content';
 import { getSiteStats } from '../../lib/stats';
 import { progressOf } from '../../lib/learning';
-import { getSite, getChildModules } from '../../lib/modules';
+import { getSite, getModules, getChildModules } from '../../lib/modules';
 import { moduleHref } from '../../lib/nav';
-import { featuredProjectSlugs } from '../../config/modules';
 
 const site = await getSite();
+const techlabModule = (await getModules()).find((m) => m.id === 'techlab');
 const techlabSections = await getChildModules('techlab');
 const projects = (await getCollection('projects')).map((e) => e.data);
 const radar = (await getCollection('radar')).map((e) => e.data).sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -21,20 +21,31 @@ const counts: Record<string, { n: number; sample: number; unit: string }> = {
   radar: { n: stats.radar.real, sample: stats.radar.sample, unit: '条动态' },
   projects: { n: stats.projects.real, sample: stats.projects.sample, unit: '个项目' },
   learning: { n: stats.learning.real, sample: stats.learning.sample, unit: '个在研' },
-  knowledge: { n: stats.notes.real, sample: stats.notes.sample, unit: '篇笔记' },
+  knowledge: { n: stats.notes.real, sample: stats.notes.sample, unit: '篇内容' },
   works: { n: stats.works.real, sample: stats.works.sample, unit: '条记录' },
+};
+// 学习口径统一：进行中=在研；无在研但有计划时显示计划数，避免把「计划中」误标为「在研」
+const learningActive = learning.filter((l) => l.status === '进行中').length;
+const learningPlanned = learning.filter((l) => l.status === '计划中').length;
+counts.learning = {
+  n: learningActive > 0 ? learningActive : learningPlanned,
+  sample: stats.learning.sample,
+  unit: learningActive > 0 ? '个在研' : learningPlanned > 0 ? '个计划' : '个在研',
 };
 const techlabCards = techlabSections
   .filter((m) => moduleHref(m) !== null)
   .map((m) => ({ ...m, href: moduleHref(m) ?? m.path, count: counts[m.id] }));
 
-const featured = featuredProjectSlugs
+const featured = (techlabModule?.featuredProjects ?? [])
   .map((slug) => projects.find((p) => p.slug === slug))
   .filter(Boolean);
 const news = radar.filter((n) => !n.sample).slice(0, 3);
-const current = learning[0];
-const currentProject = current ? projects.find((p) => p.id === current.projectId) : null;
-const currentProgress = current ? progressOf(current.tasks) : 0;
+// 区分「进行中」与「计划中」：仅有计划时不展示为「在研」
+const current = learning.find((l) => l.status === '进行中') ?? null;
+const planned = current ? null : (learning.find((l) => l.status === '计划中') ?? null);
+const focus = current ?? planned;
+const focusProject = focus ? projects.find((p) => p.id === focus.projectId) : null;
+const focusProgress = focus ? progressOf(focus.tasks) : 0;
 ---
 
 <PortalLayout title={`TechLab · 技术探索与学习 — ${site.zhName}`} active="techlab">
@@ -75,25 +86,33 @@ const currentProgress = current ? progressOf(current.tasks) : 0;
   </section>
 
   {
-    current && (
+    focus && (
       <section class="d-section d-section--band d-section--tight">
         <div class="d-wrap d-section__grid">
-          <DRail en="LEARNING" title="当前在研" desc="同一时期只保留一个主要深度项目；进度按任务完成比例自动计算。" actionHref="/techlab/learning/" actionLabel="工作台" />
+          <DRail
+            en="LEARNING"
+            title={current ? '当前在研' : '学习计划'}
+            desc={current
+              ? '同一时期只保留一个主要深度项目；进度按任务完成比例自动计算。'
+              : '已建立的学习计划，待本人确认后启动；未启动不计入学习进度。'}
+            actionHref="/techlab/learning/"
+            actionLabel="工作台"
+          />
           <div class="d-learn">
-            <div class="d-learn__ring" style={`--p:${currentProgress}`} role="img" aria-label={`进度 ${currentProgress}%`}>
-              <b>{currentProgress}%</b>
+            <div class="d-learn__ring" style={`--p:${focusProgress}`} role="img" aria-label={`进度 ${focusProgress}%`}>
+              <b>{focusProgress}%</b>
             </div>
             <div>
               <h3 class="d-learn__title">
-                {currentProject ? currentProject.title : current.projectId} · {current.title}
+                {focusProject ? focusProject.title : focus.projectId} · {focus.title}
               </h3>
               <p class="d-learn__meta">
-                {current.level} · 开始于 {current.startedAt}
-                {!current.confirmedByUser && <span class="d-tag d-tag--warn">待本人确认</span>}
+                {focus.level} · {current ? `开始于 ${focus.startedAt}` : `计划建立于 ${focus.startedAt}`}
+                {!focus.confirmedByUser && <span class="d-tag d-tag--warn">待本人确认</span>}
               </p>
-              <p class="d-learn__next">下一步：{current.nextAction}</p>
+              <p class="d-learn__next">下一步：{focus.nextAction}</p>
             </div>
-            <span class="d-tag d-tag--live">进行中</span>
+            <span class={current ? 'd-tag d-tag--live' : 'd-tag'}>{current ? '进行中' : '计划中'}</span>
           </div>
         </div>
       </section>

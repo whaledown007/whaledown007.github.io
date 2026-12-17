@@ -12,5 +12,6 @@
   "parentId": null,
   "kind": "section",
   "routeMode": "custom",
-  "externalUrl": null
+  "externalUrl": null,
+  "featuredProjects": ["llama-cpp", "vllm", "triton"]
 }

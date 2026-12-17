@@ -15,6 +15,8 @@ export type SiteModule = {
   kind: 'section' | 'module';
   routeMode: 'generic' | 'custom' | 'external';
   externalUrl: string | null;
+  /** 精选项目 slug 列表（CMS 维护；目前仅 TechLab 分区首页使用） */
+  featuredProjects: string[];
 };
 
 export type SiteSettings = {
