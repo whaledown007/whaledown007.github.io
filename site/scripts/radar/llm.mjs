@@ -65,12 +65,14 @@ function parseAiJson(text) {
     if (typeof obj.score !== 'number' || !Number.isFinite(obj.score)) return null;
     if (!DIRECTIONS.includes(obj.direction)) return null;
     if (typeof obj.summary !== 'string' || obj.summary.length < 10) return null;
+    // 输出同样按不可信内容处理：剥离控制字符并限制长度
+    const clean = (s, max) => String(s || '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, max);
     return {
       score: Math.max(0, Math.min(10, Math.round(obj.score))),
       direction: obj.direction,
-      summary: obj.summary.trim(),
-      change: String(obj.change || '').trim(),
-      reason: String(obj.reason || '').trim(),
+      summary: clean(obj.summary, 200),
+      change: clean(obj.change, 100),
+      reason: clean(obj.reason, 100),
     };
   } catch {
     return null;
@@ -92,12 +94,14 @@ export async function scoreItemsWithLLM(items, config, failures) {
   for (const item of items) {
     const userPrompt = buildUserPrompt(item);
     const estTokens = Math.ceil((SYSTEM_PROMPT.length + userPrompt.length) / 3) + 300;
-    if (budgetUsed + estTokens > config.tokenBudget) {
-      budgetSkipped++;
-      continue;
-    }
     let ai = null;
+    let overBudget = false;
     for (let attempt = 0; attempt < 2 && !ai; attempt++) {
+      // 预算按「每次调用」计量（含重试），超额即停止送审，剩余走规则模式
+      if (budgetUsed + estTokens > config.tokenBudget) {
+        overBudget = true;
+        break;
+      }
       try {
         const res = await fetch(`${config.baseUrl}/chat/completions`, {
           method: 'POST',
@@ -138,6 +142,7 @@ export async function scoreItemsWithLLM(items, config, failures) {
         degraded.push(item.url);
       }
     }
+    if (overBudget) budgetSkipped++;
     if (ai) scores.set(item.url, ai);
   }
   return { scores, budgetUsed, budgetSkipped, degraded };

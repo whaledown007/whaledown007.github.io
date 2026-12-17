@@ -97,6 +97,7 @@ function loadExisting() {
   const ids = new Set();
   const arxivIds = new Set();
   let todayAuto = 0; // 今日已产出的自动条目数（含未合并 PR），用于每日上限的幂等控制
+  const countedIds = new Set(); // 同一条目可能同时存在于内容目录与待审副本，按 id 去重计数
   const dirs = [radarDir, ...(EXTRA_HISTORY ? [join(root, EXTRA_HISTORY)] : [])];
   for (const dir of dirs) {
     if (!existsSync(dir)) continue;
@@ -109,11 +110,43 @@ function loadExisting() {
           if (m) arxivIds.add(m[1]);
         }
         if (r.id) ids.add(r.id);
-        if (r.updated === TODAY && Array.isArray(r.tags) && r.tags.includes('自动采集')) todayAuto++;
+        if (r.updated === TODAY && Array.isArray(r.tags) && r.tags.includes('自动采集') && r.id && !countedIds.has(r.id)) {
+          countedIds.add(r.id);
+          todayAuto++;
+        }
       } catch { /* 同上 */ }
     }
   }
   return { urls, ids, arxivIds, todayAuto };
+}
+
+/* 人工排除清单（一行一个链接，# 开头为注释）：被排除的条目不重新采集 */
+function loadDismissed() {
+  const f = join(root, 'scripts', 'radar-dismissed.txt');
+  const urls = new Set();
+  if (existsSync(f)) {
+    for (const line of readFileSync(f, 'utf8').split('\n')) {
+      const t = line.trim();
+      if (t && !t.startsWith('#')) urls.add(normalizeUrl(t));
+    }
+  }
+  return urls;
+}
+
+/* 规则模式的方向分类：按方向关键词命中数归类，无命中时回落到来源自带方向或站点重点方向 */
+function classifyDirection(c) {
+  if (c.direction) return c.direction;
+  const text = `${c.title} ${c.excerpt || ''}`.toLowerCase();
+  let best = null;
+  let bestHits = 0;
+  for (const [dir, kws] of Object.entries(config.directionKeywordMap || {})) {
+    const hits = kws.filter((k) => text.includes(k.toLowerCase())).length;
+    if (hits > bestHits) {
+      best = dir;
+      bestHits = hits;
+    }
+  }
+  return best ?? 'AI Infra'; // 无关键词命中时回落到本站重点方向（内容已过来源级关键词粗筛）
 }
 
 /* ---------- 跨源近重复合并（同一事件多源报道） ---------- */
@@ -156,6 +189,7 @@ function ruleScore(item) {
 const failures = [];
 const watch = loadWatchRepos();
 const existing = loadExisting();
+const dismissed = loadDismissed();
 const src = config.sources || {};
 
 console.log(`监控仓库 ${watch.length} 个（候选池自动读取 + extraRepos 扩展）`);
@@ -196,14 +230,23 @@ if (src.rss?.enabled && Array.isArray(src.rss.feeds)) {
   candidates.push(...items);
 }
 
-/* 历史去重 */
+/* 历史去重 + 人工排除 + 批次内论文 ID 去重（arXiv 与 HF Papers 同源合并） */
 const beforeHistory = candidates.length;
+const batchArxivIds = new Set();
 candidates = candidates.filter((c) => {
   if (existing.urls.has(normalizeUrl(c.url))) return false;
-  if (c.extra?.arxivId && existing.arxivIds.has(c.extra.arxivId)) return false;
+  if (dismissed.has(normalizeUrl(c.url))) return false;
+  const aid = c.extra?.arxivId;
+  if (aid) {
+    if (existing.arxivIds.has(aid) || batchArxivIds.has(aid)) return false;
+    batchArxivIds.add(aid);
+  }
   return true;
 });
 const historyDropped = beforeHistory - candidates.length;
+
+/* 规则模式的方向分类（AI 模式下由 AI 修正） */
+for (const c of candidates) c.direction = classifyDirection(c);
 
 /* 跨源近重复合并 */
 const beforeCross = candidates.length;
@@ -216,7 +259,13 @@ let llmResult = null;
 let mode = '规则模式';
 if (llmConfig) {
   llmResult = await scoreItemsWithLLM(candidates, llmConfig, failures);
-  mode = llmResult ? 'AI 评分模式' : '规则模式';
+  if (llmResult && llmResult.scores.size > 0) {
+    mode = `AI 评分模式（${llmResult.scores.size} 条 AI 评分）`;
+  } else if (candidates.length > 0) {
+    mode = '规则模式（AI 全部失败或预算耗尽，已降级）';
+  } else {
+    mode = '规则模式（无候选内容）';
+  }
 } else {
   mode = NO_LLM ? '规则模式（--no-llm）' : '规则模式（未配置 RADAR_LLM_API_KEY）';
 }
@@ -230,10 +279,10 @@ const scored = candidates.map((c) => {
   return { item: c, ai, base, final };
 });
 
-/* AI 阈值过滤（仅 AI 模式；低于阈值直接淘汰，不凑数） */
+/* AI 阈值过滤：AI 已评分条目低于阈值淘汰；降级/未送审条目回退规则评分、保留入选资格 */
 let pool = scored;
 if (llmResult) {
-  pool = scored.filter((s) => s.ai && s.ai.score >= llmConfig.threshold);
+  pool = scored.filter((s) => (s.ai ? s.ai.score >= llmConfig.threshold : true));
 }
 pool.sort((a, b) => b.final - a.final || b.item.publishedAt - a.item.publishedAt);
 // 每日上限按天幂等：今日已产出（含未合并 PR）的自动条目占用名额，重跑不超额
@@ -298,7 +347,7 @@ if (written.length) {
     lines.push(`| ${entry.title} | ${entry.direction} | ${ai ? `AI ${ai.score}/10 · 综合 ${final}` : `规则 ${final}`} | ${entry.date} | [链接](${entry.url}) |`);
   }
   lines.push('');
-  lines.push('> 全部条目为自动采集草稿（confidence=未验证）。请人工核验证据后将 confidence 改为「已核验」再合并；不需要的条目直接在 PR 中删除对应文件。');
+  lines.push('> 全部条目为自动采集草稿（confidence=未验证）。请人工核验证据后将 confidence 改为「已核验」再合并；不需要的条目直接在 PR 中删除对应文件。要永久排除某条（窗口期内防止重新采集）：删除其 JSON 文件，并把链接加入 `site/scripts/radar-dismissed.txt`（一行一个）。');
 } else if (failures.length && candidates.length === 0 && historyDropped === 0) {
   lines.push('**本次无产出：采集全部失败**（见下方异常列表），非真实零更新。');
 } else if (existing.todayAuto >= MAX_ITEMS) {
@@ -312,8 +361,16 @@ if (llmResult && (llmResult.budgetSkipped > 0 || llmResult.degraded.length)) {
   for (const u of llmResult.degraded) lines.push(`- AI 输出异常，按规则模式降级：${u}`);
 }
 if (failures.length) {
-  lines.push('', '### 采集异常（已隔离，不影响其他来源）', '');
+  const bySrc = {};
+  for (const f of failures) {
+    const k = f.startsWith('LLM') ? 'LLM API' : f.split(':')[0];
+    bySrc[k] = (bySrc[k] || 0) + 1;
+  }
+  lines.push('', `### 采集异常（共 ${failures.length} 项，已隔离，不影响其他来源）`, '');
+  for (const [k, n] of Object.entries(bySrc)) lines.push(`- ${k}：${n} 项`);
+  lines.push('', '<details><summary>异常明细</summary>', '');
   for (const f of failures) lines.push(`- ${f}`);
+  lines.push('', '</details>');
 }
 const body = lines.join('\n');
 console.log('\n' + body);
