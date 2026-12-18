@@ -1,0 +1,31 @@
+{
+  "id": "r-2026-12-18-nvidia-nemotron-tj8c",
+  "title": "用 PyTorch 微调 Nemotron 3.5 Decision：一个 epoch 把领域分类准确率从 55% 提到 91%",
+  "titleOriginal": "Fine-Tune NVIDIA Nemotron 3.5 Decision with PyTorch",
+  "summary": "NVIDIA 发布 Nemotron 3.5 Decision（8B，开放可后训练）的 PyTorch 微调配方：单次前向即可对候选结果打分，LoRA 或全量微调一小时内适配自定义事件分类体系。",
+  "date": "2026-12-18",
+  "kind": "技术文章",
+  "source": "技术博客",
+  "url": "https://developer.nvidia.com/blog/fine-tune-nvidia-nemotron-3-5-decision-with-pytorch/",
+  "evidence": "NVIDIA 开发者博客（https://developer.nvidia.com/blog/fine-tune-nvidia-nemotron-3-5-decision-with-pytorch/），发布于 2026-12-17T18:00:00Z。原文摘录：「NVIDIA Nemotron 3.5 Decision is an open, post-trainable 8-billion-parameter model that scores candidate outcomes in a single forward pass using context, a question, and outcome descriptions. Both LoRA and full fine-tuning raised test accuracy from 54.9% to over 91% after one epoch on the FinHeadlineMix dataset.」",
+  "confidence": "未验证",
+  "direction": "深度学习",
+  "tags": ["blog", "自动采集"],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "英文",
+  "sourceName": "NVIDIA 开发者博客",
+  "intro": "领域工作流常需要按自己的分类体系做决策，例如金融新闻要区分「业绩超预期」「下调指引」「安全事件」。Nemotron 3.5 Decision 是一个 8B 的开放可后训练模型：输入上下文、问题与候选结果的描述，单次前向即给出各候选的概率。这篇教程给出 PyTorch 微调配方：在金融事件标注数据集 FinHeadlineMix（35 类事件体系）上，LoRA 与全量微调都在一个 epoch 后把测试准确率从 54.9% 提到 91% 以上；在一张 GB200 NVL72 计算托盘的四块 Blackwell GPU 上用共享训练循环与 FSDP2 辅助函数，两小时之内完成。微调同时显著改善校准：期望校准误差从 39.91% 降到 0.55% 以下，负对数似然从 2.92 降到约 0.21。配方与校验脚本均开源。",
+  "keyPoints": [
+    "Decision 模型：上下文 + 问题 + 候选描述 → 单次前向输出各候选概率",
+    "LoRA / 全量微调一个 epoch：FinHeadlineMix 测试准确率 54.9% → 91%+",
+    "校准同步改善：ECE 39.91% → <0.55%，NLL 2.92 → 约 0.21",
+    "四卡 Blackwell（GB200 NVL72）+ FSDP2，两小时内完成训练"
+  ],
+  "learningValue": "对想把通用模型适配到自有分类体系的开发者：配方、数据格式与校验脚本全部开源，是「小模型 + 领域微调」路线的完整参考实现。",
+  "relatedLinks": [
+    { "title": "开源微调配方仓库", "url": "https://github.com/NVIDIA/model-distillation-finetuning-recipes/tree/main" },
+    { "title": "FinHeadlineMix 数据集", "url": "https://huggingface.co/datasets/nvidia/FinHeadlineMix" },
+    { "title": "Nemotron 3.5 Decision 模型", "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16" }
+  ]
+}

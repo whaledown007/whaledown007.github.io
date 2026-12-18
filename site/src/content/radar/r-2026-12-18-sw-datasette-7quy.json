@@ -1,0 +1,31 @@
+{
+  "id": "r-2026-12-18-sw-datasette-7quy",
+  "title": "Datasette Paper：在 Datasette 里多人协作编辑 Markdown，并可嵌入实时表格与 SQL 查询",
+  "titleOriginal": "Datasette Paper, collaborative markdown documents inside of Datasette (Datasette Advent Day 17)",
+  "summary": "Simon Willison 的 Datasette Advent 第 17 天由 Alex Garcia 演示 datasette-paper 插件：Datasette 内多人协作编辑 Markdown 文档，支持嵌入过滤表格、斜杠命令插入自定义 SQL 查询与自定义可视化。",
+  "date": "2026-12-18",
+  "kind": "技术文章",
+  "source": "技术博客",
+  "url": "https://simonwillison.net/2026/Dec/17/datasette-paper/",
+  "evidence": "Simon Willison（https://simonwillison.net/2026/Dec/17/datasette-paper/），发布于 2026-12-17T21:14:21Z。原文摘录：「You can edit markdown documents (with multiple authors active at the same time), and you can also drop custom Datasette widgets into the document. Paste in the URL to a filtered table and that table will be embedded in the document, or use slash commands to add custom SQL queries.」",
+  "confidence": "未验证",
+  "direction": "系统架构",
+  "tags": ["blog", "自动采集"],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "英文",
+  "sourceName": "Simon Willison",
+  "intro": "Datasette 是 SQLite 数据探索与发布工具，Simon Willison 的 Advent 系列第 17 天由 Alex Garcia 演示其协作文档插件 datasette-paper。该插件让多个作者在 Datasette 里同时编辑同一份 Markdown 文档，并能把 Datasette 的部件直接嵌进文档：粘贴一个过滤后表格的 URL 即可嵌入该表；用斜杠命令插入自定义 SQL 查询；还能用自定义 embed 插件扩展可视化——演示中就把 Leaflet 地图视图挂到了 earthquake 表的单行数据上。对需要「数据 + 叙述」混合文档的场景（数据分析报告、可复现研究笔记），这把 Datasette 从只读浏览扩展成了可协作的活文档环境。",
+  "keyPoints": [
+    "多人同时编辑同一 Markdown 文档（协作实时编辑）",
+    "文档内嵌 Datasette 部件：粘贴过滤表格 URL 即嵌入实时表格",
+    "斜杠命令插入自定义 SQL 查询，结果随数据更新",
+    "自定义 embed 插件机制：演示中用 Leaflet 渲染地震数据行的地图视图"
+  ],
+  "learningValue": "对做数据工具与内部平台的开发者：「文档 + 实时数据部件」的组合模式很有参考价值——把 SQL 查询、过滤视图直接织进叙述文档，且全部运行在 Datasette 插件体系内。",
+  "relatedLinks": [
+    { "title": "datasette-paper 插件源码（GitHub）", "url": "https://github.com/datasette/datasette-paper" },
+    { "title": "演示视频（Datasette Advent Day 17）", "url": "https://datasette.io/videos/day-17-datasette-paper" },
+    { "title": "自定义 embed 插件示例（Gist）", "url": "https://gist.github.com/asg017/e1e9f2bd7ba57e8d246fa73dbf805db0" }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "r-2026-12-18-infoq-quarkus-34h0",
+  "title": "Quarkus 4.0 正式发布：升级 Vert.x 5 / Hibernate ORM 8，新增 Quarkus Data 与 HTTP/3",
+  "summary": "Quarkus 时隔两年发布 4.0 主版本：最低 Java 21、网络层升到 Vert.x 5 + Netty 4.2、Jackson 3 改包名、新增 Quarkus Data（编译期验证的类型安全仓库）与 HTTP/3 支持。",
+  "date": "2026-12-18",
+  "kind": "技术文章",
+  "source": "技术博客",
+  "url": "https://www.infoq.cn/article/XaMvsNI5w0wlSpg6XtCo",
+  "evidence": "InfoQ 中文（https://www.infoq.cn/article/XaMvsNI5w0wlSpg6XtCo），发布于 2026-12-18T14:00:00Z。原文摘录：「该版本将最低 Java 版本要求提升至 21，将网络层升级至 Eclipse Vert.x 5 和 Netty 4.2，同时升级至 Jackson 3、CDI 5.0 和 Hibernate ORM 8。此外，Quarkus 4.0 还引入了 Quarkus Data、HTTP/3 支持、Dev UI 中的可观测性仪表板等功能。」",
+  "confidence": "未验证",
+  "direction": "系统架构",
+  "tags": ["blog", "自动采集"],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "中文",
+  "sourceName": "InfoQ 中文",
+  "intro": "Quarkus 4.0 是继 2023 年 3.0 之后的首个主版本，历经两年规划。基线调整：最低 Java 21（推荐 Java 25），对齐 Jakarta EE 12 平台基线。网络层运行在 Vert.x 5 与 Netty 4.2 之上——大部分底层变更被框架屏蔽，但直接调用 Vert.x API 的代码会受 Future 化改造影响，gRPC 扩展也切换到 Vert.x gRPC 栈。Jackson 2 升级至 Jackson 3 是迁移中影响面最大的一项：核心与 databind 包名从 com.fasterxml.jackson 改为 tools.jackson，Customizer API 也随之变化。新功能方面，Quarkus Data 把 Panache 的简洁与 Jakarta Data 仓库、类型安全查询结合，查询在编译期验证（当前标记为实验性，且不能与传统 Panache 扩展并用）；另有 HTTP/3 与 Dev UI 可观测性仪表板。注意 Hibernate ORM 8.0 正式版仍在等 Jakarta Persistence 4.0 / Data 1.1 定稿，Quarkus 4.0 附带的是其候选版本。",
+  "keyPoints": [
+    "基线：最低 Java 21 / 推荐 Java 25，对齐 Jakarta EE 12",
+    "网络层 Vert.x 5 + Netty 4.2；gRPC 扩展换栈；直接调 Vert.x API 需注意 Future 化",
+    "Jackson 3 包名迁移（com.fasterxml.jackson → tools.jackson）是升级最大影响面",
+    "Quarkus Data：接口定义仓库、编译期查询验证（实验性，不与 Panache 并用）"
+  ],
+  "learningValue": "对 Java 后端开发者：主版本升级清单写得很透明，是评估「何时迁、迁什么」的一手材料；Quarkus Data 的编译期查询验证代表了 ORM 开发体验的新方向。",
+  "relatedLinks": [
+    { "title": "Vert.x 5 新特性", "url": "https://vertx.io/blog/whats-new-in-vert-x-5" },
+    { "title": "Netty 4.2 迁移指南", "url": "https://github.com/netty/netty/wiki/Netty-4.2-Migration-Guide" },
+    { "title": "Jackson 3 迁移指南", "url": "https://github.com/FasterXML/jackson/blob/main/jackson3/MIGRATING_TO_JACKSON_3.md" }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "r-2026-12-18-infoq-gemini-hexe",
+  "title": "谷歌发布 Gemini Live 1 与 Live Duplex 1：全双工语音模型首次实现边看、边听、边说",
+  "summary": "谷歌 DeepMind 发布两款实时语音模型：Live 1 面向规模化部署（70+ 语言、2000+ 音色），Live Duplex 1 是首个全双工模型——回答过程中仍持续处理用户语音、摄像头画面与共享屏幕。",
+  "date": "2026-12-18",
+  "kind": "技术文章",
+  "source": "技术博客",
+  "url": "https://www.infoq.cn/article/ID6JaD188Bir1ildILN4",
+  "evidence": "InfoQ 中文（https://www.infoq.cn/article/ID6JaD188Bir1ildILN4），发布于 2026-12-17T23:39:47Z。原文摘录：「其中，最受关注的是 Gemini Live Duplex 1，这是谷歌首款能够同时看、听、说的全双工（Full Duplex）模型。即使正在回答问题，它依然能够持续处理用户的声音、摄像头画面以及共享屏幕中的信息。」",
+  "confidence": "未验证",
+  "direction": "深度学习",
+  "tags": ["blog", "自动采集"],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "中文",
+  "sourceName": "InfoQ 中文",
+  "intro": "传统轮次式语音交互依赖语音活动检测（VAD）判断发言时机，用户一句随口的「嗯」就可能让助手中断。Gemini Live Duplex 1 把用户语音、实时视频与模型自身正在生成的语音整合为一条连续信息流并行处理，模型不必说完才能继续感知外界：它能区分「附和」与「打断」，会在用户长时间陈述时以语气词回应表示在听，甚至能在演示中主动打断并提出质疑。视觉上，演示里它能在用户画海盗船的过程中边猜边修正答案。同时发布的 Gemini Live 1 面向规模化部署：70+ 语言、2000+ 预设音色、增强工具调用与长对话能力；值得注意的是谷歌自家手机应用升级用的是排名第三的 Live 1 而非榜首的 Duplex 1。在 Artificial Analysis 的 Speech-to-Speech 综合指数上，Duplex 1 首次上榜即第一，Live 1 第三。文章也提醒：演示效果与稳定可用之间仍有距离。",
+  "keyPoints": [
+    "全双工：用户语音 + 实时视频 + 自身生成语音整合为连续流并行处理",
+    "交互机制变化：区分附和/打断、主动倾听、可主动打断人类",
+    "分工明确：Duplex 1 探索自然交流上限，Live 1 面向商业化部署（70+ 语言、2000+ 音色）",
+    "第三方榜单：Artificial Analysis Speech-to-Speech Index 第一 / 第三"
+  ],
+  "learningValue": "对关注语音大模型与多模态交互的开发者：全双工把「轮流发言」变成「连续并行处理」，是语音 Agent 交互机制的重要拐点；VAD 轮次检测的局限与替代思路讲得很清楚。",
+  "relatedLinks": [
+    { "title": "谷歌官方技术博客：Gemini Live Duplex 1", "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/" }
+  ]
+}

@@ -6,11 +6,22 @@ import { getSiteStats } from '../../../lib/stats';
 import { getSite } from '../../../lib/modules';
 const site = await getSite();
 
-const items = (await getCollection('radar')).map((e) => e.data).sort((a, b) => (a.date < b.date ? 1 : -1));
+const entries = await getCollection('radar');
+const items = entries
+  .map((e) => ({ ...e.data, entryId: e.id }))
+  .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : -1));
 const stats = await getSiteStats();
 const kinds = [...new Set(items.map((i) => i.kind))];
 const confidences = [...new Set(items.map((i) => i.confidence))];
 const hasItems = items.length > 0;
+
+// 按日期分组（日期降序）
+const groups = [];
+for (const item of items) {
+  const g = groups.find((g) => g.date === item.date);
+  if (g) g.items.push(item);
+  else groups.push({ date: item.date, items: [item] });
+}
 ---
 
 <PortalLayout title={`技术雷达 · TechLab — ${site.zhName}`} active="techlab">
@@ -21,8 +32,8 @@ const hasItems = items.length > 0;
       <p class="d-subhero__sub">
         {
           hasItems
-            ? `只记录有证据的变化，不为凑数输出；允许存在零条更新的周期。共 ${stats.radar.real} 条真实动态${stats.radar.sample > 0 ? `、${stats.radar.sample} 条示例` : ''}，每条标注来源、采集日期与置信度。`
-            : '只记录有证据的变化，不为凑数输出；允许存在零条更新的周期。当前暂无经过核验的技术动态，每条动态都会标注来源、采集日期与置信度。'
+            ? `面向开发者的优质技术文章发现与学习：每日精选国内外工程实践与深度技术文章，附中文解读与站内详情。共 ${stats.radar.real} 篇${stats.radar.sample > 0 ? `（另有 ${stats.radar.sample} 条示例）` : ''}，每篇标注来源、发布日期与置信度。`
+            : '面向开发者的优质技术文章发现与学习。当前暂无内容；雷达坚持质量优先，不为凑数更新。'
         }
       </p>
     </div>
@@ -33,7 +44,7 @@ const hasItems = items.length > 0;
   {!hasItems && (
     <section class="d-section d-section--tight">
       <div class="d-wrap">
-        <p class="d-empty">当前暂无经过核验的技术动态。雷达坚持证据优先，不为凑数更新。</p>
+        <p class="d-empty">当前暂无技术文章。雷达坚持质量优先，不为凑数更新。</p>
       </div>
     </section>
   )}
@@ -62,45 +73,44 @@ const hasItems = items.length > 0;
 
   <section class="d-section d-section--tight">
     <div class="d-wrap">
-      <h2 class="d-sr-only">技术动态列表</h2>
-      <div class="d-news" id="list">
-        {
-          items.map((n) => {
-            const [y, m, d] = n.date.split('-');
-            return (
-              <a
-                class="d-news__item"
-                href={n.url}
-                rel="noopener noreferrer"
-                target="_blank"
-                data-item
-                data-kind={n.kind}
-                data-confidence={n.confidence}
-              >
-                <span class="d-news__date">
-                  <span class="d-news__day">{d}</span>
-                  <span class="d-news__ym">{y}-{m}</span>
-                </span>
-                <div class="d-news__body">
-                  <h3 class="d-news__title">
-                    {n.title}
-                    {n.sample && <span class="d-tag d-tag--warn">示例</span>}
-                  </h3>
-                  <p class="d-news__desc">{n.summary}</p>
-                  <p class="d-news__desc">证据：{n.evidence}</p>
-                </div>
-                <span class="d-news__tags">
-                  <span class="d-tag">{n.kind}</span>
-                  <span class="d-tag d-tag--live">{n.confidence}</span>
-                  <span class="d-tag d-tag--gray">{n.source}</span>
-                  {n.tags?.includes('自动采集') && <span class="d-tag d-tag--warn">自动采集</span>}
-                </span>
-              </a>
-            );
-          })
-        }
-      </div>
-      <p class="d-empty" id="empty" hidden>没有符合筛选条件的动态。</p>
+      <h2 class="d-sr-only">技术文章列表</h2>
+      {
+        groups.map((g) => (
+          <div class="d-news__group" data-group>
+            <h2 class="d-news__group-title">{g.date}<span class="d-news__group-count">{g.items.length} 篇</span></h2>
+            <div class="d-news">
+              {
+                g.items.map((n) => (
+                  <a
+                    class="d-news__item"
+                    href={`/techlab/radar/${n.entryId}/`}
+                    data-item
+                    data-kind={n.kind}
+                    data-confidence={n.confidence}
+                  >
+                    <div class="d-news__body">
+                      <h3 class="d-news__title">
+                        {n.title}
+                        {n.sample && <span class="d-tag d-tag--warn">示例</span>}
+                      </h3>
+                      <p class="d-news__desc">{n.summary}</p>
+                    </div>
+                    <span class="d-news__tags">
+                      <span class="d-tag">{n.kind}</span>
+                      <span class="d-tag">{n.direction}</span>
+                      {n.language && <span class="d-tag d-tag--gray">{n.language}</span>}
+                      <span class="d-tag d-tag--gray">{n.sourceName || n.source}</span>
+                      <span class="d-tag d-tag--live">{n.confidence}</span>
+                      {n.tags?.includes('自动采集') && <span class="d-tag d-tag--warn">自动采集</span>}
+                    </span>
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        ))
+      }
+      <p class="d-empty" id="empty" hidden>没有符合筛选条件的内容。</p>
     </div>
   </section>
   )}
@@ -116,6 +126,7 @@ const hasItems = items.length > 0;
     // 雷达集合为空时筛选区不渲染，脚本直接退出
     if (!kind || !conf || !reset || !count || !empty) return;
     var items = Array.prototype.slice.call(document.querySelectorAll('[data-item]'));
+    var groups = Array.prototype.slice.call(document.querySelectorAll('[data-group]'));
     var total = items.length;
 
     function apply() {
@@ -125,6 +136,11 @@ const hasItems = items.length > 0;
         el.hidden = !ok;
         el.style.display = ok ? '' : 'none';
         if (ok) visible++;
+      });
+      // 隐藏组内全部不可见的日期分组
+      groups.forEach(function (g) {
+        var anyVisible = Array.prototype.slice.call(g.querySelectorAll('[data-item]')).some(function (el) { return !el.hidden; });
+        g.style.display = anyVisible ? '' : 'none';
       });
       count.textContent = '显示 ' + visible + ' / ' + total + ' 条';
       empty.hidden = visible !== 0;

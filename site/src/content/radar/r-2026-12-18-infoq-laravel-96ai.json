@@ -1,0 +1,30 @@
+{
+  "id": "r-2026-12-18-infoq-laravel-96ai",
+  "title": "Laravel for Rust 开放公测：编译期安全保障与 18 倍吞吐量，但作者说目标不是速度",
+  "summary": "Laravel 推出基于 Axum + Tokio 的 Rust 版公测：编译期路由检查、类型化验证、敏感字段日志脱敏、内置 Agent Skills；官方基准吞吐为 PHP 版 18 倍，社区实测给出更细的对比。",
+  "date": "2026-12-18",
+  "kind": "技术文章",
+  "source": "技术博客",
+  "url": "https://www.infoq.cn/article/5iZKUCNroi0pSY4u0HXa",
+  "evidence": "InfoQ 中文（https://www.infoq.cn/article/5iZKUCNroi0pSY4u0HXa），发布于 2026-12-18T10:00:00Z。原文摘录：「Laravel for Rust 引入了多项功能，包括类型化验证结构体、编译期路由检查、支持长时间运行进程的持久化工作流，以及基于 Rust 实现的 Reverb WebSocket 服务器。此外，该项目还宣布内置 Agent Skills，可用于指导 AI 编码 Agent 编写符合 Laravel for Rust 惯用风格的代码。」",
+  "confidence": "未验证",
+  "direction": "系统架构",
+  "tags": ["blog", "自动采集"],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "中文",
+  "sourceName": "InfoQ 中文",
+  "intro": "Laravel for Rust 由 Taylor Otwell 于 2026-12-01 发布公测，构建在 Axum 与 Tokio 之上；官方强调它不是 PHP 版逐行移植，而是按 Rust 惯用方式重新诠释 Laravel 的设计。核心卖点是编译期安全：路由按处理函数生成，路径重命名即构建失败；输入结构体必须显式声明授权规则，否则编译不过；Password 等敏感类型在日志中自动脱敏；Sometimes 类型区分 PATCH 请求里「字段省略」与「显式置 null」。框架还内置 Agent Skills（含升级指南 Skill），用于指导 AI 编码代理写惯用代码与迁移版本。性能方面，官方基准报 Laravel for Rust 吞吐 1774 RPS，约为 Laravel PHP（97 RPS）的 18 倍；但社区开发者用相同工作负载实测，启用 JIT 的 Symfony 8.2 / PHP 8.5 可达约 1990 RPS 且延迟与内存更低——Otwell 随后澄清该项目的首要目标并非速度。文章未提供现有 PHP 应用的迁移路径。",
+  "keyPoints": [
+    "技术栈：Axum + Tokio；定位为 Rust 惯用重诠释而非移植",
+    "编译期保障：路由重命名即构建失败、输入必须声明授权、敏感类型日志自动脱敏",
+    "内置 Agent Skills：指导 AI 编码代理写惯用代码与按升级指南迁移",
+    "性能口径需细看：官方 1774 vs 97 RPS；社区实测 JIT 版 Symfony 1990 RPS 且资源占用更低"
+  ],
+  "learningValue": "对后端框架与 Rust 感兴趣的开发者：这是「框架级编译期安全」设计的鲜活样本，也是阅读官方基准数字时保持交叉验证意识的典型案例。",
+  "relatedLinks": [
+    { "title": "Laravel for Rust 官方公测公告", "url": "https://laravel.com/blog/introducing-laravel-for-rust" },
+    { "title": "Axum（GitHub）", "url": "https://github.com/tokio-rs/axum" },
+    { "title": "Tokio 异步运行时", "url": "https://tokio.rs/" }
+  ]
+}

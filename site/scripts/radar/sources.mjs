@@ -111,7 +111,7 @@ export async function collectGitHubReleases({ watchRepos, windowStart, perRepoCa
         excerpt: stripMd(body).slice(0, 1500),
         direction: w.direction,
         tags: [...w.tags, '自动采集'],
-        extra: { repo: w.repo, tag: rel.tag_name, penalty: cls.penalty, projectTitle: w.title },
+        extra: { repo: w.repo, tag: rel.tag_name, penalty: cls.penalty, projectTitle: w.title, sourceLabel: 'GitHub Releases' },
       });
     }
   }
@@ -143,7 +143,7 @@ export async function collectGitHubTrending({ createdDays, minStars, token, fail
       excerpt: sanitizeExternal(repo.description || '', 500),
       direction: null, // 由评分阶段判定
       tags: (repo.topics || []).slice(0, 3).concat('自动采集'),
-      extra: { repo: repo.full_name, stars: repo.stargazers_count, penalty: 0 },
+      extra: { repo: repo.full_name, stars: repo.stargazers_count, penalty: 0, sourceLabel: 'GitHub 新兴项目' },
     }));
 }
 
@@ -172,13 +172,13 @@ export async function collectArxiv({ windowStart, categories, keywords, maxResul
     items.push({
       kind: '研究成果',
       source: '论文',
-      title: `arXiv：${title.length > 70 ? title.slice(0, 70) + '…' : title}`,
+      title: `arXiv：${title}`,
       url: link,
       publishedAt: published,
       excerpt: sanitizeExternal(summary, 1500),
       direction: null,
       tags: ['arxiv', '自动采集'],
-      extra: { arxivId: absId, penalty: 0 },
+      extra: { arxivId: absId, penalty: 0, sourceLabel: 'arXiv' },
     });
   }
   return items;
@@ -202,13 +202,13 @@ export async function collectHackerNews({ windowStart, minPoints, keywords, fail
       out.push({
         kind: '社区动态',
         source: '社区',
-        title: `HN：${hit.title.length > 70 ? hit.title.slice(0, 70) + '…' : hit.title}`,
+        title: `HN：${hit.title}`,
         url: hit.url,
         publishedAt: published,
         excerpt: sanitizeExternal(`Hacker News 热度 ${hit.points} 分 / ${hit.num_comments} 条评论。讨论页：https://news.ycombinator.com/item?id=${hit.objectID}`, 500),
         direction: null,
         tags: ['hackernews', '自动采集'],
-        extra: { hnId: hit.objectID, points: hit.points, penalty: 0 },
+        extra: { hnId: hit.objectID, points: hit.points, penalty: 0, sourceLabel: 'HackerNews' },
       });
     }
   }
@@ -233,13 +233,13 @@ export async function collectHFPapers({ windowStart, failures, maxResults = 10 }
     out.push({
       kind: '研究成果',
       source: '论文',
-      title: `HF Papers：${title.length > 70 ? title.slice(0, 70) + '…' : title}`,
+      title: `HF Papers：${title}`,
       url: `https://huggingface.co/papers/${arxivId}`,
       publishedAt: published,
       excerpt: sanitizeExternal(paper.summary || '', 1500),
       direction: null,
       tags: ['huggingface', '自动采集'],
-      extra: { arxivId, penalty: 0 },
+      extra: { arxivId, penalty: 0, sourceLabel: 'HF Papers' },
     });
   }
   return out;
@@ -272,15 +272,17 @@ export async function collectRSS({ feeds, windowStart, failures }) {
       const published = new Date(dateStr);
       if (!title || !link || Number.isNaN(published.getTime()) || published < windowStart) continue;
       out.push({
-        kind: '社区动态',
-        source: '官方文档',
-        title: `${feed.name}：${title.length > 60 ? title.slice(0, 60) + '…' : title}`,
+        kind: '技术文章',
+        source: '技术博客',
+        title: `${feed.name}：${title}`,
         url: link,
         publishedAt: published,
         excerpt: sanitizeExternal(stripMd(pick(['description', 'summary', 'content'])), 1500),
         direction: feed.direction || null,
+        sourceName: feed.name,
+        lang: feed.lang || null,
         tags: ['blog', '自动采集'],
-        extra: { feed: feed.name, penalty: 0 },
+        extra: { feed: feed.name, penalty: 0, sourceLabel: feed.name },
       });
     }
   }

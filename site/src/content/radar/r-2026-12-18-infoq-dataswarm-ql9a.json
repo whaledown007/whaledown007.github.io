@@ -1,0 +1,26 @@
+{
+  "id": "r-2026-12-18-infoq-dataswarm-ql9a",
+  "title": "49.43 分登顶 BIRD-Interact：openJiuwen DataSwarm 如何让 AI 读懂企业数据",
+  "summary": "openJiuwen DataSwarm 在交互式数据库评测 BIRD-Interact（ICLR 2026 Oral）综合榜登顶：考察的不是能否写出 SQL，而是多轮追问、口径确认与成本约束下把数据工作做完的能力。",
+  "date": "2026-12-18",
+  "kind": "技术文章",
+  "source": "技术博客",
+  "url": "https://www.infoq.cn/article/9l0UJw58NipkLM7vjAMU",
+  "evidence": "InfoQ 中文（https://www.infoq.cn/article/9l0UJw58NipkLM7vjAMU），发布于 2026-12-18T14:31:16Z。原文摘录：「openJiuwen DataSwarm 凭借这个成绩排在第一位。查询得分 40.37，管理得分 69.00，也分别位列榜首。…… BIRD-Interact 衡量的，不只是智能体能否写出一条 SQL，更是它能否面对陌生数据库，在用户不断追问和修改要求的情况下，把一项数据工作做完。」",
+  "confidence": "未验证",
+  "direction": "知识工程",
+  "tags": ["blog", "自动采集"],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "中文",
+  "sourceName": "InfoQ 中文",
+  "intro": "BIRD-Interact 把数据库评测从「写对一条 SQL」推进到「完成一项数据工作」：600 项任务（410 查询 + 190 管理）中用户会持续追问、补充条件或改变口径，智能体要自行判断何时继续查询、何时反问用户、哪些条件可继承、哪些必须重算；压力模式下执行 SQL、提问、提交答案都有虚拟币成本，模拟真实效率约束。openJiuwen DataSwarm 以 49.43 分登顶（查询 40.37、管理 69.00 均第一），核心思路是「让模型少猜一点」——用本体与口径建模把业务定义显式化，而不是让模型在表结构里自行脑补。文章用「哪个渠道成交额最高」拆解了三层难题：表间关系展开导致 200 元订单被统计成 400 元、「成交额」的业务口径（实付 vs 扣退款净额）必须由人确认、追问「只看华东」时不能复用全国汇总而要回到明细重算。",
+  "keyPoints": [
+    "BIRD-Interact：交互式数据库评测，600 任务 + 多轮追问 + 虚拟币成本约束，ICLR 2026 Oral",
+    "登顶成绩 49.43 分并不高，恰恰说明「可靠完成数据工作」远未解决",
+    "三层难题：表间关系（退款展开重复计数）、业务口径（需主动反问）、追问承接（条件继承与重算边界）",
+    "DataSwarm 路线：本体 + 口径建模，让模型少猜业务定义"
+  ],
+  "learningValue": "对做 Text-to-SQL 与数据分析 Agent 的开发者：这是一份「数据智能体真实难点」的高质量拆解，评测设计与口径建模思路都值得借鉴。",
+  "relatedLinks": []
+}

@@ -120,6 +120,12 @@ for (const { file, data } of projects) {
 
 for (const { file, data } of radar) {
   checkUnique(radarIds, data.id, '雷达 id', file);
+  // 相关资源链接必须是 http(s) 链接（防止 AI 生成字段夹带非法链接）
+  for (const l of data.relatedLinks || []) {
+    if (!l.title || !/^https?:\/\//.test(String(l.url))) {
+      errors.push(`${file}: relatedLinks 中存在无标题或非 http(s) 的链接`);
+    }
+  }
 }
 
 for (const { file, data } of learning) {

@@ -1,30 +1,29 @@
 #!/usr/bin/env node
 /**
- * 技术雷达每日自动采集（Phase 7C-3A 修复版 + 7C-3B 智能化）
+ * 技术雷达每日自动采集（Phase 7C-4：优质技术文章发现与学习平台）
  *
- * 管线：多源采集 → 规则筛选/分类 → 历史去重（含未合并自动 PR）→ 跨源近重复合并
- *       → 综合评分（方向权重 + 时效 + 质量 − 降权；可选 AI 评分融合）
- *       → 每日上限 → 生成 radar JSON → 汇总输出（供 PR 正文）
+ * 管线：滚动清理（保留期/上限/豁免）→ 多源采集（文章为主）→ 历史去重/人工排除/跨源合并
+ *       → 规则预筛（候选池）→ 正文抓取 → AI 评分 + 中文解读（可降级/主备供应商）
+ *       → 阈值过滤 → 来源名额 → 每日目标 → 生成 radar JSON → 汇总输出（供 PR 正文）
  *
  * 红线：
  *   - 自动条目 confidence 一律「未验证」+ tags 含「自动采集」；已核验只能人工改
  *   - 无 LLM Key 或 LLM 异常 → 自动降级为纯规则模式，不中断采集
- *   - 外部内容一律视为不可信数据（见 sources.mjs / llm.mjs 的注入防护）
- *   - 零更新是正常结果；采集失败与真实零更新在输出中明确区分
+ *   - 外部内容一律视为不可信数据（见 sources.mjs / fetch-article.mjs / llm.mjs 的注入防护）
+ *   - 采集失败时不误删有效内容；人工核验/非自动/已转入知识库的内容不受自动清理影响
  *
  * 用法：
  *   node scripts/radar-collect.mjs [--dry-run] [--window N] [--date YYYY-MM-DD]
- *       [--max N] [--no-llm] [--body-file <path>] [--extra-history <dir>]
+ *       [--max N] [--no-llm] [--body-file <path>] [--pending-dir <dir>]
  *
  * 环境变量：
  *   GH_TOKEN / GITHUB_TOKEN   GitHub API（可选，提升限额）
- *   RADAR_LLM_API_KEY         OpenAI 兼容 API Key（缺省则纯规则模式）
- *   RADAR_LLM_BASE_URL        默认 https://api.deepseek.com/v1
- *   RADAR_LLM_MODEL           默认 deepseek-chat
+ *   RADAR_LLM_API_KEY / RADAR_LLM_BACKUP_API_KEY        主/备供应商密钥（Secret）
+ *   RADAR_LLM_BASE_URL / RADAR_LLM_MODEL / RADAR_LLM_TOKEN_BUDGET        主供应商（Variables）
+ *   RADAR_LLM_BACKUP_BASE_URL / RADAR_LLM_BACKUP_MODEL / RADAR_LLM_BACKUP_TOKEN_BUDGET  备用（Variables）
  *   RADAR_LLM_THRESHOLD       AI 入选阈值（0-10，默认 6）
- *   RADAR_LLM_TOKEN_BUDGET    每日 token 预算（默认 50000）
  */
-import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync, unlinkSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -35,11 +34,13 @@ import {
   collectHFPapers,
   collectRSS,
 } from './radar/sources.mjs';
+import { fetchArticleContent } from './radar/fetch-article.mjs';
 import { llmConfigFromEnv, scoreItemsWithLLM } from './radar/llm.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const projectsDir = join(root, 'src', 'content', 'projects');
 const radarDir = join(root, 'src', 'content', 'radar');
+const knowledgeDir = join(root, 'src', 'content', 'docs', 'techlab', 'knowledge');
 const config = JSON.parse(readFileSync(join(root, 'scripts', 'radar-sources.json'), 'utf8'));
 
 const args = process.argv.slice(2);
@@ -50,16 +51,20 @@ const argValue = (name) => {
 const DRY_RUN = args.includes('--dry-run');
 const NO_LLM = args.includes('--no-llm');
 const WINDOW_DAYS = Number(argValue('--window') ?? config.watchWindowDays);
+const RSS_WINDOW_DAYS = config.rssWindowDays ?? 7;
 const BODY_FILE = argValue('--body-file');
-const PENDING_DIR = argValue('--pending-dir'); // 未合并自动 PR 解出的待审条目目录：拷回 + 去重 + 超期清理
-const MAX_ITEMS = Number(argValue('--max') ?? config.maxItemsPerDay);
+const PENDING_DIR = argValue('--pending-dir');
+const DAILY_TARGET = Number(argValue('--max') ?? config.dailyTarget ?? 10);
 const PER_REPO_CAP = config.perRepoDailyCap ?? 1;
 const TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || null;
+const ARTICLE_RETENTION_DAYS = config.articleRetentionDays ?? 20;
+const MAX_AUTO_ARTICLES = config.maxAutoArticles ?? 200;
 
 const beijingDate = (d = new Date()) =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 const TODAY = argValue('--date') ?? beijingDate();
 const windowStart = new Date(Date.now() - WINDOW_DAYS * 24 * 3600 * 1000);
+const rssWindowStart = new Date(Date.now() - RSS_WINDOW_DAYS * 24 * 3600 * 1000);
 
 /* ---------- 监控仓库（候选池自动读取 + extraRepos 扩展） ---------- */
 function loadWatchRepos() {
@@ -114,32 +119,83 @@ if (PENDING_DIR && existsSync(join(root, PENDING_DIR))) {
   }
 }
 
+/* ---------- 滚动清理（文章保留期 + 上限 + 豁免） ---------- */
+// 清理对象：自动采集 且 未验证 的条目，且满足 (超过保留期) 或 (超出总量上限的最旧者)。
+// 豁免：人工核验（已核验）、非自动采集（人工编写）、被知识库笔记引用的条目。
+function loadKnowledgeRefs() {
+  const refs = new Set();
+  if (existsSync(knowledgeDir)) {
+    for (const f of readdirSync(knowledgeDir).filter((f) => f.endsWith('.md') || f.endsWith('.mdx'))) {
+      try {
+        for (const m of readFileSync(join(knowledgeDir, f), 'utf8').matchAll(/\/techlab\/radar\/([a-z0-9-]+)\//g)) {
+          refs.add(m[1]);
+        }
+      } catch { /* 同上 */ }
+    }
+  }
+  return refs;
+}
+
+function rollingCleanup() {
+  if (!existsSync(radarDir)) return { removed: 0, keptAuto: 0 };
+  const entries = [];
+  for (const f of readdirSync(radarDir).filter((f) => f.endsWith('.json'))) {
+    try {
+      const e = JSON.parse(readFileSync(join(radarDir, f), 'utf8'));
+      entries.push({ f, e });
+    } catch { /* 损坏文件不参与清理判断 */ }
+  }
+  const knowledgeRefs = loadKnowledgeRefs();
+  const exempt = (e, f) =>
+    e.confidence !== '未验证' ||
+    !(Array.isArray(e.tags) && e.tags.includes('自动采集')) ||
+    knowledgeRefs.has(e.id) ||
+    knowledgeRefs.has(f.replace(/\.json$/, ''));
+
+  const cutoff = Date.now() - ARTICLE_RETENTION_DAYS * 86400000;
+  const autos = entries
+    .filter(({ e, f }) => !exempt(e, f))
+    .sort((a, b) => new Date(a.e.updated) - new Date(b.e.updated));
+
+  const toDelete = new Set();
+  for (const { f, e } of autos) {
+    if (new Date(e.updated).getTime() < cutoff) toDelete.add(f);
+  }
+  const remainingAfterAge = autos.filter((a) => !toDelete.has(a.f));
+  if (remainingAfterAge.length > MAX_AUTO_ARTICLES) {
+    for (const a of remainingAfterAge.slice(0, remainingAfterAge.length - MAX_AUTO_ARTICLES)) {
+      toDelete.add(a.f);
+    }
+  }
+  for (const f of toDelete) {
+    if (!DRY_RUN) unlinkSync(join(radarDir, f));
+  }
+  return { removed: toDelete.size, keptAuto: autos.length - toDelete.size };
+}
+
 /* ---------- 历史去重库（既有雷达 + 刚拷回的待审条目） ---------- */
 const normalizeUrl = (u) => String(u || '').trim().toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '');
 function loadExisting() {
   const urls = new Set();
   const ids = new Set();
   const arxivIds = new Set();
-  let todayAuto = 0; // 今日已产出的自动条目数（含未合并 PR），用于每日上限的幂等控制
-  const countedIds = new Set(); // 同一条目可能同时存在于内容目录与待审副本，按 id 去重计数
-  const dirs = [radarDir];
-  for (const dir of dirs) {
-    if (!existsSync(dir)) continue;
-    for (const f of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
-      try {
-        const r = JSON.parse(readFileSync(join(dir, f), 'utf8'));
-        if (r.url) {
-          urls.add(normalizeUrl(r.url));
-          const m = String(r.url).match(/(?:arxiv\.org\/abs\/|huggingface\.co\/papers\/)([^v?\s#]+)/i);
-          if (m) arxivIds.add(m[1]);
-        }
-        if (r.id) ids.add(r.id);
-        if (r.updated === TODAY && Array.isArray(r.tags) && r.tags.includes('自动采集') && r.id && !countedIds.has(r.id)) {
-          countedIds.add(r.id);
-          todayAuto++;
-        }
-      } catch { /* 同上 */ }
-    }
+  let todayAuto = 0;
+  const countedIds = new Set();
+  if (!existsSync(radarDir)) return { urls, ids, arxivIds, todayAuto };
+  for (const f of readdirSync(radarDir).filter((f) => f.endsWith('.json'))) {
+    try {
+      const r = JSON.parse(readFileSync(join(radarDir, f), 'utf8'));
+      if (r.url) {
+        urls.add(normalizeUrl(r.url));
+        const m = String(r.url).match(/(?:arxiv\.org\/abs\/|huggingface\.co\/papers\/)([^v?\s#]+)/i);
+        if (m) arxivIds.add(m[1]);
+      }
+      if (r.id) ids.add(r.id);
+      if (r.updated === TODAY && Array.isArray(r.tags) && r.tags.includes('自动采集') && r.id && !countedIds.has(r.id)) {
+        countedIds.add(r.id);
+        todayAuto++;
+      }
+    } catch { /* 同上 */ }
   }
   return { urls, ids, arxivIds, todayAuto };
 }
@@ -199,9 +255,9 @@ function dedupCrossSource(items) {
   return kept;
 }
 
-/* ---------- 综合评分（方向权重是评分因子而非排序唯一依据；时效与质量占更大比重，避免高权重方向长期垄断） ---------- */
+/* ---------- 综合评分（方向权重是评分因子而非排序唯一依据） ---------- */
 const weight = (d) => config.directionWeights?.[d] ?? 5;
-const freshnessOf = (item) => Math.max(0, 10 - Math.floor((Date.now() - item.publishedAt.getTime()) / 86400000) * 3); // 今天 10 / 昨天 7 / 前天 4 / 3 天前 1
+const freshnessOf = (item) => Math.max(0, 10 - Math.floor((Date.now() - item.publishedAt.getTime()) / 86400000) * 3);
 function ruleScore(item) {
   const freshness = freshnessOf(item);
   const len = (item.excerpt || '').length;
@@ -212,15 +268,13 @@ function ruleScore(item) {
 /* ---------- 主流程 ---------- */
 const failures = [];
 const watch = loadWatchRepos();
-const existing = loadExisting();
-const dismissed = loadDismissed();
 const src = config.sources || {};
 
 console.log(`监控仓库 ${watch.length} 个（候选池自动读取 + extraRepos 扩展）`);
-console.log(`时效窗口：近 ${WINDOW_DAYS} 天；日期基准（北京）：${TODAY}`);
+console.log(`时效窗口：Releases 近 ${WINDOW_DAYS} 天 / RSS 近 ${RSS_WINDOW_DAYS} 天；日期基准（北京）：${TODAY}`);
 if (!TOKEN) console.log('提示：未提供 GH_TOKEN/GITHUB_TOKEN，GitHub 使用未认证限额（60 次/时）');
 
-/* 采集（每源独立容错：HTTP 错误与解析异常都隔离记录，区分全部失败/部分失败/真实零更新） */
+/* 采集（每源独立容错：HTTP 错误与解析异常都隔离记录） */
 let candidates = [];
 const sourceStats = [];
 const sourcesFailed = [];
@@ -237,6 +291,9 @@ const collectSource = async (name, fn) => {
     sourceStats.push(`${name} 失败`);
   }
 };
+if (src.rss?.enabled && Array.isArray(src.rss.feeds)) {
+  await collectSource('RSS 博客', () => collectRSS({ feeds: src.rss.feeds, windowStart: rssWindowStart, failures }));
+}
 if (src.githubReleases?.enabled !== false) {
   await collectSource('GitHub Releases', () => collectGitHubReleases({ watchRepos: watch, windowStart, perRepoCap: PER_REPO_CAP, token: TOKEN, failures }));
 }
@@ -252,9 +309,18 @@ if (src.hackerNews?.enabled) {
 if (src.huggingFacePapers?.enabled) {
   await collectSource('HF Papers', () => collectHFPapers({ ...src.huggingFacePapers, windowStart, failures }));
 }
-if (src.rss?.enabled && Array.isArray(src.rss.feeds)) {
-  await collectSource('RSS 博客', () => collectRSS({ feeds: src.rss.feeds, windowStart, failures }));
+
+/* 采集结束后：待审拷回 + 滚动清理（全部来源失败时跳过清理，不误删有效内容） */
+let cleanup = { removed: 0, keptAuto: 0, skipped: true };
+if (sourcesOk > 0) {
+  cleanup = rollingCleanup();
+  console.log(`滚动清理：移除过期自动条目 ${cleanup.removed} 条，当前自动条目 ${cleanup.keptAuto} 条（保留期 ${ARTICLE_RETENTION_DAYS} 天 / 上限 ${MAX_AUTO_ARTICLES} 篇）`);
+} else {
+  console.log('全部来源采集失败：本次跳过滚动清理，不删除任何既有内容');
 }
+
+const existing = loadExisting();
+const dismissed = loadDismissed();
 
 /* 历史去重 + 人工排除 + 批次内论文 ID 去重（arXiv 与 HF Papers 同源合并） */
 const beforeHistory = candidates.length;
@@ -279,15 +345,34 @@ const beforeCross = candidates.length;
 candidates = dedupCrossSource(candidates);
 const crossDropped = beforeCross - candidates.length;
 
-/* AI 评分（可降级，支持主/备供应商故障转移） */
+/* 规则预筛：候选池封顶（控制正文抓取与 AI 调用量） */
+const llmPoolSize = config.llmCandidatePool ?? 20;
+const preScored = candidates
+  .map((c) => ({ item: c, base: ruleScore(c) }))
+  .sort((a, b) => b.base - a.base || b.item.publishedAt - a.item.publishedAt);
+const poolCandidates = preScored.slice(0, llmPoolSize).map((s) => s.item);
+
+/* 正文抓取（AI 解读需要真实原文；失败则仅用摘要，并在汇总中记录） */
+let contentFetched = 0;
+for (const c of poolCandidates) {
+  if (c.extra?.repo && c.excerpt && c.excerpt.length > 400) continue; // Release notes 已是完整内容
+  const content = await fetchArticleContent(c.url, failures);
+  if (content) {
+    c.content = content.text;
+    c.pageLinks = content.links;
+    contentFetched++;
+  }
+}
+
+/* AI 评分 + 中文解读（可降级，支持主/备供应商故障转移） */
 const llmConfig = NO_LLM ? null : llmConfigFromEnv(process.env);
 let llmResult = null;
 let mode = '规则模式';
 if (llmConfig) {
-  llmResult = await scoreItemsWithLLM(candidates, llmConfig, failures);
+  llmResult = await scoreItemsWithLLM(poolCandidates, llmConfig, failures);
   if (llmResult && llmResult.scores.size > 0) {
     mode = `AI 评分模式（${llmResult.providerUsed} ${llmResult.modelUsed}，${llmResult.scores.size} 条 AI 评分）`;
-  } else if (candidates.length > 0) {
+  } else if (poolCandidates.length > 0) {
     mode = '规则模式（AI 全部失败或预算耗尽，已降级）';
   } else {
     mode = '规则模式（无候选内容）';
@@ -297,7 +382,7 @@ if (llmConfig) {
 }
 
 /* 综合评分：AI 模式 = AI 分 × 7 + 方向权重 × 0.5 + 时效 × 0.5 − 降权；规则模式 = ruleScore */
-const scored = candidates.map((c) => {
+const scored = poolCandidates.map((c) => {
   const ai = llmResult?.scores.get(c.url) ?? null;
   if (ai) c.direction = ai.direction; // AI 修正方向归类
   const base = ruleScore(c);
@@ -311,9 +396,67 @@ if (llmResult) {
   pool = scored.filter((s) => (s.ai ? s.ai.score >= llmConfig.primary.threshold : true));
 }
 pool.sort((a, b) => b.final - a.final || b.item.publishedAt - a.item.publishedAt);
-// 每日上限按天幂等：今日已产出（含未合并 PR）的自动条目占用名额，重跑不超额
-const slots = Math.max(0, MAX_ITEMS - existing.todayAuto);
-const picked = pool.slice(0, slots);
+
+/* 来源名额（文章类来源不设上限；Release/论文/社区动态等按 sourceCaps 限制） */
+const caps = config.sourceCaps || {};
+const perSourceCount = new Map();
+const cappedPool = [];
+for (const s of pool) {
+  const label = s.item.extra?.sourceLabel || s.item.sourceName || s.item.source;
+  const cap = caps[label];
+  if (cap != null) {
+    const n = perSourceCount.get(label) || 0;
+    if (n >= cap) continue;
+    perSourceCount.set(label, n + 1);
+  }
+  cappedPool.push(s);
+}
+
+/* 窗口扩展：优质内容不足时放宽 RSS 窗口再补一轮（不凑数，仅补充达标内容） */
+let windowExpanded = false;
+if (llmResult && cappedPool.filter((s) => s.ai).length < DAILY_TARGET && RSS_WINDOW_DAYS < 14 && src.rss?.enabled) {
+  const widerStart = new Date(Date.now() - 14 * 86400000);
+  const more = await collectRSS({ feeds: src.rss.feeds, windowStart: widerStart, failures });
+  const fresh = more.filter((c) => {
+    if (existing.urls.has(normalizeUrl(c.url)) || dismissed.has(normalizeUrl(c.url))) return false;
+    return !poolCandidates.some((p) => normalizeUrl(p.url) === normalizeUrl(c.url));
+  });
+  if (fresh.length) {
+    windowExpanded = true;
+    for (const c of fresh) c.direction = classifyDirection(c);
+    for (const c of fresh.slice(0, llmPoolSize)) {
+      const content = await fetchArticleContent(c.url, failures);
+      if (content) {
+        c.content = content.text;
+        c.pageLinks = content.links;
+      }
+    }
+    const more2 = await scoreItemsWithLLM(fresh.slice(0, llmPoolSize), llmConfig, failures);
+    if (more2) {
+      llmResult.budgetByProvider[more2.providerUsed] = (llmResult.budgetByProvider[more2.providerUsed] || 0) + (more2.budgetByProvider[more2.providerUsed] || 0);
+      llmResult.budgetSkipped += more2.budgetSkipped;
+      llmResult.degraded.push(...more2.degraded);
+      llmResult.failoverEvents.push(...more2.failoverEvents);
+      for (const [u, ai] of more2.scores) llmResult.scores.set(u, ai);
+      for (const c of fresh) {
+        const ai = more2.scores.get(c.url) ?? null;
+        if (!ai || ai.score < llmConfig.primary.threshold) continue;
+        const label = c.extra?.sourceLabel || c.sourceName || c.source;
+        const cap = caps[label];
+        if (cap != null && (perSourceCount.get(label) || 0) >= cap) continue;
+        if (cap != null) perSourceCount.set(label, (perSourceCount.get(label) || 0) + 1);
+        c.direction = ai.direction;
+        const final = ai.score * 7 + weight(ai.direction) * 0.5 + freshnessOf(c) * 0.5 - (c.extra?.penalty ?? 0);
+        cappedPool.push({ item: c, ai, base: ruleScore(c), final });
+      }
+      cappedPool.sort((a, b) => b.final - a.final || b.item.publishedAt - a.item.publishedAt);
+    }
+  }
+}
+
+/* 每日目标：今日已产出（含未合并 PR）的自动条目占用名额，重跑不超额 */
+const slots = Math.max(0, DAILY_TARGET - existing.todayAuto);
+const picked = cappedPool.slice(0, slots);
 
 /* ---------- 生成 radar JSON ---------- */
 // 同日同源多条目必须区分：id 附 URL 短哈希，避免互相覆盖
@@ -325,7 +468,7 @@ const urlHash = (u) => {
 const written = [];
 for (const { item: c, ai } of picked) {
   const date = beijingDate(c.publishedAt);
-  const slugSource = c.extra?.repo?.split('/')[1] || c.extra?.arxivId || c.extra?.feed || c.source;
+  const slugSource = c.extra?.repo?.split('/')[1] || c.extra?.arxivId || c.extra?.feed || c.sourceName || c.source;
   const slug = `${date}-${String(slugSource)}`
     .toLowerCase()
     .replace(/[^a-z0-9\u4e00-\u9fff]+/g, '-')
@@ -333,26 +476,41 @@ for (const { item: c, ai } of picked) {
     .slice(0, 48);
   const id = `r-${slug}-${urlHash(normalizeUrl(c.url))}`;
   if (existing.ids.has(id)) continue;
+  // 标题：中文标题优先（AI 提供），原标题保留在 titleOriginal
+  const titleZh = ai?.titleZh || c.title;
   const summary = ai
-    ? `${ai.summary}${ai.change ? ` 技术变化：${ai.change}` : ''}${ai.reason ? ` 值得关注：${ai.reason}` : ''}`
-    : `${c.title}。${(c.excerpt || '').slice(0, 80)}`;
+    ? ai.summary
+    : `${(c.excerpt || '').slice(0, 120) || c.title}`;
   const evidenceHead = c.extra?.repo
     ? `GitHub 记录（${c.url}），发布于 ${c.publishedAt.toISOString()}`
-    : `${c.source}来源记录（${c.url}），发布于 ${c.publishedAt.toISOString()}`;
+    : `${c.sourceName || c.source}（${c.url}），发布于 ${c.publishedAt.toISOString()}`;
+  // 相关链接：只允许页面真实存在的链接
+  const relatedLinks = ai
+    ? (ai.relatedLinkUrls || [])
+        .map((u) => (c.pageLinks || []).find((l) => l.url === u))
+        .filter(Boolean)
+    : [];
   const entry = {
     id,
-    title: c.title,
+    title: titleZh,
+    ...(ai?.titleZh && ai.titleZh !== c.title ? { titleOriginal: c.title } : {}),
     summary: summary.length >= 20 ? summary : `${summary}（摘要过短，待人工补充）`,
     date,
     kind: c.kind,
     source: c.source,
     url: c.url,
-    evidence: `${evidenceHead}。原文摘录：「${(c.excerpt || '').slice(0, 150)}」`,
+    evidence: `${evidenceHead}。原文摘录：「${(c.content || c.excerpt || '').slice(0, 150)}」`,
     confidence: '未验证',
     direction: c.direction || 'AI Infra',
     tags: c.tags,
     sample: false,
     updated: TODAY,
+    ...(c.lang || ai?.language ? { language: ai?.language || c.lang } : {}),
+    ...(c.sourceName ? { sourceName: c.sourceName } : {}),
+    ...(ai?.intro ? { intro: ai.intro } : {}),
+    ...(ai?.keyPoints?.length ? { keyPoints: ai.keyPoints } : {}),
+    ...(ai?.learningValue ? { learningValue: ai.learningValue } : {}),
+    ...(relatedLinks.length ? { relatedLinks } : {}),
   };
   const file = join(radarDir, `${id}.json`);
   if (!DRY_RUN) {
@@ -376,9 +534,12 @@ if (llmConfig && llmResult) {
     .join('；');
   lines.push(`Token 消耗（单次运行，按 API usage 实报校正、失败调用按估算计入）：${budgetText}。`);
 }
-lines.push(`采集：${sourceStats.join('；') || '无来源启用'}；历史去重 ${historyDropped} 条；跨源合并 ${crossDropped} 条；今日已占名额 ${existing.todayAuto} 条；本次产出 ${written.length} 条（每日上限 ${MAX_ITEMS}）。`, '');
+lines.push(`采集：${sourceStats.join('；') || '无来源启用'}；历史去重 ${historyDropped} 条；跨源合并 ${crossDropped} 条；正文抓取成功 ${contentFetched}/${poolCandidates.length}；今日已占名额 ${existing.todayAuto} 条；本次产出 ${written.length} 条（每日目标 ${DAILY_TARGET}）。`);
+lines.push(`滚动清理：本次移除过期自动条目 ${cleanup.removed} 条；当前自动条目 ${cleanup.keptAuto} 条（保留 ${ARTICLE_RETENTION_DAYS} 天 / 上限 ${MAX_AUTO_ARTICLES} 篇；人工核验与人工编写内容不受影响）。`);
+if (windowExpanded) lines.push('', '> 今日优质内容不足，已自动将文章窗口扩展至 14 天补充候选（仅补充达标内容，不凑数）。');
+lines.push('');
 if (written.length) {
-  lines.push('| 动态 | 方向 | 评分 | 发布于 | 来源 |', '| --- | --- | --- | --- | --- |');
+  lines.push('| 文章 | 方向 | 评分 | 发布于 | 来源 |', '| --- | --- | --- | --- | --- |');
   for (const { entry, ai, final } of written) {
     lines.push(`| ${entry.title} | ${entry.direction} | ${ai ? `AI ${ai.score}/10 · 综合 ${final}` : `规则 ${final}`} | ${entry.date} | [链接](${entry.url}) |`);
   }
@@ -388,10 +549,10 @@ if (written.length) {
   lines.push(`**本次无产出：全部来源采集失败**（${sourcesFailed.join('、')}，见下方异常列表），非真实零更新。`);
 } else if (sourcesFailed.length > 0) {
   lines.push(`本次无产出：部分来源失败（${sourcesFailed.join('、')}），其余来源无有效更新。`);
-} else if (existing.todayAuto >= MAX_ITEMS) {
-  lines.push(`今日已达每日上限（${MAX_ITEMS} 条，含未合并 PR 中的条目），本次不再新增。`);
+} else if (existing.todayAuto >= DAILY_TARGET) {
+  lines.push(`今日已达每日目标（${DAILY_TARGET} 条，含未合并 PR 中的条目），本次不再新增。`);
 } else {
-  lines.push('本次无符合条件的新动态（真实零更新，属正常结果，不为更新而凑数）。');
+  lines.push('本次无符合条件的优质内容（真实零更新，属正常结果，不为更新而凑数）。');
 }
 if (pendingKept > 0 || pendingExpired > 0) {
   lines.push('', `> 待审条目：保留 ${pendingKept} 条${pendingExpired > 0 ? `，清理超期（>${pendingRetentionDays} 天）未核验条目 ${pendingExpired} 条（git 历史可查）` : ''}。`);

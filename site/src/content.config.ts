@@ -224,12 +224,28 @@ const radar = defineCollection({
       '研究成果',
       '长期维护',
       '社区动态',
+      '技术文章',
     ]),
-    source: z.enum(['GitHub', '官方文档', '论文', '社区']),
+    source: z.enum(['GitHub', '官方文档', '论文', '社区', '技术博客']),
     url: z.string().url(),
     evidence: z.string().min(10, '必须写清证据本身，而不只是结论'),
     confidence: z.enum(['已核验', '未验证', '推测']),
     direction: z.string(),
+    /* ---- Phase 7C-4 文章化字段（可选，缺省即兼容旧动态条目） ---- */
+    /** 原始标题（英文文章的中文标题存 title，原文标题存这里） */
+    titleOriginal: z.string().optional(),
+    /** 原文语言，如 中文 / 英文 */
+    language: z.string().optional(),
+    /** 来源站点名称，如 美团技术团队 / Netflix TechBlog */
+    sourceName: z.string().optional(),
+    /** 完整中文内容介绍（基于实际抓取的原文生成） */
+    intro: z.string().optional(),
+    /** 核心技术要点 */
+    keyPoints: z.array(z.string()).optional(),
+    /** 学习价值与值得关注的原因 */
+    learningValue: z.string().optional(),
+    /** 原文中真实存在的相关技术资源链接 */
+    relatedLinks: z.array(z.object({ title: z.string(), url: z.string().url() })).optional(),
   }),
 });
 
