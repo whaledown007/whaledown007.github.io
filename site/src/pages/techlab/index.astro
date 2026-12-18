@@ -13,12 +13,10 @@ const site = await getSite();
 const techlabModule = (await getModules()).find((m) => m.id === 'techlab');
 const techlabSections = await getChildModules('techlab');
 const projects = (await getCollection('projects')).map((e) => e.data);
-const radar = (await getCollection('radar')).map((e) => e.data).sort((a, b) => (a.date < b.date ? 1 : -1));
 const learning = (await getCollection('learning')).map((e) => e.data);
 const stats = await getSiteStats();
 
 const counts: Record<string, { n: number; sample: number; unit: string }> = {
-  radar: { n: stats.radar.real, sample: stats.radar.sample, unit: '条动态' },
   projects: { n: stats.projects.real, sample: stats.projects.sample, unit: '个项目' },
   learning: { n: stats.learning.real, sample: stats.learning.sample, unit: '个在研' },
   knowledge: { n: stats.notes.real, sample: stats.notes.sample, unit: '篇内容' },
@@ -39,7 +37,6 @@ const techlabCards = techlabSections
 const featured = (techlabModule?.featuredProjects ?? [])
   .map((slug) => projects.find((p) => p.slug === slug))
   .filter(Boolean);
-const news = radar.filter((n) => !n.sample).slice(0, 3);
 // 区分「进行中」与「计划中」：仅有计划时不展示为「在研」
 const current = learning.find((l) => l.status === '进行中') ?? null;
 const planned = current ? null : (learning.find((l) => l.status === '计划中') ?? null);
@@ -66,7 +63,7 @@ const focusProgress = focus ? progressOf(focus.tasks) : 0;
 
   <section class="d-section" id="modules">
     <div class="d-wrap d-section__grid">
-      <DRail en="MODULES" title="模块" desc="雷达、台账、工作台、知识库、成果，以及后续新增的扩展模块；计数只含真实条目。" />
+      <DRail en="MODULES" title="模块" desc="项目台账、工作台、知识库、成果，以及后续新增的扩展模块；计数只含真实条目。" />
       <div class="d-modgrid">
         {
           techlabCards.map((m) => (
@@ -126,37 +123,6 @@ const focusProgress = focus ? progressOf(focus.tasks) : 0;
           <DRail en="PROJECTS" title="精选项目" desc="真实收录的开源仓库，含许可证与采集时间。" actionHref="/techlab/projects/" actionLabel="进入资源库" />
           <div class="d-grid-3">
             {featured.map((p) => <ProjectCard p={p} />)}
-          </div>
-        </div>
-      </section>
-    )
-  }
-
-  {
-    news.length > 0 && (
-      <section class="d-section d-section--band" id="radar">
-        <div class="d-wrap d-section__grid">
-          <DRail en="RADAR" title="最新雷达" desc="带证据与置信度的技术动态。" actionHref="/techlab/radar/" actionLabel="全部动态" />
-          <div class="d-news">
-            {news.map((n) => {
-              const [y, m, d] = n.date.split('-');
-              return (
-                <a class="d-news__item" href={n.url} rel="noopener noreferrer" target="_blank">
-                  <span class="d-news__date">
-                    <span class="d-news__day">{d}</span>
-                    <span class="d-news__ym">{y}-{m}</span>
-                  </span>
-                  <div class="d-news__body">
-                    <h3 class="d-news__title">{n.title}</h3>
-                    <p class="d-news__desc">{n.summary}</p>
-                  </div>
-                  <span class="d-news__tags">
-                    <span class="d-tag">{n.kind}</span>
-                    <span class="d-tag d-tag--live">{n.confidence}</span>
-                  </span>
-                </a>
-              );
-            })}
           </div>
         </div>
       </section>

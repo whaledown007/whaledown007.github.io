@@ -1,8 +1,8 @@
 ---
-/** TechLab 五模块切换条：在五个自定义页面上保持同一套导航与计数口径。 */
+/** TechLab 四模块切换条：在四个自定义页面上保持同一套导航与计数口径。 */
 import { getSiteStats } from '../lib/stats';
 
-type SectionId = 'radar' | 'projects' | 'learning' | 'knowledge' | 'works';
+type SectionId = 'projects' | 'learning' | 'knowledge' | 'works';
 
 interface Props {
   active?: SectionId;
@@ -12,7 +12,6 @@ const { active } = Astro.props;
 const stats = await getSiteStats();
 
 const items: { id: SectionId; name: string; href: string; count: number; sample: number }[] = [
-  { id: 'radar', name: '技术雷达', href: '/techlab/radar/', count: stats.radar.real, sample: stats.radar.sample },
   { id: 'projects', name: '项目资源库', href: '/techlab/projects/', count: stats.projects.real, sample: stats.projects.sample },
   { id: 'learning', name: '学习工作台', href: '/techlab/learning/', count: stats.learning.real, sample: stats.learning.sample },
   { id: 'knowledge', name: '技术知识库', href: '/techlab/knowledge/', count: stats.notes.real, sample: stats.notes.sample },

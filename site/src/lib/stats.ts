@@ -12,9 +12,8 @@ function split<T extends { data: { sample?: boolean } }>(entries: T[]): CountPai
  * 页面展示一律使用 real，示例数量单独标注，避免“示例数据冒充成果”。
  */
 export async function getSiteStats() {
-  const [projects, radar, learning, works, docs] = await Promise.all([
+  const [projects, learning, works, docs] = await Promise.all([
     getCollection('projects'),
-    getCollection('radar'),
     getCollection('learning'),
     getCollection('works'),
     getCollection('docs'),
@@ -26,7 +25,6 @@ export async function getSiteStats() {
 
   return {
     projects: split(projects),
-    radar: split(radar),
     learning: split(learning),
     works: split(works),
     notes: { real: notes.length, sample: 0 } as CountPair,
