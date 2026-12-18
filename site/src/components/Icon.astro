@@ -1,7 +1,7 @@
 ---
 /** 内联 SVG 图标集（自绘，无外部依赖） */
 interface Props {
-  name: 'radar' | 'library' | 'workbench' | 'book' | 'trophy' | 'whale';
+  name: 'library' | 'workbench' | 'book' | 'trophy' | 'whale';
   size?: number;
 }
 const { name, size = 20 } = Astro.props;
@@ -19,14 +19,6 @@ const { name, size = 20 } = Astro.props;
   aria-hidden="true"
   focusable="false"
 >
-  {name === 'radar' && (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <circle cx="12" cy="12" r="4.5" />
-      <path d="M12 12 18.5 5.5" />
-      <circle cx="16" cy="8" r="0.6" fill="currentColor" stroke="none" />
-    </>
-  )}
   {name === 'library' && (
     <>
       <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17.5H6.5A2.5 2.5 0 0 0 4 22Z" />

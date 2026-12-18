@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 内容一致性校验（构建前执行）：
- * 1. 项目 / 雷达 / 学习 / 成果的 id 唯一，项目 slug、ownerRepo 唯一（按需求 4.4 去重）
+ * 1. 项目 / 学习 / 成果的 id 唯一，项目 slug、ownerRepo 唯一（按需求 4.4 去重）
  * 2. 关联关系可解析：relatedNotes、projectId、upstreamProjectId
  * 3. 封面、Logo 等本地资源真实存在
  * 4. 示例条目的约束（example/ 前缀、不使用真实 repoId）
@@ -37,7 +37,6 @@ function loadJsonDir(name) {
 }
 
 const projects = loadJsonDir('projects');
-const radar = loadJsonDir('radar');
 const learning = loadJsonDir('learning');
 const works = loadJsonDir('works');
 const modules = loadJsonDir('modules');
@@ -65,7 +64,6 @@ const notes = existsSync(docsDir)
 
 const projectBySlug = new Map();
 const projectById = new Map();
-const radarIds = new Map();
 const seenRepo = new Map();
 
 const checkUnique = (map, key, label, file) => {
@@ -118,16 +116,6 @@ for (const { file, data } of projects) {
   }
 }
 
-for (const { file, data } of radar) {
-  checkUnique(radarIds, data.id, '雷达 id', file);
-  // 相关资源链接必须是 http(s) 链接（防止 AI 生成字段夹带非法链接）
-  for (const l of data.relatedLinks || []) {
-    if (!l.title || !/^https?:\/\//.test(String(l.url))) {
-      errors.push(`${file}: relatedLinks 中存在无标题或非 http(s) 的链接`);
-    }
-  }
-}
-
 for (const { file, data } of learning) {
   if (!projectById.has(data.projectId)) {
     errors.push(`${file}: projectId "${data.projectId}" 不存在于项目资源库`);
@@ -167,7 +155,6 @@ const moduleById = new Map();
 const moduleByPath = new Map();
 const RESERVED_PATHS = new Set(['/', '/admin/', '/pagefind/', '/404/']);
 const TECH_LAB_PATHS = {
-  radar: '/techlab/radar/',
   projects: '/techlab/projects/',
   learning: '/techlab/learning/',
   knowledge: '/techlab/knowledge/',
@@ -278,5 +265,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `内容校验通过：项目 ${projects.length}（示例 ${sampleCount}）、雷达 ${radar.length}、学习 ${learning.length}、成果 ${works.length}、笔记 ${notes.length}、分区/模块 ${modules.length}`
+  `内容校验通过：项目 ${projects.length}（示例 ${sampleCount}）、学习 ${learning.length}、成果 ${works.length}、笔记 ${notes.length}、分区/模块 ${modules.length}`
 );

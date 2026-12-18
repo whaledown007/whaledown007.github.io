@@ -835,98 +835,6 @@ html[data-theme='dark'] .d-tag--live {
   color: #2dd4bf;
 }
 
-/* ============ 新闻 / 雷达行 ============ */
-.d-news {
-  display: flex;
-  flex-direction: column;
-}
-
-/* Phase 7C-4：日期分组与文章条目 */
-.d-news__group {
-  margin-bottom: var(--sp-6);
-}
-
-.d-news__group-title {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-3);
-  margin: 0 0 var(--sp-2);
-  padding-bottom: var(--sp-2);
-  font-size: var(--fs-h4);
-  font-weight: 600;
-  color: var(--d-ink);
-  border-bottom: 1px solid var(--d-line);
-}
-
-.d-news__group-count {
-  font-size: var(--fs-small);
-  font-weight: 400;
-  color: var(--d-ink-3);
-}
-
-.d-news__item {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--sp-4);
-  align-items: start;
-  padding-block: var(--sp-4);
-  border-bottom: 1px solid var(--d-line);
-  text-decoration: none;
-  color: var(--d-ink);
-}
-
-.d-news__item:first-child {
-  padding-top: 0;
-}
-
-.d-news__item:hover .d-news__title {
-  color: var(--d-blue);
-}
-
-.d-news__date {
-  font-variant-numeric: tabular-nums;
-}
-
-.d-news__day {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--d-blue);
-  line-height: 1.1;
-}
-
-.d-news__ym {
-  display: block;
-  font-size: var(--fs-small);
-  color: var(--d-ink-3);
-}
-
-.d-news__body {
-  min-width: 0;
-}
-
-.d-news__title {
-  margin: 0;
-  font-size: var(--fs-body);
-  font-weight: 600;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  transition: color 150ms ease;
-}
-
-.d-news__desc {
-  margin: 6px 0 0;
-  font-size: var(--fs-aux);
-  line-height: var(--lh-aux);
-  color: var(--d-ink-3);
-}
-
-.d-news__tags {
-  display: flex;
-  gap: var(--sp-2);
-  padding-top: 4px;
-  flex-wrap: wrap;
-}
-
 /* ============ 深蓝横幅 ============ */
 .d-band {
   background-color: var(--d-navy);
@@ -1733,15 +1641,6 @@ a.d-mod:hover {
 
   .d-logo__en {
     display: none;
-  }
-
-  .d-news__item {
-    grid-template-columns: 64px 1fr;
-  }
-
-  .d-news__tags {
-    grid-column: 2;
-    padding-top: 0;
   }
 
   .d-learn {
