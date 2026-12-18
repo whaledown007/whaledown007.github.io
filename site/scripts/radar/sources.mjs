@@ -172,11 +172,12 @@ export async function collectArxiv({ windowStart, categories, keywords, maxResul
     items.push({
       kind: '研究成果',
       source: '论文',
-      title: `arXiv：${title}`,
+      title: title,
       url: link,
       publishedAt: published,
       excerpt: sanitizeExternal(summary, 1500),
       direction: null,
+      sourceName: 'arXiv',
       tags: ['arxiv', '自动采集'],
       extra: { arxivId: absId, penalty: 0, sourceLabel: 'arXiv' },
     });
@@ -202,11 +203,12 @@ export async function collectHackerNews({ windowStart, minPoints, keywords, fail
       out.push({
         kind: '社区动态',
         source: '社区',
-        title: `HN：${hit.title}`,
+        title: hit.title,
         url: hit.url,
         publishedAt: published,
         excerpt: sanitizeExternal(`Hacker News 热度 ${hit.points} 分 / ${hit.num_comments} 条评论。讨论页：https://news.ycombinator.com/item?id=${hit.objectID}`, 500),
         direction: null,
+        sourceName: 'Hacker News',
         tags: ['hackernews', '自动采集'],
         extra: { hnId: hit.objectID, points: hit.points, penalty: 0, sourceLabel: 'HackerNews' },
       });
@@ -233,11 +235,12 @@ export async function collectHFPapers({ windowStart, failures, maxResults = 10 }
     out.push({
       kind: '研究成果',
       source: '论文',
-      title: `HF Papers：${title}`,
+      title: title,
       url: `https://huggingface.co/papers/${arxivId}`,
       publishedAt: published,
       excerpt: sanitizeExternal(paper.summary || '', 1500),
       direction: null,
+      sourceName: 'Hugging Face Papers',
       tags: ['huggingface', '自动采集'],
       extra: { arxivId, penalty: 0, sourceLabel: 'HF Papers' },
     });
@@ -274,7 +277,7 @@ export async function collectRSS({ feeds, windowStart, failures }) {
       out.push({
         kind: '技术文章',
         source: '技术博客',
-        title: `${feed.name}：${title}`,
+        title: title,
         url: link,
         publishedAt: published,
         excerpt: sanitizeExternal(stripMd(pick(['description', 'summary', 'content'])), 1500),
