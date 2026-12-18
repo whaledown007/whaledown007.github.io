@@ -1,0 +1,38 @@
+{
+  "id": "r-2026-12-18-nvidia-开发者博客-i63e",
+  "title": "用 NVIDIA Auto-Ontology 将智能体锚定到业务语境",
+  "titleOriginal": "Ground Agents in Business Context with NVIDIA Auto-Ontology",
+  "summary": "NVIDIA 开源 Auto-Ontology 工具包，从数据库元数据生成业务本体草稿，经专家审核后通过 MCP/REST 提供给分析智能体，并评估其对 SQL 回答准确率的影响。",
+  "date": "2026-12-18",
+  "kind": "技术文章",
+  "source": "技术博客",
+  "url": "https://developer.nvidia.com/blog/ground-agents-in-business-context-with-nvidia-auto-ontology/",
+  "evidence": "NVIDIA 开发者博客（https://developer.nvidia.com/blog/ground-agents-in-business-context-with-nvidia-auto-ontology/），发布于 2026-12-17T17:00:00.000Z。原文摘录：「Agentic AI / Generative AI Ground Agents in Business Context with NVIDIA Auto-Ontology Dec 17, 2026 By Cameron Afzal , Lio Fleishman , Isabel Hulseman」",
+  "confidence": "未验证",
+  "direction": "知识工程",
+  "tags": [
+    "blog",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "英文",
+  "sourceName": "NVIDIA 开发者博客",
+  "intro": "文章介绍 NVIDIA Agent Knowledge Foundation 中的 Auto-Ontology：分析智能体即使能联合财务、销售、运营数据，也可能因业务定义不一致（如客户计数、收入口径）而写出语法正确但答非所问的 SQL。Auto-Ontology 用本体记录业务概念、映射到表和列，并保存关系、指标计算、数据血缘与认证状态。开源工具包可从数据库元数据生成本体草稿供专家审核，通过 MCP 或 REST 向智能体提供上下文，并提供评估工具包与仅 schema 基线对比，还支持经 Apache Ossie 转换器跨平台交换定义。文中以 Wide World Importers 示例库演示：针对某产品在宾夕法尼亚州 2015 年 6 月的收入问题，本体返回 $588.80，并附支撑 SQL 与执行步骤。基准方面，Auto-Ontology 搭配 Claude Opus 5.5 在 BIRD-Interact 上以 24.9% 成功率排名第二，在 BEAVER 上以 14.1% 执行准确率排名第一。",
+  "keyPoints": [
+    "本体记录业务概念到表/列的映射、关系、指标计算、数据血缘与认证状态，解决 schema 无法表达业务语义的问题",
+    "工具链覆盖本体草稿生成、专家审核、MCP/REST 上下文服务、效果评估与 Apache Ossie 跨平台交换",
+    "以 Wide World Importers 示例给出可复现的收入查询（$588.80）及支撑 SQL，并在 BIRD-Interact、BEAVER 基准上报告排名"
+  ],
+  "learningValue": "适合构建 Text-to-SQL 或数据分析智能体的工程师，了解如何用本体层统一业务口径、量化其对回答准确率的提升，并借鉴其评估与跨系统交换设计。",
+  "relatedLinks": [
+    {
+      "title": "NVIDIA Auto-Ontology",
+      "url": "https://github.com/NVIDIA/auto-ontology"
+    },
+    {
+      "title": "evaluation toolkit",
+      "url": "https://github.com/NVIDIA/auto-ontology-eval"
+    }
+  ]
+}

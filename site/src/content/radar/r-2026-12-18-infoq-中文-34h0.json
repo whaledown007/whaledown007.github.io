@@ -1,0 +1,43 @@
+{
+  "id": "r-2026-12-18-infoq-中文-34h0",
+  "title": "Quarkus 4.0 正式发布：升级 Vert.x 5、Hibernate ORM 8，并引入 Quarkus Data 等新功能",
+  "summary": "Quarkus 4.0 将 Java 基线提升至 21，升级 Vert.x 5、Netty 4.2、Jackson 3、CDI 5.0 与 Hibernate ORM 8，并新增 Quarkus Data、HTTP/3、虚拟线程统一配置和可观测性扩展。",
+  "date": "2026-12-18",
+  "kind": "技术文章",
+  "source": "技术博客",
+  "url": "https://www.infoq.cn/article/XaMvsNI5w0wlSpg6XtCo?utm_source=rss&amp;utm_medium=article",
+  "evidence": "InfoQ 中文（https://www.infoq.cn/article/XaMvsNI5w0wlSpg6XtCo?utm_source=rss&amp;utm_medium=article），发布于 2026-12-18T14:00:00.000Z。原文摘录：「Quarkus 团队 发布 了 Quarkus 4.0。该版本将最低 Java 版本要求提升至 21，将网络层升级至 Eclipse Vert.x 5 和 Netty 4.2 ，同时升级至 Jackson 3 、 CDI 5.0 和 Hibernate ORM 8 。此外，Quarkus 4.0 还」",
+  "confidence": "未验证",
+  "direction": "系统架构",
+  "tags": [
+    "blog",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "中文",
+  "sourceName": "InfoQ 中文",
+  "intro": "文章报道 Quarkus 4.0 主版本发布，这是继 2023 年 Quarkus 3.0 后两年来的首个大版本。核心变化包括：Java 最低要求提升到 21（推荐 25），原因是 Jakarta EE 12 以 Java 21 为平台基线；网络层迁移到 Vert.x 5 与 Netty 4.2，回调机制被 Future 取代，直接调用 Vert.x API 的代码可能受影响，gRPC 扩展改用 Vert.x gRPC 技术栈；Jackson 2 升级到 Jackson 3，核心包命名空间从 com.fasterxml.jackson 改为 tools.jackson，ObjectMapperCustomizer 需迁移为 JsonMapperBuilderCustomizer。新功能方面，Quarkus Data 扩展结合 Panache 与 Jakarta Data 仓库，接口定义查询并在编译期校验，但标记为实验性且不能与传统 Panache 共存；quarkus-http3 提供 HTTP/3 支持（实验性、需 TLS）；阻塞式 REST 端点可通过构建时配置统一运行在虚拟线程上；quarkus-observation 集成 Micrometer Observation API，一次埋点同时产出指标与 Trace，Dev UI 新增可观测性面板。OpenTelemetry 默认配置也有调整：指标与日志默认开启，OTLP 协议改为 http/protobuf，非开发模式 Trace 采样率从 100% 降至 10%。升级可用 quarkus update --stream=4.0 应用 OpenRewrite 迁移规则，Quarkus 3.40 LTS 支持至 2027 年 9 月底。",
+  "keyPoints": [
+    "Java 基线提升至 21（推荐 25），对齐 Jakarta EE 12 平台基线，避免生命周期中途再次抬升",
+    "Vert.x 5 / Netty 4.2 与 Jackson 3 带来不兼容变更：回调改 Future、Jackson 包名改为 tools.jackson、Customizer API 变更",
+    "Quarkus Data 结合 Panache 与 Jakarta Data，接口式仓库与编译期查询校验，目前为实验性且与 Panache 互斥",
+    "新增 HTTP/3 扩展、阻塞式 REST 端点统一虚拟线程配置，以及基于 Micrometer Observation 的 @Observed 埋点与 Dev UI 可观测性面板",
+    "OpenTelemetry 默认值调整（OTLP 改 http/protobuf、非开发模式采样率降至 10%），并提供 quarkus update 自动迁移与 3.40 LTS 过渡路径"
+  ],
+  "learningValue": "适合正在使用或评估 Quarkus 的 Java 后端开发者：文章清晰梳理了大版本升级中的破坏性变更与迁移方式，并给出虚拟线程、HTTP/3、可观测性等新特性的具体配置示例，可作为升级评估的参考。",
+  "relatedLinks": [
+    {
+      "title": "迁移指南",
+      "url": "https://github.com/quarkusio/quarkus/wiki/Migration-Guide-4.0"
+    },
+    {
+      "title": "quarkus.io",
+      "url": "https://quarkus.io/blog/quarkus-4-0-released/"
+    },
+    {
+      "title": "Quarkus Data",
+      "url": "https://quarkus.io/guides/quarkus-data-hibernate-getting-started"
+    }
+  ]
+}
