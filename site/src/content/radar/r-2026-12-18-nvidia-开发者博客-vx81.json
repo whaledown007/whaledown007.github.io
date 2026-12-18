@@ -1,0 +1,44 @@
+{
+  "id": "r-2026-12-18-nvidia-开发者博客-vx81",
+  "title": "用 OpenShell 与 NVIDIA NeMo Relay 控制并追踪持久化仿真智能体",
+  "titleOriginal": "NVIDIA 开发者博客：Controlling and Tracing Durable Simulation Agents with OpenShell and NVIDIA NeMo Relay",
+  "summary": "NVIDIA 教程：用 OpenShell 沙箱约束智能体生成的代码与网络访问，NeMo Relay 追踪模型与工具调用，Temporal 保证工作流持久化，Isaac Sim 校验生成的仓库布局。",
+  "date": "2026-12-18",
+  "kind": "技术文章",
+  "source": "技术博客",
+  "url": "https://developer.nvidia.com/blog/controlling-and-tracing-durable-simulation-agents-with-nvidia-openshell-and-nvidia-nemo-relay/",
+  "evidence": "NVIDIA 开发者博客（https://developer.nvidia.com/blog/controlling-and-tracing-durable-simulation-agents-with-nvidia-openshell-and-nvidia-nemo-relay/），发布于 2026-12-17T16:00:00.000Z。原文摘录：「Agentic AI / Generative AI Controlling and Tracing Durable Simulation Agents with OpenShell and NVIDIA NeMo Relay Contain model-written code, trace mo」",
+  "confidence": "未验证",
+  "direction": "Agent 工程",
+  "tags": [
+    "blog",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "英文",
+  "sourceName": "NVIDIA 开发者博客",
+  "intro": "文章面向需要长时间运行的物理仿真智能体，展示如何把安全沙箱、可观测性与持久化工作流结合起来。核心场景是 Nemotron 驱动的智能体在 OpenShell 沙箱中编写 OpenUSD 代码来布置仓库设备，沙箱策略限制文件系统与网络访问；当智能体尝试访问未授权的 SimReady 资产目录时请求被拒绝，需等待人工审批，审批结果写入 Temporal 事件历史，使沙箱销毁重建后仍保留相同授权。NeMo Relay 记录每次模型与工具调用，包括 Nemotron 3 Super 与 3.5 Lightning 之间的重试与回退；Temporal 保证崩溃与人工审核暂停后的工作流连续性。生成的场景由 Isaac Sim 在 PhysX 中计算物理约束并驱动 Nova Carter 机器人验证布局。Temporal 事件历史、OpenShell 日志、NeMo Relay 轨迹与 OpenUSD 层通过同一 run ID 和沙箱名关联，实现从场景改动回溯到产生它的模型调用。",
+  "keyPoints": [
+    "OpenShell 以确定性策略限制智能体可访问的文件、网络、凭证与模型，并支持人工审批后的持久化网络授权",
+    "NeMo Relay 追踪模型与工具调用，覆盖重试与模型回退路径",
+    "Temporal 事件历史保证沙箱重建与人工审核暂停后的工作流持久性",
+    "Isaac Sim 通过 PhysX 物理约束与机器人仿真校验生成的 OpenUSD 场景",
+    "四类记录共享 run ID 与沙箱名，形成端到端审计链路"
+  ],
+  "learningValue": "适合构建长时运行、涉及物理或生产环境的智能体系统的开发者，提供了沙箱策略、调用追踪、持久化工作流与场景验证协同设计的可落地参考。",
+  "relatedLinks": [
+    {
+      "title": "OpenShell",
+      "url": "https://docs.nvidia.com/openshell/about/overview"
+    },
+    {
+      "title": "NeMo Relay",
+      "url": "https://docs.nvidia.com/nemo/relay/latest/about-nemo-relay/overview"
+    },
+    {
+      "title": "Temporal",
+      "url": "https://docs.temporal.io/ai/cookbook/durable-simulation-agent-nvidia-python"
+    }
+  ]
+}

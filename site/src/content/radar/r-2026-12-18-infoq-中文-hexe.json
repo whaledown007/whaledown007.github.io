@@ -1,0 +1,35 @@
+{
+  "id": "r-2026-12-18-infoq-中文-hexe",
+  "title": "谷歌突然发布两款语音大模型！Gemini首次实现边看、边听、边说",
+  "titleOriginal": "InfoQ 中文：谷歌突然发布两款语音大模型！Gemini首次实现边看、边听、边说",
+  "summary": "谷歌DeepMind发布Gemini Live Duplex 1与Gemini Live 1两款实时语音模型，前者首次实现全双工看听说并行，后者面向大规模部署与语音Agent任务执行，并披露多项第三方评测成绩。",
+  "date": "2026-12-18",
+  "kind": "技术文章",
+  "source": "技术博客",
+  "url": "https://www.infoq.cn/article/ID6JaD188Bir1ildILN4?utm_source=rss&amp;utm_medium=article",
+  "evidence": "InfoQ 中文（https://www.infoq.cn/article/ID6JaD188Bir1ildILN4?utm_source=rss&amp;utm_medium=article），发布于 2026-12-17T23:39:47.000Z。原文摘录：「北京时间 12 月 17 日凌晨，谷歌 DeepMind 正式发布了两款实时语音模型，分别为 Gemini Live 1 和 Gemini Live Duplex 1 。 其中，最受关注的是 Gemini Live Duplex 1，这是谷歌首款能够同时看、听、说的全双工（Full Duplex）模」",
+  "confidence": "未验证",
+  "direction": "AI Infra",
+  "tags": [
+    "blog",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "中文",
+  "sourceName": "InfoQ 中文",
+  "intro": "文章报道谷歌DeepMind于12月17日发布两款实时语音模型。Gemini Live Duplex 1是谷歌首款全双工模型，将用户语音、实时视频与模型自身生成的语音整合进连续信息流并行处理，从而区分用户附和与真正打断、具备主动倾听与主动打断能力，并支持在“你画我猜”等场景中边看边调整回答。Gemini Live 1则面向大规模商业化部署，支持70余种语言、2000多种预设音色，保留轮次式交互，在执行多步骤函数调用时仍能与用户交流，减少等待过渡语，并改善长对话的音色一致性与清晰度。文章引用Artificial Analysis语音对语音指数：Duplex 1以90.9分居首，Live 1以89.6分列第三；Duplex 1在Arena Elo（1112）、Big Bench Audio（98.3%）、Full-Duplex-Bench v1.5（88.4%）领先，但在Tau 2.0英文工具调用测试中84.7%略低于Live 1的86.9%；Live 1在Tau-Bench 3.0 Voice多语言任务通过率从79.2%提升至88.0%。两款模型还引入隐式上下文缓存，命中缓存的输入Token享95%价格优惠。文章指出两条路线分别对应自然交互与任务完成，目前难以由同一模型兼顾。",
+  "keyPoints": [
+    "全双工机制：将用户语音、实时视频与模型输出整合为连续信息流并行处理，解决传统VAD轮次交互中附和与打断难以区分的问题",
+    "两条产品路线分化：Duplex 1侧重自然交互体验（Arena Elo 1112、Full-Duplex-Bench 88.4%），Live 1侧重多语言与工具调用任务成功率（Tau-Bench 3.0 Voice 88.0%）",
+    "工程成本优化：引入隐式上下文缓存，命中缓存的输入Token享95%价格优惠，降低长时多轮语音对话推理成本",
+    "评测数据对比：Artificial Analysis语音对语音指数中Duplex 1以90.9分居首，Live 1以89.6分列第三，并给出与GPT-Live-1、Grok Voice 3.0等的分项对比"
+  ],
+  "learningValue": "适合关注实时语音交互与语音Agent的开发者：文章清晰对比了全双工交互与轮次式任务执行两条技术路线的取舍，并给出可参考的评测维度与成本优化手段，有助于评估语音Agent的架构选型。",
+  "relatedLinks": [
+    {
+      "title": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-l",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "r-2026-12-18-nvidia-开发者博客-xd29",
+  "title": "CCCL 中的灵活浮点精度与精度分析",
+  "titleOriginal": "NVIDIA 开发者博客：Flexible Floating Point Precision and Analysis in CCCL",
+  "summary": "NVIDIA 在 CCCL 中新增 float-float、double-double 与基于整数的 FP64 模拟等仅头文件浮点类型，并配套精度分析工具，帮助开发者在精度与性能间权衡。",
+  "date": "2026-12-18",
+  "kind": "技术文章",
+  "source": "技术博客",
+  "url": "https://developer.nvidia.com/blog/flexible-floating-point-precision-and-analysis-in-cccl/",
+  "evidence": "NVIDIA 开发者博客（https://developer.nvidia.com/blog/flexible-floating-point-precision-and-analysis-in-cccl/），发布于 2026-12-17T17:39:15.000Z。原文摘录：「Developer Tools & Techniques Flexible Floating Point Precision and Analysis in CCCL Dec 17, 2026 By Daniel Rodriguez Like Discuss (0) L T F R E AI-Gen」",
+  "confidence": "未验证",
+  "direction": "硬件前沿",
+  "tags": [
+    "blog",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "英文",
+  "sourceName": "NVIDIA 开发者博客",
+  "intro": "文章介绍 CUDA Core Compute Libraries（CCCL）新增的灵活浮点精度能力。这些类型均为仅头文件实现，位于 cuda:: 命名空间，可同时用于主机与设备代码，无需单独构建库。float-float 用两个 FP32 之和表示数值，提供约 14 位十进制精度，在 RTX PRO 6000 Blackwell 上对适合的 FP64 密集负载带来约 2x–5x 加速，cuEST 报告 VV10 能量计算端到端加速 4.5x。基于整数的 FP64 模拟把算术运算转移到整数单元，在 Black-Scholes 基准上比原生 FP64 提升 26%，数学函数仍使用原生 double。double-double 用两个 FP64 提供约 31 位十进制精度，在 FP64 范围足够时比软件 FP128 成本更低。配套的 cuda::fp_custom 与 cuda::fpmp2_stat 分析工具可独立调整精度与指数范围，或观察 float-float/double-double 运算误差，以匹配应用容差。",
+  "keyPoints": [
+    "float-float 以两个 FP32 之和实现约 14 位十进制精度，在 RTX PRO 6000 Blackwell 上对 FP64 密集负载带来约 2x–5x 加速，cuEST VV10 能量计算端到端加速 4.5x",
+    "基于整数的 FP64 模拟将算术转移到整数单元，Black-Scholes 基准比原生 FP64 提升 26%，数学函数保留原生 double",
+    "double-double 用两个 FP64 提供约 31 位十进制精度，在 FP64 范围足够时比软件 FP128 成本更低",
+    "cuda::fp_custom 与 cuda::fpmp2_stat 可独立调节精度与指数范围、观测运算误差，用于匹配应用容差",
+    "全部为仅头文件实现，位于 cuda:: 命名空间，主机与设备代码通用，无需单独构建库"
+  ],
+  "learningValue": "对在 GPU 上做科学计算、金融建模等对数值精度敏感工作的开发者很有价值：它给出了在 FP32 与 FP64 之间、以及超越 FP64 精度的实用折中方案，并附带可量化误差的分析工具，便于按容差选型。",
+  "relatedLinks": [
+    {
+      "title": "float-float, double-double, and integer-based FP64 emulation",
+      "url": "https://github.com/NVIDIA/cccl"
+    },
+    {
+      "title": "float-float and double-double guide",
+      "url": "https://github.com/NVIDIA/cccl/blob/main/examples/cudax/fp/README_fpmp.md"
+    },
+    {
+      "title": "FP64 emulation guide",
+      "url": "https://github.com/NVIDIA/cccl/blob/main/examples/cudax/fp/README_fpemu.md"
+    }
+  ]
+}

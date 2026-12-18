@@ -1,0 +1,38 @@
+{
+  "id": "r-2026-12-18-infoq-中文-55zu",
+  "title": "InfoQ 中文：Meta 视频模型 Muse Video 2 杀疯了！视频生成三榜第一",
+  "summary": "Meta 发布 Muse Video 2 与 Muse Image 2，主打长视频生成、多模态参考输入、音画同步与精细编辑，并在 Arena 等第三方榜单多项登顶，但原生分辨率仅 720p。",
+  "date": "2026-12-18",
+  "kind": "技术文章",
+  "source": "技术博客",
+  "url": "https://www.infoq.cn/article/ETLLqQ71SbDg9tDUNoF5?utm_source=rss&amp;utm_medium=article",
+  "evidence": "InfoQ 中文（https://www.infoq.cn/article/ETLLqQ71SbDg9tDUNoF5?utm_source=rss&amp;utm_medium=article），发布于 2026-12-17T23:48:09.000Z。原文摘录：「当地时间 12 月 16 日（北京时间 12 月 17 日），Meta 正式发布了新一代视频与图像生成旗舰模型 Muse Video 2 与 Muse Image 2 。Meta 首席 AI 总监 Alexandr Wang 表示，两款模型已于今天起在 Muse 中逐步推送，并将同步赋能 Insta」",
+  "confidence": "未验证",
+  "direction": "深度学习",
+  "tags": [
+    "blog",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "中文",
+  "sourceName": "InfoQ 中文",
+  "intro": "文章报道 Meta 于 12 月 16 日发布新一代视频与图像生成模型 Muse Video 2 和 Muse Image 2，并同步接入 Muse、Instagram、Edits 与 WhatsApp。Muse Video 2 支持单次生成 4–30 秒视频，原生 720p/24FPS，可同时生成对白、环境音与配乐，单次最多接收 20 张参考图、5 段参考视频和 5 段参考音频，用于控制人物外貌、服装、场景、声音与运镜；还支持替换人物、增删物体、改风格、改动作与声音等编辑，以及从最后一帧续写、自动拆解长叙事为多场景拼接。演示中展示了将粗糙 3D 预演动画转为写实电影镜头、用分镜图生成动画等流程。Muse Image 2 侧重写实生成、文字渲染、角色一致性与多图融合，最多 10 张参考图、单次最多 10 张输出、约 460 万像素。第三方评测方面，Muse Video 2 在 Arena 的文生视频、图生视频、视频编辑三项第一，Artificial Analysis 多项第一，但图生视频与国产模型差距极小；Muse Image 2 在文生图与单图编辑排名第七，多图编辑升至第四。文章也指出官方演示未披露 Muse 实际贡献镜头比例，且 720p 原生输出在评测中处于劣势。",
+  "keyPoints": [
+    "Muse Video 2 支持 4–30 秒单次生成、原生 720p/24FPS，并可同步生成对白、音效与配乐",
+    "多模态参考输入上限为 20 张图、5 段视频、5 段音频，可分别控制人物、服装、场景、声音与运镜",
+    "支持视频精细编辑、末帧续写与长叙事自动分场景拼接，并可将 3D 预演动画转为写实镜头",
+    "Arena 文生视频/图生视频/视频编辑三项第一，Artificial Analysis 多项第一，但图生视频与阿里、PixVerse 仅差 1 分"
+  ],
+  "learningValue": "适合关注生成式视频模型能力边界与评测口径的开发者：文章较完整地梳理了参考输入、编辑、续写等产品化能力，并提示榜单分数需结合分辨率与置信区间解读。",
+  "relatedLinks": [
+    {
+      "title": "https://research.meta.ai/blog/muse-video2-and-image2",
+      "url": "https://research.meta.ai/blog/muse-video2-and-image2"
+    },
+    {
+      "title": "https://x.com/finkd/status/2133321305361613137",
+      "url": "https://x.com/finkd/status/2133321305361613137"
+    }
+  ]
+}

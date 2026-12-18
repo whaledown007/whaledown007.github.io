@@ -1,0 +1,44 @@
+{
+  "id": "r-2026-12-18-nvidia-开发者博客-tj8c",
+  "title": "使用 PyTorch 微调 NVIDIA Nemotron 3.5 Decision",
+  "titleOriginal": "NVIDIA 开发者博客：Fine-Tune NVIDIA Nemotron 3.5 Decision with PyTorch",
+  "summary": "NVIDIA 官方教程：用 PyTorch 对 8B 参数的 Nemotron 3.5 Decision 决策模型做 LoRA 或全量微调，在金融事件标注任务上把准确率从 54.9% 提升到 91% 以上。",
+  "date": "2026-12-18",
+  "kind": "技术文章",
+  "source": "技术博客",
+  "url": "https://developer.nvidia.com/blog/fine-tune-nvidia-nemotron-3-5-decision-with-pytorch/",
+  "evidence": "NVIDIA 开发者博客（https://developer.nvidia.com/blog/fine-tune-nvidia-nemotron-3-5-decision-with-pytorch/），发布于 2026-12-17T18:00:00.000Z。原文摘录：「Data Science Fine-Tune NVIDIA Nemotron 3.5 Decision with PyTorch Dec 17, 2026 By Lavinia Ghita and Dhruv Desai Like Discuss (0) L T F R E AI-Generated」",
+  "confidence": "未验证",
+  "direction": "深度学习",
+  "tags": [
+    "blog",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "英文",
+  "sourceName": "NVIDIA 开发者博客",
+  "intro": "文章介绍 NVIDIA Nemotron 3.5 Decision 这一开放、可后训练的 8B 参数决策模型：输入上下文、问题与候选结果描述，模型在一次前向传播中为每个候选结果输出概率。教程以金融新闻事件标注为示例，基于合成数据集 FinHeadlineMix（35 类事件分类体系）准备带标签数据，使用 PyTorch 训练循环与 FSDP2 辅助函数，分别演示 LoRA 与全量微调两种方案，并说明如何校验和评估导出的 checkpoint。结果显示，仅训练一个 epoch，两种方法都把测试准确率从 54.9% 提升到 91% 以上，期望校准误差从 39.91% 降到 0.55% 以下，负对数似然从 2.92 降到约 0.21；单次训练在含四块 Blackwell GPU 的 GB200 NVL72 计算托盘上不到两小时完成。由于参考标签由更大的 Nemotron 3 Super 生成，该流程也可视为把大模型决策蒸馏到 8B 决策模型的方法。文中还给出依赖版本（Transformers 5.24.1、AutoModelForDecision）、DDP LoRA 与分组 FSDP2 的内存差异，以及 NeMo AutoModel 替代方案。",
+  "keyPoints": [
+    "Nemotron 3.5 Decision 是 8B 参数的可后训练决策模型，单次前向传播即可为多个候选结果打分并输出概率",
+    "提供 LoRA 与全量微调两种 PyTorch 配方，基于 FSDP2 与共享训练循环，支持多卡分布式训练",
+    "在 FinHeadlineMix 的 35 类金融事件标注任务上，一个 epoch 后准确率由 54.9% 升至 91% 以上，校准误差与 NLL 显著下降",
+    "参考标签由 Nemotron 3 Super 生成，流程同时可作为大模型决策蒸馏到 8B 模型的范例",
+    "给出硬件与依赖要求、DDP LoRA 与分组 FSDP2 的内存差异及 checkpoint 校验脚本"
+  ],
+  "learningValue": "适合需要把通用决策模型适配到自有分类体系与标签的开发者，文章提供了可复现的开源配方、分布式训练配置与校准指标评估方法，对决策模型微调与蒸馏实践有直接参考价值。",
+  "relatedLinks": [
+    {
+      "title": "open-source fine-tuning recipe",
+      "url": "https://github.com/NVIDIA/model-distillation-finetuning-recipes/tree/main"
+    },
+    {
+      "title": "NVIDIA Nemotron 3.5 Decision",
+      "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16"
+    },
+    {
+      "title": "FinHeadlineMix",
+      "url": "https://huggingface.co/datasets/nvidia/FinHeadlineMix"
+    }
+  ]
+}

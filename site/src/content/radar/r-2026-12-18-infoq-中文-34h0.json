@@ -1,0 +1,44 @@
+{
+  "id": "r-2026-12-18-infoq-中文-34h0",
+  "title": "Quarkus 4.0 正式发布：升级 Vert.x 5、Hibernate ORM 8，并引入 Quarkus Data 等新功能",
+  "titleOriginal": "InfoQ 中文：Quarkus 4.0 正式发布：升级 Vert.x 5、Hibernate ORM 8，并引入 Quarkus Data 等新功能",
+  "summary": "Quarkus 4.0 将 Java 基线提升至 21，升级 Vert.x 5、Netty 4.2、Jackson 3、CDI 5.0 与 Hibernate ORM 8，并新增 Quarkus Data、HTTP/3、虚拟线程统一配置及可观测性扩展。",
+  "date": "2026-12-18",
+  "kind": "技术文章",
+  "source": "技术博客",
+  "url": "https://www.infoq.cn/article/XaMvsNI5w0wlSpg6XtCo?utm_source=rss&amp;utm_medium=article",
+  "evidence": "InfoQ 中文（https://www.infoq.cn/article/XaMvsNI5w0wlSpg6XtCo?utm_source=rss&amp;utm_medium=article），发布于 2026-12-18T14:00:00.000Z。原文摘录：「Quarkus 团队 发布 了 Quarkus 4.0。该版本将最低 Java 版本要求提升至 21，将网络层升级至 Eclipse Vert.x 5 和 Netty 4.2 ，同时升级至 Jackson 3 、 CDI 5.0 和 Hibernate ORM 8 。此外，Quarkus 4.0 还」",
+  "confidence": "未验证",
+  "direction": "系统架构",
+  "tags": [
+    "blog",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "中文",
+  "sourceName": "InfoQ 中文",
+  "intro": "本文介绍 Quarkus 4.0 主版本发布，这是继 2023 年 Quarkus 3.0 后历经两年规划的首个主版本，包含不兼容变更。文章逐项说明：Java 21 成为最低要求、Java 25 为推荐版本，原因是 Jakarta EE 12 将 Java 21 定为平台基线；网络层升级到 Vert.x 5 与 Netty 4.2，回调机制被 Future 取代，直接调用 Vert.x API 的代码可能受影响，gRPC 扩展改为基于 Vert.x gRPC 技术栈；Jackson 2 升级到 Jackson 3，核心包命名空间从 com.fasterxml.jackson 改为 tools.jackson，Customizer API 由 ObjectMapperCustomizer 变为 JsonMapperBuilderCustomizer。新功能方面，Quarkus Data 结合 Panache 简洁性与 Jakarta Data 仓库及编译期校验的类型安全查询，但标记为实验性且不能与传统 Panache 扩展共用，底层依赖尚未正式发布的 Hibernate ORM 8.0（随附 CR2）。此外新增实验性 quarkus-http3 扩展（同端口提供 HTTP/3 并通过 Alt-Svc 通告，需 TLS）、阻塞式 REST 端点可通过构建时配置统一运行在虚拟线程上、quarkus-observation 集成 Micrometer Observation API 实现一次埋点同时产出指标与 Trace，Dev UI 新增可观测性面板；OpenTelemetry 默认配置也有变化（指标与日志默认启用、OTLP 默认协议改为 http/protobuf、非开发模式 Trace 采样率降至 10%）。升级可通过 quarkus update 应用 OpenRewrite 迁移规则，Quarkus 3.40 LTS 修复支持延续至 2027 年 9 月底。",
+  "keyPoints": [
+    "Java 21 成为最低基线、Java 25 推荐，源于 Jakarta EE 12 平台基线要求，避免生命周期中途再次抬升版本",
+    "Jackson 3 命名空间与 Customizer API 变更、Vert.x 5 回调改 Future，是升级中最可能破坏现有代码的两处",
+    "Quarkus Data 以接口定义仓库并在编译期校验查询，但为实验性功能且与 Panache 互斥，依赖 Hibernate ORM 8.0 CR2",
+    "新增 HTTP/3 扩展、阻塞式 REST 端点统一虚拟线程配置、Micrometer Observation 一次埋点产出指标与 Trace，以及 OpenTelemetry 默认采样与协议变更",
+    "提供 quarkus update 配合 OpenRewrite 迁移规则，3.40 LTS 支持至 2027 年 9 月底"
+  ],
+  "learningValue": "适合正在评估或执行 Quarkus 3.x 升级的 Java 后端团队：文章把不兼容变更、迁移命令与默认行为变化（如 OTel 采样率、Jackson 命名空间）集中列出，可直接用于升级影响评估与迁移计划制定。",
+  "relatedLinks": [
+    {
+      "title": "迁移指南",
+      "url": "https://github.com/quarkusio/quarkus/wiki/Migration-Guide-4.0"
+    },
+    {
+      "title": "quarkus.io",
+      "url": "https://quarkus.io/blog/quarkus-4-0-released/"
+    },
+    {
+      "title": "Quarkus Data",
+      "url": "https://quarkus.io/guides/quarkus-data-hibernate-getting-started"
+    }
+  ]
+}

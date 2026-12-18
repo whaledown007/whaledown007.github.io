@@ -1,0 +1,43 @@
+{
+  "id": "r-2026-12-18-infoq-中文-t2wb",
+  "title": "Hugging Face 推出容器仓库，用于托管 OCI 镜像及模型",
+  "titleOriginal": "InfoQ 中文：Hugging Face 推出容器仓库，用于托管 OCI 镜像及模型",
+  "summary": "Hugging Face 推出 Container Repos，在 Hub 上托管 OCI 镜像，借助 Xet 后端实现块级去重，减少镜像推送传输量并提升拉取速度，同时保留与现有 OCI 生态的兼容性。",
+  "date": "2026-12-18",
+  "kind": "技术文章",
+  "source": "技术博客",
+  "url": "https://www.infoq.cn/article/ofixbeYa8lkBqSaSxvZB?utm_source=rss&amp;utm_medium=article",
+  "evidence": "InfoQ 中文（https://www.infoq.cn/article/ofixbeYa8lkBqSaSxvZB?utm_source=rss&amp;utm_medium=article），发布于 2026-12-18T11:00:00.000Z。原文摘录：「Hugging Face 推出了“ 容器仓库（Container Repos） ”。这是 Hub 上的一种新型仓库类型，用于存储 Docker 及其他 OCI 镜像。这些镜像由 cr.hf.co 注册表提供，并存储在该公司的 Xet 后端。该功能必须在个人或组织账户设置中开启。此后，镜像将与模型、数」",
+  "confidence": "未验证",
+  "direction": "AI Infra",
+  "tags": [
+    "blog",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "中文",
+  "sourceName": "InfoQ 中文",
+  "intro": "文章介绍 Hugging Face 在 Hub 上新增的容器仓库（Container Repos）功能，用于存储 Docker 及其他 OCI 镜像。镜像由 cr.hf.co 注册表提供并存储于 Xet 后端，需在个人或组织账户设置中开启；镜像与模型、数据集、Spaces 并列，共享成员、角色、可见性和访问令牌，并计入 Hub 存储配额。推荐客户端 hf containers 通过 hf extensions install hf-containers 安装，它将未压缩镜像层存储在 Xet 上，推送时仅上传变化的块，拉取时通过 CDN 多连接获取。文档以 2GB 镜像层更新 100MB 依赖为例，说明 docker push 需重传整个层，而 hf containers 仅传输约 100MB，但存储仍计 2GB。工程师报告拉取 SGLang 镜像耗时 66.5 秒，对比 Docker Hub 的 121.2 秒。取舍在于未压缩层摘要与 docker push 不同且占用更多存储，可用 --preserve-digests 保留摘要但会完整上传变更层。客户端需 Linux/macOS 上带 containerd 镜像存储的 Docker，其他 OCI 客户端仍可推送拉取，支持多架构、签名和 SBOM，GitHub Actions 可通过 OIDC 认证。文章还对比了 Docker Hub、GHCR 和 ECR 的层级共享机制，并引用社区对块级去重实际收益的讨论。",
+  "keyPoints": [
+    "Container Repos 将 OCI 镜像与模型、数据集、Spaces 统一托管，共享权限与存储配额",
+    "hf containers 客户端基于 Xet 实现未压缩镜像层的块级去重，推送仅上传变化块，拉取通过 CDN 多连接加速",
+    "块级去重以摘要变化和额外存储为代价，--preserve-digests 可保留摘要但失去增量上传优势",
+    "兼容 Docker、Podman、containerd、Kubernetes、Helm、cosign、ORAS 等 OCI 客户端，支持多架构、签名、SBOM 与 OIDC 可信发布"
+  ],
+  "learningValue": "适合关注 AI 基础设施、模型分发与容器镜像存储优化的开发者，文章清晰展示了块级去重与 OCI 内容寻址模型之间的工程取舍，以及托管注册表在权限、配额和生态兼容上的设计。",
+  "relatedLinks": [
+    {
+      "title": "容器仓库（Container Repos）",
+      "url": "https://huggingface.co/docs/hub/containers"
+    },
+    {
+      "title": "https://www.infoq.com/news/2026/12/huggingface-container-repos/",
+      "url": "https://www.infoq.com/news/2026/12/huggingface-container-repos/"
+    },
+    {
+      "title": "blob 挂载",
+      "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/blob-mounting.html"
+    }
+  ]
+}
