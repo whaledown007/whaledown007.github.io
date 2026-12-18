@@ -112,19 +112,27 @@ function parseAiJson(text) {
  * 故障转移触发：主供应商网络错误 / 401/403 鉴权失败 / 402/429 计费限流 / 连续 5xx / 预算耗尽；
  * 切换后本次运行剩余条目全部走备用供应商；备用也不可用或不存在时，条目按规则模式降级。
  */
-export async function scoreItemsWithLLM(items, chain, failures) {
+export async function scoreItemsWithLLM(items, chain, failures, state) {
   if (!chain) return null;
-  const scores = new Map();
-  const degraded = [];
-  const failoverEvents = [];
-  const budgetByProvider = { [chain.primary.name]: 0 };
-  if (chain.backup) budgetByProvider[chain.backup.name] = 0;
-  let budgetSkipped = 0;
-  let provider = chain.primary;
+  // 支持传入既有状态（窗口扩展的补充采集与首次采集共享预算与供应商状态，不独立计算）
+  const s = state ?? {
+    scores: new Map(),
+    degraded: [],
+    failoverEvents: [],
+    budgetByProvider: { [chain.primary.name]: 0, ...(chain.backup ? { [chain.backup.name]: 0 } : {}) },
+    budgetSkipped: 0,
+    provider: chain.primary,
+  };
+  let provider = s.provider;
+  // 补充采集时主供应商已不可用则直接用当前供应商继续
+  if (state && chain.backup && provider === chain.primary && s.failoverEvents.length > 0) {
+    provider = s.provider;
+  }
 
   const failover = (reason) => {
-    failoverEvents.push(`${provider.name}（${provider.baseUrl}）${reason}，本次运行剩余条目切换到${chain.backup.name}（${chain.backup.baseUrl}）`);
+    s.failoverEvents.push(`${provider.name}（${provider.baseUrl}）${reason}，本次运行剩余条目切换到${chain.backup.name}（${chain.backup.baseUrl}）`);
     provider = chain.backup;
+    s.provider = provider;
   };
 
   for (const item of items) {
@@ -133,17 +141,17 @@ export async function scoreItemsWithLLM(items, chain, failures) {
     let ai = null;
     let attempts = 0; // 每条目跨供应商最多 4 次调用
     while (!ai && attempts < 4) {
-      // 该供应商预算检查（tokenBudget <= 0 表示不限量）
-      const used = budgetByProvider[provider.name];
+      // 预算按「每次调用」计量（含失败重试）：先按估算预占，成功时按 API usage 实报校正
+      const used = s.budgetByProvider[provider.name];
       if (provider.tokenBudget > 0 && used + estTokens > provider.tokenBudget) {
         if (chain.backup && provider !== chain.backup) {
           failover(`预算（单次运行 ${provider.tokenBudget}）耗尽`);
           continue;
         }
-        budgetSkipped++;
+        s.budgetSkipped++;
         break;
       }
-      budgetByProvider[provider.name] += estTokens; // 预占估算额度
+      s.budgetByProvider[provider.name] += estTokens; // 预占估算额度
       attempts++;
       let res;
       try {
@@ -157,7 +165,7 @@ export async function scoreItemsWithLLM(items, chain, failures) {
               { role: 'user', content: userPrompt },
             ],
             temperature: 0.2,
-            max_tokens: 400,
+            max_tokens: 1500,
           }),
           signal: AbortSignal.timeout(30000),
         });
@@ -172,7 +180,7 @@ export async function scoreItemsWithLLM(items, chain, failures) {
           continue;
         }
         failures.push(`LLM 请求失败：${err.message}（${provider.name}，条目：${item.title.slice(0, 30)}…）`);
-        degraded.push(item.url);
+        s.degraded.push(item.url);
         break;
       }
       if (!res.ok) {
@@ -186,29 +194,30 @@ export async function scoreItemsWithLLM(items, chain, failures) {
           continue;
         }
         failures.push(`LLM API HTTP ${res.status}（${provider.name}，条目：${item.title.slice(0, 30)}…）`);
-        degraded.push(item.url);
+        s.degraded.push(item.url);
         break;
       }
       const data = await res.json();
       if (typeof data.usage?.total_tokens === 'number') {
-        budgetByProvider[provider.name] += data.usage.total_tokens - estTokens; // 实报校正预占
+        s.budgetByProvider[provider.name] += data.usage.total_tokens - estTokens; // 实报校正预占
       }
       ai = parseAiJson(data.choices?.[0]?.message?.content);
       if (!ai) {
         failures.push(`LLM 输出非法 JSON，已按规则模式降级（${provider.name}，条目：${item.title.slice(0, 30)}…）`);
-        degraded.push(item.url);
+        s.degraded.push(item.url);
       }
     }
-    if (ai) scores.set(item.url, ai);
+    if (ai) s.scores.set(item.url, ai);
   }
   return {
-    scores,
-    budgetByProvider,
-    budgetSkipped,
-    degraded,
-    failoverEvents,
+    scores: s.scores,
+    budgetByProvider: s.budgetByProvider,
+    budgetSkipped: s.budgetSkipped,
+    degraded: s.degraded,
+    failoverEvents: s.failoverEvents,
     providerUsed: provider.name,
     modelUsed: provider.model,
     threshold: chain.primary.threshold,
+    _state: s,
   };
 }

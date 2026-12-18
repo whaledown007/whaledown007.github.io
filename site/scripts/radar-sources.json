@@ -45,6 +45,9 @@
         { "name": "美团技术团队", "url": "https://tech.meituan.com/feed/", "lang": "中文", "direction": null },
         { "name": "InfoQ 中文", "url": "https://www.infoq.cn/feed", "lang": "中文", "direction": null },
         { "name": "开源中国", "url": "https://www.oschina.net/news/rss", "lang": "中文", "direction": null },
+        { "name": "SegmentFault", "url": "https://segmentfault.com/feeds", "lang": "中文", "direction": null },
+        { "name": "少数派", "url": "https://sspai.com/feed", "lang": "中文", "direction": null },
+        { "name": "Google Developers", "url": "https://developers.googleblog.com/feeds/posts/default", "lang": "英文", "direction": null },
         { "name": "Google Research", "url": "https://research.google/blog/rss/", "lang": "英文", "direction": null },
         { "name": "Meta Engineering", "url": "https://engineering.fb.com/feed/", "lang": "英文", "direction": "系统架构" },
         { "name": "AWS Blog", "url": "https://aws.amazon.com/blogs/aws/feed/", "lang": "英文", "direction": "系统架构" },
@@ -62,7 +65,11 @@
         { "name": "Simon Willison", "url": "https://simonwillison.net/atom/everything/", "lang": "英文", "direction": null },
         { "name": "Stack Overflow Blog", "url": "https://stackoverflow.blog/feed/", "lang": "英文", "direction": null },
         { "name": "TechCrunch", "url": "https://techcrunch.com/feed/", "lang": "英文", "direction": null },
-        { "name": "The Verge", "url": "https://www.theverge.com/rss/index.xml", "lang": "英文", "direction": null }
+        { "name": "The Verge", "url": "https://www.theverge.com/rss/index.xml", "lang": "英文", "direction": null },
+        { "name": "Spotify Engineering", "url": "https://engineering.atspotify.com/feed/", "lang": "英文", "direction": "系统架构" },
+        { "name": "Fly.io Blog", "url": "https://fly.io/blog/feed.xml", "lang": "英文", "direction": "系统架构" },
+        { "name": "Elastic Blog", "url": "https://www.elastic.co/blog/feed", "lang": "英文", "direction": "知识工程" },
+        { "name": "MongoDB Blog", "url": "https://www.mongodb.com/blog/rss", "lang": "英文", "direction": "知识工程" }
       ]
     },
     "githubReleases": { "enabled": true },

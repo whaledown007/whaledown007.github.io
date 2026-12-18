@@ -136,7 +136,7 @@ function loadKnowledgeRefs() {
   return refs;
 }
 
-function rollingCleanup() {
+function rollingCleanup(reserveSlots = 0) {
   if (!existsSync(radarDir)) return { removed: 0, keptAuto: 0 };
   const entries = [];
   for (const f of readdirSync(radarDir).filter((f) => f.endsWith('.json'))) {
@@ -161,9 +161,11 @@ function rollingCleanup() {
   for (const { f, e } of autos) {
     if (new Date(e.updated).getTime() < cutoff) toDelete.add(f);
   }
+  // 数量上限需为今日计划新增预留名额，确保写入后总量仍 ≤ maxAutoArticles
+  const effectiveMax = Math.max(0, MAX_AUTO_ARTICLES - Math.max(0, reserveSlots));
   const remainingAfterAge = autos.filter((a) => !toDelete.has(a.f));
-  if (remainingAfterAge.length > MAX_AUTO_ARTICLES) {
-    for (const a of remainingAfterAge.slice(0, remainingAfterAge.length - MAX_AUTO_ARTICLES)) {
+  if (remainingAfterAge.length > effectiveMax) {
+    for (const a of remainingAfterAge.slice(0, remainingAfterAge.length - effectiveMax)) {
       toDelete.add(a.f);
     }
   }
@@ -310,17 +312,18 @@ if (src.huggingFacePapers?.enabled) {
   await collectSource('HF Papers', () => collectHFPapers({ ...src.huggingFacePapers, windowStart, failures }));
 }
 
-/* 采集结束后：待审拷回 + 滚动清理（全部来源失败时跳过清理，不误删有效内容） */
+/* 采集结束后：先读既有内容与今日名额，再做预留式滚动清理（全部来源失败时跳过，不误删有效内容） */
+const existing = loadExisting();
+const dismissed = loadDismissed();
+// 今日已产出（含未合并 PR）的自动条目占名额；清理为新增预留名额，使最终总量仍符合上限
+const slotsPlanned = Math.max(0, DAILY_TARGET - existing.todayAuto);
 let cleanup = { removed: 0, keptAuto: 0, skipped: true };
 if (sourcesOk > 0) {
-  cleanup = rollingCleanup();
-  console.log(`滚动清理：移除过期自动条目 ${cleanup.removed} 条，当前自动条目 ${cleanup.keptAuto} 条（保留期 ${ARTICLE_RETENTION_DAYS} 天 / 上限 ${MAX_AUTO_ARTICLES} 篇）`);
+  cleanup = rollingCleanup(slotsPlanned);
+  console.log(`滚动清理：移除过期自动条目 ${cleanup.removed} 条，当前自动条目 ${cleanup.keptAuto} 条（保留期 ${ARTICLE_RETENTION_DAYS} 天 / 上限 ${MAX_AUTO_ARTICLES} 篇，已为今日新增预留 ${slotsPlanned} 个名额）`);
 } else {
   console.log('全部来源采集失败：本次跳过滚动清理，不删除任何既有内容');
 }
-
-const existing = loadExisting();
-const dismissed = loadDismissed();
 
 /* 历史去重 + 人工排除 + 批次内论文 ID 去重（arXiv 与 HF Papers 同源合并） */
 const beforeHistory = candidates.length;
@@ -364,18 +367,24 @@ for (const c of poolCandidates) {
   }
 }
 
-/* AI 评分 + 中文解读（可降级，支持主/备供应商故障转移） */
+/* 可解读性门槛：正文抓取成功或摘要足够完整才送 AI 解读；
+   正文抓取失败且摘要过短的条目不作为完整技术文章发布（仅作规则模式普通条目） */
+const analyzable = (c) => Boolean(c.content) || (c.excerpt || '').length >= 400;
+const llmCandidates = poolCandidates.filter(analyzable);
+const notAnalyzable = poolCandidates.length - llmCandidates.length;
+
+/* AI 评分 + 中文解读（可降级，支持主/备供应商故障转移；仅可解读条目送审） */
 const llmConfig = NO_LLM ? null : llmConfigFromEnv(process.env);
 let llmResult = null;
 let mode = '规则模式';
 if (llmConfig) {
-  llmResult = await scoreItemsWithLLM(poolCandidates, llmConfig, failures);
+  llmResult = await scoreItemsWithLLM(llmCandidates, llmConfig, failures);
   if (llmResult && llmResult.scores.size > 0) {
     mode = `AI 评分模式（${llmResult.providerUsed} ${llmResult.modelUsed}，${llmResult.scores.size} 条 AI 评分）`;
-  } else if (poolCandidates.length > 0) {
+  } else if (llmCandidates.length > 0) {
     mode = '规则模式（AI 全部失败或预算耗尽，已降级）';
   } else {
-    mode = '规则模式（无候选内容）';
+    mode = '规则模式（无可解读候选）';
   }
 } else {
   mode = NO_LLM ? '规则模式（--no-llm）' : '规则模式（未配置 RADAR_LLM_API_KEY）';
@@ -412,7 +421,8 @@ for (const s of pool) {
   cappedPool.push(s);
 }
 
-/* 窗口扩展：优质内容不足时放宽 RSS 窗口再补一轮（不凑数，仅补充达标内容） */
+/* 窗口扩展：优质内容不足时放宽 RSS 窗口再补一轮（不凑数，仅补充达标内容）；
+   与首次采集共享同一 LLM 状态（预算与供应商），不独立计算 */
 let windowExpanded = false;
 if (llmResult && cappedPool.filter((s) => s.ai).length < DAILY_TARGET && RSS_WINDOW_DAYS < 14 && src.rss?.enabled) {
   const widerStart = new Date(Date.now() - 14 * 86400000);
@@ -431,13 +441,10 @@ if (llmResult && cappedPool.filter((s) => s.ai).length < DAILY_TARGET && RSS_WIN
         c.pageLinks = content.links;
       }
     }
-    const more2 = await scoreItemsWithLLM(fresh.slice(0, llmPoolSize), llmConfig, failures);
+    const moreAnalyzable = fresh.filter(analyzable).slice(0, llmPoolSize);
+    const more2 = await scoreItemsWithLLM(moreAnalyzable, llmConfig, failures, llmResult._state);
     if (more2) {
-      llmResult.budgetByProvider[more2.providerUsed] = (llmResult.budgetByProvider[more2.providerUsed] || 0) + (more2.budgetByProvider[more2.providerUsed] || 0);
-      llmResult.budgetSkipped += more2.budgetSkipped;
-      llmResult.degraded.push(...more2.degraded);
-      llmResult.failoverEvents.push(...more2.failoverEvents);
-      for (const [u, ai] of more2.scores) llmResult.scores.set(u, ai);
+      llmResult = more2;
       for (const c of fresh) {
         const ai = more2.scores.get(c.url) ?? null;
         if (!ai || ai.score < llmConfig.primary.threshold) continue;

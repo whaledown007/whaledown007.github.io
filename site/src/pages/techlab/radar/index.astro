@@ -9,18 +9,18 @@ const site = await getSite();
 const entries = await getCollection('radar');
 const items = entries
   .map((e) => ({ ...e.data, entryId: e.id }))
-  .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : -1));
+  .sort((a, b) => (a.updated < b.updated ? 1 : a.updated > b.updated ? -1 : a.id < b.id ? 1 : -1));
 const stats = await getSiteStats();
 const kinds = [...new Set(items.map((i) => i.kind))];
 const confidences = [...new Set(items.map((i) => i.confidence))];
 const hasItems = items.length > 0;
 
-// 按日期分组（日期降序）
+// 按收录日期分组（降序）；文章原发布日期在各条目与详情页展示
 const groups = [];
 for (const item of items) {
-  const g = groups.find((g) => g.date === item.date);
+  const g = groups.find((g) => g.date === item.updated);
   if (g) g.items.push(item);
-  else groups.push({ date: item.date, items: [item] });
+  else groups.push({ date: item.updated, items: [item] });
 }
 ---
 
@@ -94,6 +94,7 @@ for (const item of items) {
                         {n.sample && <span class="d-tag d-tag--warn">示例</span>}
                       </h3>
                       <p class="d-news__desc">{n.summary}</p>
+                      <p class="d-muted" style="margin:4px 0 0">原文发布于 {n.date}</p>
                     </div>
                     <span class="d-news__tags">
                       <span class="d-tag">{n.kind}</span>
