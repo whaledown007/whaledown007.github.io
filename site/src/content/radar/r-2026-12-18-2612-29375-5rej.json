@@ -1,0 +1,18 @@
+{
+  "id": "r-2026-12-18-2612-29375-5rej",
+  "title": "arXiv：WAMology: What Matters in World Action Modeling",
+  "summary": "论文对世界动作模型（WAM）做大规模消融：训练200+策略、300万次闭环试验，覆盖LIBERO、RoboDojo、RoboLab、MolmoSpaces四个基准，分析视频预训练、联合视频损失与未来观测条件化三组件的作用。 技术变化：首次系统量化WAM各设计组件（视频损失、预训练、未来条件化、架构耦合）对成功率与算力的影响。 值得关注：为机器人策略研究者提供可复用的设计取舍依据，避免盲目继承前人配置，显著降低WAM训练与调参成本。",
+  "date": "2026-12-18",
+  "kind": "研究成果",
+  "source": "论文",
+  "url": "http://arxiv.org/abs/2612.29375v1",
+  "evidence": "论文来源记录（http://arxiv.org/abs/2612.29375v1），发布于 2026-12-17T18:47:30.000Z。原文摘录：「World action models (WAMs) jointly predict future video and actions, typically building on pretrained language-conditioned video models to yield gener」",
+  "confidence": "未验证",
+  "direction": "AI Infra",
+  "tags": [
+    "arxiv",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-18"
+}

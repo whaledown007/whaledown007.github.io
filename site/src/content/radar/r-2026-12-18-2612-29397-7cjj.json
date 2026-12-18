@@ -1,0 +1,18 @@
+{
+  "id": "r-2026-12-18-2612-29397-7cjj",
+  "title": "arXiv：EVidRL: Efficient Long-Video Reinforcement Learning through Cross-Stag…",
+  "summary": "EVidRL 提出冗余感知执行框架，通过分布式共享前缀训练、跨引擎视觉特征复用和提示亲和路由，在 305B 视觉模型长视频 RL 上较 verl 0.9.1 提速约 2.9 倍。 技术变化：长视频 RL 训练从各轨迹独立计算转为跨轨迹、跨引擎、跨副本复用视觉特征与前缀 KV 缓存。 值得关注：面向多模态 RL 训练的系统工程师可借鉴其计算复用设计，直接降低长视频 GRPO 类训练的算力开销。",
+  "date": "2026-12-18",
+  "kind": "研究成果",
+  "source": "论文",
+  "url": "http://arxiv.org/abs/2612.29397v1",
+  "evidence": "论文来源记录（http://arxiv.org/abs/2612.29397v1），发布于 2026-12-17T18:52:00.000Z。原文摘录：「Long-video reinforcement learning (RL) is essential for advancing the visual understanding capabilities of vision-language models in tasks such as mov」",
+  "confidence": "未验证",
+  "direction": "AI Infra",
+  "tags": [
+    "arxiv",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-18"
+}
