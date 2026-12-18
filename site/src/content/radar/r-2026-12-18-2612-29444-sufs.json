@@ -1,0 +1,43 @@
+{
+  "id": "r-2026-12-18-2612-29444-sufs",
+  "title": "通过缺陷自适应重锚定加速边缘端视频世界模型",
+  "titleOriginal": "Accelerating Video World Models at the Edge via Defect-Adaptive Reanchoring",
+  "summary": "提出免训练方法 DARC，利用每次真实评估同时作为预测锚点与误差反馈，自适应决定何时重锚定，在边缘设备上实现 2.4–3.0 倍加速并降低 59–70% 能耗。",
+  "date": "2026-12-18",
+  "kind": "研究成果",
+  "source": "论文",
+  "url": "http://arxiv.org/abs/2612.29444v1",
+  "evidence": "arXiv（http://arxiv.org/abs/2612.29444v1），发布于 2026-12-17T18:59:57.000Z。原文摘录：「Computer Science > Computer Vision and Pattern Recognition arXiv:2612.29444v1 (cs) [Submitted on 17 Dec 2026] Title: Accelerating Video World Models a」",
+  "confidence": "未验证",
+  "direction": "AI Infra",
+  "tags": [
+    "arxiv",
+    "自动采集"
+  ],
+  "sample": false,
+  "updated": "2026-12-18",
+  "language": "英文",
+  "sourceName": "arXiv",
+  "intro": "该论文针对视频世界模型采样轨迹中大量昂贵神经评估的问题，提出免训练的 Defect-Adaptive Reanchoring Controller（DARC）。传统缓存会跳过部分评估，但近似输出会改变后续轨迹，且被跳过步骤的误差不可观测。DARC 将每次真实评估复用两次：既作为预测完整模型输出的锚点，也作为对被替代预测的反馈。它基于潜在状态与时间步几何从近期锚点预测输出，利用调用前的预测误差校准预测器，并在累积暴露表明预测不可靠时重新锚定。方法不增加跳过步骤的神经评估，也不改变原生调度与求解器。实验覆盖四类世界模型家族与七个基准，在 Jetson AGX Thor 上实现 2.4–3.0 倍端到端加速、能耗降低 59–70%，跨五种 GPU 平台最高 3.8 倍加速，质量接近参考模型；同速调优下在全部七个基准上最接近未加速模型。",
+  "keyPoints": [
+    "免训练缓存控制器：每次真实评估同时充当预测锚点与预测误差反馈，不改变原生采样调度和求解器",
+    "基于潜在状态与时间步几何的预测器，并用调用前预测误差在线校准，累积暴露超阈值时重锚定",
+    "路由信号与复用误差的相关性显著优于既有缓存（Spearman ρ=0.95 对比最高 0.50）",
+    "在 Jetson AGX Thor 上 2.4–3.0 倍加速、能耗降 59–70%，跨五种 GPU 平台最高 3.8 倍，质量接近参考"
+  ],
+  "learningValue": "对从事扩散/视频生成模型推理加速与边缘部署的工程师有较高参考价值，展示了如何用轻量预测与误差反馈替代昂贵神经评估，并给出跨硬件平台的量化收益。",
+  "relatedLinks": [
+    {
+      "title": "arXiv:2612.29444",
+      "url": "https://arxiv.org/abs/2612.29444"
+    },
+    {
+      "title": "HTML (experimental)",
+      "url": "https://arxiv.org/html/2612.29444v1"
+    },
+    {
+      "title": "View PDF",
+      "url": "http://arxiv.org/pdf/2612.29444v1"
+    }
+  ]
+}

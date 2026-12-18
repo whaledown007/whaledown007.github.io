@@ -1,9 +1,13 @@
 {
-  "comment": "技术雷达自动采集配置（Phase 7C-3A/3B/3C）。监控仓库 = src/content/projects/ 候选池自动读取 + extraRepos 扩展；其余来源按 sources 开关。directionKeywordMap 用于规则模式的方向归类（AI 模式由 AI 归类）。",
+  "comment": "技术雷达采集配置（Phase 7C-4：面向开发者的优质技术文章发现与学习平台）。文章类来源（RSS/Atom）为主体；GitHub Releases/arXiv/HF Papers 等为补充并受 sourceCaps 每日名额限制。监控仓库 = 项目候选池自动读取 + extraRepos 扩展。",
+  "dailyTarget": 10,
   "watchWindowDays": 3,
-  "maxItemsPerDay": 8,
-  "perRepoDailyCap": 1,
+  "rssWindowDays": 7,
+  "llmCandidatePool": 20,
   "pendingRetentionDays": 7,
+  "articleRetentionDays": 20,
+  "maxAutoArticles": 200,
+  "perRepoDailyCap": 1,
   "directionWeights": {
     "AI Infra": 35,
     "Agent 工程": 25,
@@ -27,7 +31,47 @@
     "系统架构": ["kubernetes", "distributed system", "分布式系统", "microservice", "微服务", "database", "数据库", "observability", "可观测", "container", "容器", "raft", "scheduler", "调度"],
     "硬件前沿": ["chip", "芯片", "robot", "机器人", "embodied", "具身", "fpga", "silicon", "nvidia jetson", "riscv", "hardware", "硬件", "jetson"]
   },
+  "sourceCaps": {
+    "GitHub Releases": 2,
+    "GitHub 新兴项目": 1,
+    "arXiv": 1,
+    "HF Papers": 1,
+    "HackerNews": 2
+  },
   "sources": {
+    "rss": {
+      "enabled": true,
+      "feeds": [
+        { "name": "美团技术团队", "url": "https://tech.meituan.com/feed/", "lang": "中文", "direction": null },
+        { "name": "InfoQ 中文", "url": "https://www.infoq.cn/feed", "lang": "中文", "direction": null },
+        { "name": "开源中国", "url": "https://www.oschina.net/news/rss", "lang": "中文", "direction": null },
+        { "name": "SegmentFault", "url": "https://segmentfault.com/feeds", "lang": "中文", "direction": null },
+        { "name": "少数派", "url": "https://sspai.com/feed", "lang": "中文", "direction": null },
+        { "name": "Google Developers", "url": "https://developers.googleblog.com/feeds/posts/default", "lang": "英文", "direction": null },
+        { "name": "Google Research", "url": "https://research.google/blog/rss/", "lang": "英文", "direction": null },
+        { "name": "Meta Engineering", "url": "https://engineering.fb.com/feed/", "lang": "英文", "direction": "系统架构" },
+        { "name": "AWS Blog", "url": "https://aws.amazon.com/blogs/aws/feed/", "lang": "英文", "direction": "系统架构" },
+        { "name": "Netflix TechBlog", "url": "https://netflixtechblog.com/feed", "lang": "英文", "direction": "系统架构" },
+        { "name": "Microsoft Research", "url": "https://www.microsoft.com/en-us/research/feed/", "lang": "英文", "direction": null },
+        { "name": "OpenAI News", "url": "https://openai.com/news/rss.xml", "lang": "英文", "direction": null },
+        { "name": "Google DeepMind", "url": "https://deepmind.google/blog/rss.xml", "lang": "英文", "direction": null },
+        { "name": "NVIDIA 开发者博客", "url": "https://developer.nvidia.com/blog/feed/", "lang": "英文", "direction": "AI Infra" },
+        { "name": "Hugging Face Blog", "url": "https://huggingface.co/blog/feed.xml", "lang": "英文", "direction": null },
+        { "name": "Cloudflare Blog", "url": "https://blog.cloudflare.com/rss/", "lang": "英文", "direction": "系统架构" },
+        { "name": "GitHub Blog", "url": "https://github.blog/feed/", "lang": "英文", "direction": null },
+        { "name": "Databricks", "url": "https://www.databricks.com/feed", "lang": "英文", "direction": "知识工程" },
+        { "name": "PyTorch Blog", "url": "https://pytorch.org/blog/feed/", "lang": "英文", "direction": "深度学习" },
+        { "name": "Lil'Log", "url": "https://lilianweng.github.io/index.xml", "lang": "英文", "direction": null },
+        { "name": "Simon Willison", "url": "https://simonwillison.net/atom/everything/", "lang": "英文", "direction": null },
+        { "name": "Stack Overflow Blog", "url": "https://stackoverflow.blog/feed/", "lang": "英文", "direction": null },
+        { "name": "TechCrunch", "url": "https://techcrunch.com/feed/", "lang": "英文", "direction": null },
+        { "name": "The Verge", "url": "https://www.theverge.com/rss/index.xml", "lang": "英文", "direction": null },
+        { "name": "Spotify Engineering", "url": "https://engineering.atspotify.com/feed/", "lang": "英文", "direction": "系统架构" },
+        { "name": "Fly.io Blog", "url": "https://fly.io/blog/feed.xml", "lang": "英文", "direction": "系统架构" },
+        { "name": "Elastic Blog", "url": "https://www.elastic.co/blog/feed", "lang": "英文", "direction": "知识工程" },
+        { "name": "MongoDB Blog", "url": "https://www.mongodb.com/blog/rss", "lang": "英文", "direction": "知识工程" }
+      ]
+    },
     "githubReleases": { "enabled": true },
     "githubTrending": { "enabled": true, "createdDays": 7, "minStars": 100 },
     "arxiv": {
@@ -40,15 +84,7 @@
       "minPoints": 100,
       "keywords": ["LLM", "GPU", "inference engine", "CUDA", "AI agent"]
     },
-    "huggingFacePapers": { "enabled": true, "maxResults": 10 },
-    "rss": {
-      "enabled": true,
-      "feeds": [
-        { "name": "Hugging Face Blog", "url": "https://huggingface.co/blog/feed.xml", "direction": null },
-        { "name": "OpenAI News", "url": "https://openai.com/news/rss.xml", "direction": null },
-        { "name": "NVIDIA 开发者博客", "url": "https://developer.nvidia.com/blog/feed/", "direction": "AI Infra" }
-      ]
-    }
+    "huggingFacePapers": { "enabled": true, "maxResults": 10 }
   },
   "extraRepos": []
 }

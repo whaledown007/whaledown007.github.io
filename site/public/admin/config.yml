@@ -75,12 +75,12 @@ collections:
         name: kind
         widget: select
         required: true
-        options: [新增仓库, 重大版本, 关键功能, 研究成果, 长期维护, 社区动态]
+        options: [新增仓库, 重大版本, 关键功能, 研究成果, 长期维护, 社区动态, 技术文章]
       - label: 来源
         name: source
         widget: select
         required: true
-        options: [GitHub, 官方文档, 论文, 社区]
+        options: [GitHub, 官方文档, 论文, 社区, 技术博客]
       - { label: 证据链接, name: url, widget: string, required: true, pattern: ['^https?://', '必须是 http(s) 链接'] }
       - { label: 证据说明, name: evidence, widget: text, required: true, hint: "写清证据本身，而不只是结论（≥10 字）" }
       - label: 置信度
@@ -94,6 +94,24 @@ collections:
         widget: list
         required: false
         field: { label: 标签, name: tag, widget: string }
+      - { label: 原始标题, name: titleOriginal, widget: string, required: false, hint: "英文文章的原文标题；中文文章留空" }
+      - { label: 原文语言, name: language, widget: string, required: false, hint: "如 中文 / 英文" }
+      - { label: 来源站点, name: sourceName, widget: string, required: false, hint: "如 美团技术团队 / Netflix TechBlog" }
+      - { label: 内容介绍（完整中文解读）, name: intro, widget: text, required: false, hint: "基于原文实际内容撰写，200-400 字；不虚构技术事实" }
+      - label: 核心技术要点
+        name: keyPoints
+        widget: list
+        required: false
+        field: { label: 要点, name: point, widget: string }
+      - { label: 学习价值, name: learningValue, widget: text, required: false }
+      - label: 相关资源链接
+        name: relatedLinks
+        widget: list
+        required: false
+        hint: "仅收录原文中真实存在的链接"
+        fields:
+          - { label: 标题, name: title, widget: string, required: true }
+          - { label: 链接, name: url, widget: string, required: true, pattern: ['^https?://', '必须是 http(s) 链接'] }
       - { label: 示例数据, name: sample, widget: boolean, required: false, default: false, hint: "示例条目必须带示例标记，且不计入统计" }
       - { label: 更新日期, name: updated, widget: string, required: true, pattern: ['^\d{4}-\d{2}-\d{2}$', '格式 YYYY-MM-DD'] }
 
