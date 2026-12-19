@@ -26,8 +26,8 @@ const searchText = (n: (typeof notes)[number]) =>
       <p class="d-crumb"><a href="/">首页</a> / 随笔</p>
       <h1 class="d-subhero__title">随笔</h1>
       <p class="d-subhero__sub">
-        {notesModule?.desc ?? '记录生活、观察与思考的轻量个人文字空间。'}
-        {hasNotes && `共 ${notes.length} 篇，按发布日期倒序。`}
+        {notesModule?.desc ?? '记录生活、观察与思考的轻量个人文字空间'}
+        {hasNotes && `，共 ${notes.length} 篇，按发布日期倒序`}
       </p>
     </div>
   </section>
