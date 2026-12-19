@@ -297,4 +297,25 @@ const notes = defineCollection({
     }),
 });
 
-export const collections = { docs, i18n, modules, site, projects, learning, works, notes };
+/**
+ * 关于页面（/about/）：单例 JSON，CMS「关于页面」维护。
+ * 名称复用站点设置的 owner，联系方式复用 github，这里只存放页面专属内容。
+ */
+const about = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/about' }),
+  schema: z.object({
+    /** 一句话身份介绍（如：WhaleSpace 的建设者与记录者） */
+    identity: z.string().min(4),
+    /** 关于鲸屿空间：建设初衷、定位与主要内容 */
+    siteIntro: z.string().min(20),
+    /** 关注领域关键词 */
+    interests: z.array(z.string().min(1)).min(1).max(12),
+    /** 记录理念 */
+    principles: z
+      .array(z.object({ title: z.string().min(1), desc: z.string().min(1) }))
+      .min(1)
+      .max(6),
+  }),
+});
+
+export const collections = { docs, i18n, modules, site, projects, learning, works, notes, about };

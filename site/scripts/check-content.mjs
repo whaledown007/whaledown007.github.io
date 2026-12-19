@@ -42,6 +42,7 @@ const learning = loadJsonDir('learning');
 const works = loadJsonDir('works');
 const modules = loadJsonDir('modules');
 const siteSettings = loadJsonDir('site');
+const aboutPages = loadJsonDir('about');
 
 /** 文档笔记（techlab/knowledge/*.md）解析 frontmatter 里的 projectId / type / topic */
 const docsDir = join(contentDir, 'docs', 'techlab', 'knowledge');
@@ -202,9 +203,10 @@ for (const { file, data } of modules) {
   if (data.routeMode === 'external' && !data.externalUrl) {
     errors.push(`${file}: routeMode 为 external 时必须填写 externalUrl`);
   }
-  // custom 只允许 TechLab 与随笔（/notes/）的代码路由；其他模块新增时必须用 generic 或 external
-  if (data.routeMode === 'custom' && data.id !== 'techlab' && data.parentId !== 'techlab' && data.id !== 'notes') {
-    errors.push(`${file}: custom 路由仅限 TechLab 与随笔分区；新增分区/模块请使用 generic 或 external`);
+  // custom 只允许代码路由（TechLab 与其子模块、随笔 /notes/、关于 /about/）；其他模块新增时必须用 generic 或 external
+  const CUSTOM_IDS = new Set(['techlab', 'notes', 'about']);
+  if (data.routeMode === 'custom' && !CUSTOM_IDS.has(data.id) && data.parentId !== 'techlab') {
+    errors.push(`${file}: custom 路由仅限 TechLab、随笔与关于分区；新增分区/模块请使用 generic 或 external`);
   }
 }
 
@@ -264,6 +266,12 @@ if (notesModule && (notesModule.data.path !== '/notes/' || notesModule.data.rout
   errors.push('modules/notes.json: 随笔分区必须保持 path=/notes/ 且 routeMode=custom');
 }
 
+/* 关于是固定自定义路由（代码路由 src/pages/about.astro）：id 与路径必须保持 */
+const aboutModule = modules.find((m) => m.data.id === 'about');
+if (aboutModule && (aboutModule.data.path !== '/about/' || aboutModule.data.routeMode !== 'custom')) {
+  errors.push('modules/about.json: 关于分区必须保持 path=/about/ 且 routeMode=custom');
+}
+
 /* ---------- 随笔：slug 唯一、字段完整、封面与正文引用真实存在 ---------- */
 const essaySlugs = new Map();
 for (const e of essays) {
@@ -307,6 +315,22 @@ if (siteSettings.length !== 1) {
   const { data, file } = siteSettings[0];
   for (const key of ['name', 'zhName', 'tagline', 'lede', 'github', 'description']) {
     if (!data[key]) errors.push(`${file}: 站点设置缺少 ${key}`);
+  }
+}
+
+/* ---------- 关于页面：单例且必填 ---------- */
+if (aboutPages.length !== 1) {
+  errors.push(`about/: 必须且只能有一个关于页面 JSON（当前 ${aboutPages.length} 个）`);
+} else {
+  const { data, file } = aboutPages[0];
+  for (const key of ['identity', 'siteIntro']) {
+    if (!data[key]) errors.push(`${file}: 关于页面缺少 ${key}`);
+  }
+  if (!Array.isArray(data.interests) || data.interests.length === 0) {
+    errors.push(`${file}: 关于页面 interests 必须是非空数组`);
+  }
+  if (!Array.isArray(data.principles) || data.principles.length === 0) {
+    errors.push(`${file}: 关于页面 principles 必须是非空数组`);
   }
 }
 

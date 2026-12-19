@@ -2057,6 +2057,43 @@ a.d-pager__item:hover {
   line-height: 1.5;
 }
 
+/* ============ 关于页 ============ */
+/* 卡片标题默认 space-between（标题 + 标签场景）；关于页入口卡片为图标 + 文字，改为左对齐 */
+.d-card__title--inline {
+  justify-content: flex-start;
+  gap: var(--sp-2);
+}
+
+.d-about-hero__icon {
+  margin: 0 0 var(--sp-3);
+  color: #7cb8ff;
+  line-height: 1;
+}
+
+.d-about-intro {
+  max-width: 46em;
+}
+
+.d-about-zones {
+  margin-top: var(--sp-5);
+}
+
+.d-about-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.d-about-tag {
+  padding: 8px 18px;
+  border: 1px solid var(--d-line);
+  border-radius: 999px;
+  background: var(--d-bg);
+  font-size: var(--fs-aux);
+  color: var(--d-ink-2);
+  cursor: default;
+}
+
 /* ============ 响应式：平板 ============ */
 @media (max-width: 1024px) {
   .d-modgrid {

@@ -1,0 +1,92 @@
+---
+import PortalLayout from '../layouts/PortalLayout.astro';
+import DRail from '../components/DRail.astro';
+import Icon from '../components/Icon.astro';
+import { getEntry } from 'astro:content';
+import { getSite, getModules } from '../lib/modules';
+import { moduleHref } from '../lib/nav';
+
+const site = await getSite();
+const about = await getEntry('about', 'about');
+if (!about) throw new Error('缺少关于页面内容：site/src/content/about/about.json');
+const { identity, siteIntro, interests, principles } = about.data;
+
+// TechLab / 随笔入口卡片直接复用模块注册表数据（CMS「分区与模块」维护），避免重复文案
+const modules = await getModules();
+const zoneCards = ['techlab', 'notes']
+  .map((id) => modules.find((m) => m.id === id))
+  .filter((m) => m && moduleHref(m) !== null);
+---
+
+<PortalLayout title={`关于 — ${site.zhName}`} active="about" description={`关于 ${site.owner} 与${site.zhName}：${identity}`}>
+  {/* 首屏：身份 */}
+  <section class="d-subhero">
+    <div class="d-wrap">
+      <p class="d-crumb"><a href="/">首页</a> / 关于</p>
+      <p class="d-about-hero__icon"><Icon name="whale" size={64} /></p>
+      <h1 class="d-subhero__title">{site.owner}</h1>
+      <p class="d-subhero__sub">{identity}</p>
+      <div class="d-hero__actions">
+        <a class="d-btn d-btn--ghost" href={site.github} rel="noopener noreferrer" target="_blank">
+          GitHub
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* 关于鲸屿空间 + 分区入口 */}
+  <section class="d-section">
+    <div class="d-wrap d-section__grid">
+      <DRail en="WHALESPACE" title="关于鲸屿空间" desc="建设初衷、定位与主要内容。" />
+      <div>
+        <p class="d-prose d-about-intro">{siteIntro}</p>
+        <div class="d-grid-2 d-about-zones">
+          {
+            zoneCards.map((m) => (
+              <a class="d-card" href={moduleHref(m!)}>
+                <span class="d-card__body">
+                  <span class="d-card__title d-card__title--inline">
+                    <Icon name={m!.icon as any} size={18} />
+                    {m!.name}
+                  </span>
+                  <span class="d-card__desc">{m!.desc ?? m!.summary}</span>
+                  <span class="d-card__meta"><span>前往{m!.name} →</span></span>
+                </span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* 关注领域 */}
+  <section class="d-section d-section--band">
+    <div class="d-wrap d-section__grid">
+      <DRail en="FOCUS" title="关注领域" desc="当前主要关注的技术方向。" />
+      <div class="d-about-tags">
+        {interests.map((i) => <span class="d-about-tag">{i}</span>)}
+      </div>
+    </div>
+  </section>
+
+  {/* 记录理念 */}
+  <section class="d-section">
+    <div class="d-wrap d-section__grid">
+      <DRail en="PRINCIPLES" title="记录理念" desc="本站内容整理与记录遵循的原则。" />
+      <div class="d-grid-2">
+        {
+          principles.map((p) => (
+            <div class="d-card">
+              <span class="d-card__body">
+                <span class="d-card__title">{p.title}</span>
+                <span class="d-card__desc">{p.desc}</span>
+              </span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</PortalLayout>
