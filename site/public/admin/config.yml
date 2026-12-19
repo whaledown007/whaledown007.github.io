@@ -456,3 +456,35 @@ collections:
             fields:
               - { label: 原则, name: title, widget: string, required: true }
               - { label: 说明, name: desc, widget: string, required: true, hint: "仅填写已确认可公开的信息" }
+
+  # =========================================================================
+  # 8. 关于页面（/about/，单例）
+  #    名称与 GitHub 链接复用「站点设置」，此处只维护页面专属内容。
+  # =========================================================================
+  - name: about
+    label: 关于页面
+    description: /about/ 页面内容：身份介绍、关于鲸屿空间、关注领域与记录理念；不填个人隐私信息。
+    icon: person
+    files:
+      - name: about
+        label: 关于页面
+        file: src/content/about/about.json
+        fields:
+          - { label: 身份介绍, name: identity, widget: string, required: true, hint: "一句话身份，如：WhaleSpace 的建设者与记录者" }
+          - { label: 关于鲸屿空间, name: siteIntro, widget: text, required: true, hint: "建设初衷、定位与主要内容（至少 20 字）" }
+          - label: 关注领域
+            name: interests
+            widget: list
+            required: true
+            min: 1
+            max: 12
+            field: { label: 领域, name: item, widget: string }
+          - label: 记录理念
+            name: principles
+            widget: list
+            required: true
+            min: 1
+            max: 6
+            fields:
+              - { label: 理念, name: title, widget: string, required: true }
+              - { label: 说明, name: desc, widget: string, required: true, hint: "仅填写已确认可公开的信息" }
