@@ -60,13 +60,13 @@ const plannedZones = modules.filter((m) => m.status === 'planned');
   <!-- 内容分区 -->
   <section class="d-section d-section--band" id="zones">
     <div class="d-wrap d-section__grid">
-      <DRail en="SECTIONS" title="内容分区" desc="每个分区拥有独立的导航与内容体系，目前开放 TechLab，其他分区筹备中。" />
+      <DRail en="SECTIONS" title="内容分区" desc="每个分区拥有独立的导航与内容体系，目前已开放 TechLab 与随笔。" />
       <div class="d-grid-3">
         {
           liveZones.map((z) => (
             <a class="d-card d-feature" href={moduleHref(z) ?? z.path}>
               <span class="d-card__cover">
-                <svg viewBox="0 0 400 168" role="img" aria-label="TechLab 分区封面">
+                <svg viewBox="0 0 400 168" role="img" aria-label={`${z.name}分区封面`}>
                   <rect width="400" height="168" fill="transparent" />
                   <g stroke="#7cb8ff" opacity="0.35" fill="none">
                     <circle cx="300" cy="84" r="60" />
@@ -74,9 +74,18 @@ const plannedZones = modules.filter((m) => m.status === 'planned');
                     <path d="M300 24v120M240 84h120" />
                   </g>
                   <path d="M300 84 L300 24 A60 60 0 0 1 330 32 Z" fill="#2dd4bf" opacity="0.4" />
-                  <text x="32" y="70" fill="#ffffff" font-size="26" font-weight="700" font-family="ui-sans-serif, 'PingFang SC', sans-serif">TechLab</text>
-                  <text x="32" y="98" fill="#9fc3ff" font-size="13" font-family="ui-monospace, Consolas, monospace" letter-spacing="2">EXPLORE · LEARN · BUILD</text>
-                  <text x="32" y="130" fill="#c9dcff" font-size="13" font-family="ui-sans-serif, 'PingFang SC', sans-serif">技术探索与学习分区</text>
+                  {z.id === 'techlab' ? (
+                    <>
+                      <text x="32" y="70" fill="#ffffff" font-size="26" font-weight="700" font-family="ui-sans-serif, 'PingFang SC', sans-serif">TechLab</text>
+                      <text x="32" y="98" fill="#9fc3ff" font-size="13" font-family="ui-monospace, Consolas, monospace" letter-spacing="2">EXPLORE · LEARN · BUILD</text>
+                      <text x="32" y="130" fill="#c9dcff" font-size="13" font-family="ui-sans-serif, 'PingFang SC', sans-serif">技术探索与学习分区</text>
+                    </>
+                  ) : (
+                    <>
+                      <text x="32" y="80" fill="#ffffff" font-size="26" font-weight="700" font-family="ui-sans-serif, 'PingFang SC', sans-serif">{z.name}</text>
+                      {z.latin && <text x="32" y="112" fill="#9fc3ff" font-size="13" font-family="ui-monospace, Consolas, monospace" letter-spacing="2">{z.latin.toUpperCase()}</text>}
+                    </>
+                  )}
                 </svg>
               </span>
               <span class="d-card__body">

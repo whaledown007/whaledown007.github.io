@@ -1559,6 +1559,504 @@ a.d-mod:hover {
   color: var(--d-ink-2);
 }
 
+/* ============ 随笔：列表（极简文字列表） ============ */
+.d-wrap--notes {
+  max-width: 880px;
+}
+
+.d-note-group {
+  margin-top: var(--sp-7);
+}
+
+.d-note-group:first-child {
+  margin-top: 0;
+}
+
+.d-note-group[hidden] {
+  display: none;
+}
+
+.d-note-group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  color: var(--d-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.d-note-group__title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--d-line);
+}
+
+.d-note-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.d-note {
+  border-bottom: 1px solid var(--d-line);
+}
+
+.d-note[hidden] {
+  display: none;
+}
+
+.d-note__link {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-5);
+  padding: var(--sp-5) var(--sp-2);
+  text-decoration: none;
+  color: inherit;
+  border-radius: 6px;
+  transition: background-color 150ms ease;
+}
+
+.d-note__link:hover {
+  background: var(--d-panel);
+}
+
+.d-note__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.d-note__title {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: var(--lh-title);
+  color: var(--d-ink);
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.d-note__link:hover .d-note__title {
+  color: var(--d-blue);
+}
+
+.d-note__summary {
+  margin: 0;
+  font-size: var(--fs-aux);
+  line-height: var(--lh-aux);
+  color: var(--d-ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.d-note__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-small);
+  color: var(--d-ink-3);
+}
+
+.d-note__time {
+  font-variant-numeric: tabular-nums;
+}
+
+.d-note__date {
+  flex: none;
+  width: 104px;
+  padding-top: 4px;
+  text-align: right;
+  font-family: var(--d-mono);
+  font-size: var(--fs-small);
+  color: var(--d-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============ 随笔：详情页骨架 ============ */
+.d-note-layout {
+  max-width: 780px;
+  padding-block: var(--sp-7);
+}
+
+.d-note-layout--toc {
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: minmax(0, 780px) 220px;
+  gap: var(--sp-7);
+  align-items: start;
+}
+
+.d-note-article {
+  min-width: 0;
+}
+
+.d-note-head {
+  margin-bottom: var(--sp-6);
+}
+
+.d-crumb--light {
+  color: var(--d-ink-3);
+}
+
+.d-crumb--light a {
+  color: var(--d-ink-3);
+}
+
+.d-crumb--light a:hover {
+  color: var(--d-blue);
+}
+
+.d-note-head__title {
+  margin: var(--sp-2) 0 0;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 700;
+  line-height: var(--lh-title);
+}
+
+.d-note-head__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-3);
+  margin: var(--sp-4) 0 0;
+  font-size: var(--fs-aux);
+  color: var(--d-ink-3);
+}
+
+.d-note-head__summary {
+  margin: var(--sp-4) 0 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-aux);
+  color: var(--d-ink-2);
+}
+
+.d-note-cover {
+  margin: 0 0 var(--sp-6);
+}
+
+.d-note-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--d-radius);
+  border: 1px solid var(--d-line);
+}
+
+/* ============ 随笔：目录导航 ============ */
+.d-toc {
+  position: sticky;
+  top: 96px;
+  font-size: var(--fs-aux);
+}
+
+.d-toc__title {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-small);
+  letter-spacing: 0.12em;
+  color: var(--d-ink-3);
+}
+
+.d-toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.d-toc a {
+  display: block;
+  padding: 4px 0 4px var(--sp-3);
+  border-left: 2px solid var(--d-line);
+  color: var(--d-ink-2);
+  text-decoration: none;
+  line-height: 1.5;
+}
+
+.d-toc li.is-sub a {
+  padding-left: var(--sp-6);
+  font-size: var(--fs-small);
+}
+
+.d-toc a:hover {
+  color: var(--d-blue);
+}
+
+.d-toc a.is-active {
+  color: var(--d-blue);
+  border-left-color: var(--d-blue);
+  font-weight: 600;
+}
+
+/* 移动端目录（折叠块，默认隐藏，媒体查询中开启） */
+.d-toc-mobile {
+  display: none;
+  border: 1px solid var(--d-line);
+  border-radius: var(--d-radius);
+  padding: var(--sp-2) var(--sp-4);
+  font-size: var(--fs-aux);
+  background: var(--d-panel);
+}
+
+.d-toc-mobile summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: var(--sp-2);
+  min-height: 44px;
+  line-height: 28px;
+}
+
+.d-toc-mobile ol {
+  margin: 0 0 var(--sp-3);
+  padding-left: 1.4em;
+}
+
+.d-toc-mobile li {
+  margin-bottom: 2px;
+}
+
+.d-toc-mobile li.is-sub {
+  margin-left: 1em;
+  font-size: var(--fs-small);
+}
+
+.d-toc-mobile a {
+  color: var(--d-ink-2);
+  text-decoration: none;
+}
+
+.d-toc-mobile a:hover {
+  color: var(--d-blue);
+}
+
+/* ============ 随笔：正文排版（长文阅读优先） ============ */
+.d-article {
+  font-size: var(--fs-body);
+  line-height: 1.9;
+  color: var(--d-ink);
+  overflow-wrap: anywhere;
+}
+
+.d-article > :first-child {
+  margin-top: 0;
+}
+
+.d-article p {
+  margin: 0 0 var(--sp-4);
+}
+
+.d-article h2 {
+  margin: var(--sp-7) 0 var(--sp-4);
+  padding-bottom: var(--sp-2);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: var(--lh-title);
+  border-bottom: 1px solid var(--d-line);
+  scroll-margin-top: 84px;
+}
+
+.d-article h3 {
+  margin: var(--sp-6) 0 var(--sp-3);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: var(--lh-title);
+  scroll-margin-top: 84px;
+}
+
+.d-article h4 {
+  margin: var(--sp-5) 0 var(--sp-2);
+  font-size: 16px;
+  font-weight: 600;
+  scroll-margin-top: 84px;
+}
+
+.d-article a {
+  color: var(--d-blue-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--d-blue) 45%, transparent);
+}
+
+.d-article a:hover {
+  color: var(--d-blue);
+  text-decoration-color: var(--d-blue);
+}
+
+.d-article ul,
+.d-article ol {
+  margin: 0 0 var(--sp-4);
+  padding-left: 1.6em;
+}
+
+.d-article li {
+  margin-bottom: var(--sp-1);
+}
+
+.d-article li::marker {
+  color: var(--d-ink-3);
+}
+
+.d-article blockquote {
+  margin: var(--sp-5) 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-left: 3px solid var(--d-blue);
+  border-radius: 0 6px 6px 0;
+  background: var(--d-panel);
+  color: var(--d-ink-2);
+}
+
+.d-article blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.d-article hr {
+  border: 0;
+  border-top: 1px solid var(--d-line);
+  margin: var(--sp-7) 0;
+}
+
+.d-article img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: var(--sp-5) auto;
+  border-radius: 6px;
+}
+
+.d-article figure {
+  margin: var(--sp-5) 0;
+}
+
+.d-article figcaption {
+  margin-top: var(--sp-2);
+  text-align: center;
+  font-size: var(--fs-small);
+  color: var(--d-ink-3);
+}
+
+.d-article table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--sp-5) 0;
+  font-size: var(--fs-aux);
+}
+
+.d-article th,
+.d-article td {
+  border: 1px solid var(--d-line);
+  padding: 8px 14px;
+  text-align: left;
+}
+
+.d-article thead th {
+  background: var(--d-panel);
+  font-weight: 600;
+}
+
+.d-article code {
+  font-family: var(--d-mono);
+  font-size: 0.88em;
+}
+
+.d-article :not(pre) > code {
+  background: var(--d-panel-2);
+  border: 1px solid var(--d-line);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* 代码块由 Starlight 的 Expressive Code 渲染（自带 data-theme 双主题切换），
+   这里只控制其在随笔正文中的节奏与字级。 */
+.d-article .expressive-code {
+  margin: var(--sp-5) 0;
+  font-size: 14px;
+}
+
+/* KaTeX：超长公式横向滚动，避免撑破正文栏 */
+.d-article .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: var(--sp-2);
+}
+
+/* ============ 随笔：上一篇 / 下一篇 ============ */
+.d-note-foot {
+  margin-top: var(--sp-7);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--d-line);
+}
+
+.d-note-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: var(--fs-aux);
+  color: var(--d-ink-2);
+  text-decoration: none;
+}
+
+.d-note-back:hover {
+  color: var(--d-blue);
+}
+
+.d-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+}
+
+.d-pager__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--sp-4);
+  border: 1px solid var(--d-line);
+  border-radius: var(--d-radius);
+  text-decoration: none;
+  color: var(--d-ink);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+a.d-pager__item:hover {
+  border-color: color-mix(in srgb, var(--d-blue) 40%, var(--d-line));
+  box-shadow: var(--d-shadow);
+}
+
+.d-pager__item--next {
+  text-align: right;
+}
+
+.d-pager__item--empty {
+  justify-content: center;
+  font-size: var(--fs-small);
+  color: var(--d-ink-3);
+  background: var(--d-panel);
+  border-style: dashed;
+}
+
+.d-pager__label {
+  font-size: var(--fs-small);
+  color: var(--d-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.d-pager__title {
+  font-size: var(--fs-aux);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
 /* ============ 响应式：平板 ============ */
 @media (max-width: 1024px) {
   .d-modgrid {
@@ -1580,6 +2078,20 @@ a.d-mod:hover {
 
   .d-detail {
     grid-template-columns: 1fr;
+  }
+
+  /* 随笔：目录从侧栏切换为正文上方折叠块 */
+  .d-note-layout--toc {
+    grid-template-columns: 1fr;
+  }
+
+  .d-toc {
+    display: none;
+  }
+
+  .d-toc-mobile {
+    display: block;
+    margin-bottom: var(--sp-6);
   }
 
   .d-hero__inner {
@@ -1699,6 +2211,32 @@ a.d-mod:hover {
 
   .d-subhero__title {
     font-size: 26px;
+  }
+
+  /* 随笔：日期移到标题上方，分页改单列 */
+  .d-note-layout {
+    padding-block: var(--sp-6);
+  }
+
+  .d-note__link {
+    flex-direction: column;
+    gap: var(--sp-1);
+    padding: var(--sp-4) var(--sp-2);
+  }
+
+  .d-note__date {
+    order: -1;
+    width: auto;
+    text-align: left;
+    padding-top: 0;
+  }
+
+  .d-pager {
+    grid-template-columns: 1fr;
+  }
+
+  .d-pager__item--next {
+    text-align: left;
   }
 
   .d-section {

@@ -2,9 +2,9 @@
   "name": "WhaleSpace",
   "zhName": "鲸屿空间",
   "tagline": "个人综合门户",
-  "lede": "一个围绕技术探索、工程实践与知识整理的个人空间，目前开放 TechLab",
+  "lede": "一个围绕技术探索、工程实践与知识整理的个人空间，目前开放 TechLab 与随笔",
   "github": "https://github.com/whaledown007",
-  "description": "鲸屿空间（WhaleSpace）——个人综合门户，首个分区为 TechLab。",
+  "description": "鲸屿空间（WhaleSpace）——个人综合门户，含 TechLab 技术分区与随笔文字空间。",
   "owner": "Whaledown",
   "domains": [
     { "name": "大模型与 Agent", "desc": "模型能力边界、推理与工具调用、多智能体协作" },

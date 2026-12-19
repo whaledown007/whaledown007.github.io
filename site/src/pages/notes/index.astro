@@ -1,0 +1,220 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import { getNotes, readingTime, yearOf } from '../../lib/notes';
+import { getSite, getModules } from '../../lib/modules';
+
+const site = await getSite();
+const notesModule = (await getModules({ includeHidden: true })).find((m) => m.id === 'notes');
+
+const notes = await getNotes();
+const pinned = notes.filter((n) => n.data.pinned);
+const rest = notes.filter((n) => !n.data.pinned);
+const years = [...new Set(rest.map((n) => yearOf(n.data.date)))].sort((a, b) => b.localeCompare(a));
+const allYears = [...new Set(notes.map((n) => yearOf(n.data.date)))].sort((a, b) => b.localeCompare(a));
+const categories = [...new Set(notes.map((n) => n.data.category))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+const hasNotes = notes.length > 0;
+
+/** 关键词检索域：标题 + 摘要 + 分类 + 标签 */
+const searchText = (n: (typeof notes)[number]) =>
+  [n.data.title, n.data.summary, n.data.category, ...n.data.tags].join(' ').toLowerCase();
+---
+
+<PortalLayout title={`随笔 — ${site.zhName}`} active="notes" description={notesModule?.summary}>
+  <section class="d-subhero">
+    <div class="d-wrap">
+      <p class="d-crumb"><a href="/">首页</a> / 随笔</p>
+      <h1 class="d-subhero__title">随笔</h1>
+      <p class="d-subhero__sub">
+        {notesModule?.desc ?? '记录生活、观察与思考的轻量个人文字空间。'}
+        {hasNotes && `共 ${notes.length} 篇，按发布日期倒序。`}
+      </p>
+    </div>
+  </section>
+
+  {
+    !hasNotes && (
+      <section class="d-section d-section--tight">
+        <div class="d-wrap">
+          <p class="d-empty">还没有发布随笔。第一篇文章正在酝酿中，欢迎稍后再来看看。</p>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    hasNotes && (
+      <>
+        <div class="d-filter">
+          <div class="d-wrap d-wrap--notes d-filter__inner">
+            <div class="d-field d-field--grow">
+              <label for="q">关键词</label>
+              <input class="d-input" id="q" name="q" type="search" placeholder="标题、摘要、标签…" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="d-field">
+              <label for="category">分类</label>
+              <select class="d-select" id="category" name="category">
+                <option value="">全部</option>
+                {categories.map((c) => <option value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div class="d-field">
+              <label for="tag">标签</label>
+              <select class="d-select" id="tag" name="tag">
+                <option value="">全部</option>
+                {tags.map((t) => <option value={t}>{t}</option>)}
+              </select>
+            </div>
+            <div class="d-field">
+              <label for="year">年份</label>
+              <select class="d-select" id="year" name="year">
+                <option value="">全部</option>
+                {allYears.map((y) => <option value={y}>{y}</option>)}
+              </select>
+            </div>
+            <button class="d-reset" type="button" id="reset">清除筛选</button>
+            <span class="d-filter__count" id="count" aria-live="polite" />
+          </div>
+        </div>
+
+        <section class="d-section d-section--tight d-notes">
+          <div class="d-wrap d-wrap--notes" id="list">
+            {pinned.length > 0 && (
+              <section class="d-note-group" data-group>
+                <h2 class="d-note-group__title">置顶</h2>
+                <ol class="d-note-list">
+                  {pinned.map((n) => (
+                    <li
+                      class="d-note"
+                      data-item
+                      data-search={searchText(n)}
+                      data-category={n.data.category}
+                      data-tags={`|${n.data.tags.join('|')}|`}
+                      data-year={yearOf(n.data.date)}
+                    >
+                      <a class="d-note__link" href={`/notes/${n.data.slug}/`}>
+                        <span class="d-note__main">
+                          <span class="d-note__title">
+                            {n.data.title}
+                            <span class="d-tag">置顶</span>
+                          </span>
+                          <span class="d-note__summary">{n.data.summary}</span>
+                          <span class="d-note__meta">
+                            <span class="d-tag d-tag--gray">{n.data.category}</span>
+                            {n.data.tags.map((t) => <span class="d-note__tag">#{t}</span>)}
+                            <span class="d-note__time">约 {readingTime(n.body ?? '')} 分钟</span>
+                          </span>
+                        </span>
+                        <time class="d-note__date" datetime={n.data.date}>{n.data.date}</time>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+            {years.map((y) => (
+              <section class="d-note-group" data-group>
+                <h2 class="d-note-group__title" id={`y${y}`}>{y}</h2>
+                <ol class="d-note-list">
+                  {rest.filter((n) => yearOf(n.data.date) === y).map((n) => (
+                    <li
+                      class="d-note"
+                      data-item
+                      data-search={searchText(n)}
+                      data-category={n.data.category}
+                      data-tags={`|${n.data.tags.join('|')}|`}
+                      data-year={yearOf(n.data.date)}
+                    >
+                      <a class="d-note__link" href={`/notes/${n.data.slug}/`}>
+                        <span class="d-note__main">
+                          <span class="d-note__title">{n.data.title}</span>
+                          <span class="d-note__summary">{n.data.summary}</span>
+                          <span class="d-note__meta">
+                            <span class="d-tag d-tag--gray">{n.data.category}</span>
+                            {n.data.tags.map((t) => <span class="d-note__tag">#{t}</span>)}
+                            <span class="d-note__time">约 {readingTime(n.body ?? '')} 分钟</span>
+                          </span>
+                        </span>
+                        <time class="d-note__date" datetime={n.data.date}>{n.data.date}</time>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
+            <p class="d-empty" id="empty" hidden>没有符合条件的随笔。试着放宽关键词，或清除筛选。</p>
+          </div>
+        </section>
+      </>
+    )
+  }
+</PortalLayout>
+
+<script is:inline>
+  (function () {
+    var q = document.getElementById('q');
+    var category = document.getElementById('category');
+    var tag = document.getElementById('tag');
+    var year = document.getElementById('year');
+    var reset = document.getElementById('reset');
+    var count = document.getElementById('count');
+    var empty = document.getElementById('empty');
+    // 无文章时筛选区不渲染，脚本直接退出
+    if (!q || !category || !tag || !year || !reset || !count || !empty) return;
+    var items = Array.prototype.slice.call(document.querySelectorAll('#list [data-item]'));
+    var groups = Array.prototype.slice.call(document.querySelectorAll('#list [data-group]'));
+    var total = items.length;
+
+    function apply() {
+      var kw = (q.value || '').trim().toLowerCase();
+      var cat = category.value;
+      var tg = tag.value;
+      var yr = year.value;
+      var visible = 0;
+      items.forEach(function (el) {
+        var ok = true;
+        if (kw && el.dataset.search.indexOf(kw) === -1) ok = false;
+        if (ok && cat && el.dataset.category !== cat) ok = false;
+        if (ok && tg && (el.dataset.tags || '').indexOf('|' + tg + '|') === -1) ok = false;
+        if (ok && yr && el.dataset.year !== yr) ok = false;
+        el.hidden = !ok;
+        if (ok) visible++;
+      });
+      // 组内无可见条目时隐藏整个分组（含年份/置顶标题）
+      groups.forEach(function (g) {
+        var any = Array.prototype.some.call(g.querySelectorAll('[data-item]'), function (el) {
+          return !el.hidden;
+        });
+        g.hidden = !any;
+      });
+      count.textContent = '显示 ' + visible + ' / ' + total + ' 篇';
+      empty.hidden = visible !== 0;
+      var params = new URLSearchParams();
+      if (kw) params.set('q', q.value.trim());
+      if (cat) params.set('category', cat);
+      if (tg) params.set('tag', tg);
+      if (yr) params.set('year', yr);
+      var qs = params.toString();
+      var next = window.location.pathname + (qs ? '?' + qs : '');
+      if (window.location.pathname + window.location.search !== next) {
+        history.replaceState(null, '', next);
+      }
+    }
+
+    var initial = new URLSearchParams(window.location.search);
+    q.value = initial.get('q') || '';
+    category.value = initial.get('category') || '';
+    tag.value = initial.get('tag') || '';
+    year.value = initial.get('year') || '';
+
+    [q, category, tag, year].forEach(function (el) {
+      el.addEventListener('input', apply);
+      el.addEventListener('change', apply);
+    });
+    reset.addEventListener('click', function () {
+      q.value = ''; category.value = ''; tag.value = ''; year.value = '';
+      apply();
+    });
+    apply();
+  })();
+</script>

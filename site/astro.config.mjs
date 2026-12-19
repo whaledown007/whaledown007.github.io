@@ -1,5 +1,8 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { unified } from '@astrojs/markdown-remark';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 
 // WhaleSpace 正式本地版本（Phase 4）
 // 用户站点 whaledown007.github.io 部署在根路径，base 保持 '/'。
@@ -10,6 +13,11 @@ export default defineConfig({
   site: 'https://whaledown007.github.io',
   base: '/',
   trailingSlash: 'always',
+  markdown: {
+    // 数学公式（$...$ / $$...$$）：随笔等内容集合使用；KaTeX 样式由随笔详情页引入。
+    // 代码块高亮由 Starlight 的 Expressive Code 全局接管（随 data-theme 深浅色切换），无需再配 Shiki。
+    processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] }),
+  },
   integrations: [
     starlight({
       title: 'WhaleSpace',
