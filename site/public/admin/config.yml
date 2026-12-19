@@ -264,7 +264,50 @@ collections:
       - { label: 正文, name: body, widget: markdown, required: true }
 
   # =========================================================================
-  # 4. 成果展示
+  # 4. 随笔（/notes/，Markdown + frontmatter）
+  #    独立于 TechLab 的个人文字空间；封面、置顶为可选项。
+  # =========================================================================
+  - name: notes
+    label: 随笔
+    label_singular: 随笔文章
+    description: 生活、观察、思考、阅读感悟与学习反思；封面与置顶可选。
+    icon: edit_note
+    folder: src/content/notes
+    extension: md
+    format: frontmatter
+    create: true
+    media_folder: ../../../public/notes
+    public_folder: /notes
+    identifier_field: title
+    slug: "{{fields.slug}}"
+    summary: "{{title}} · {{date}}"
+    sortable_fields:
+      fields: [date, title]
+      default: { field: date, direction: descending }
+    fields:
+      - { label: 标题, name: title, widget: string, required: true }
+      - { label: URL 标识（slug）, name: slug, widget: string, required: true, pattern: ['^[a-z0-9-]+$', '仅小写字母、数字、连字符'], hint: "决定文章地址 /notes/<slug>/；建议英文小写短横线，文件名与 slug 保持一致" }
+      - { label: 摘要, name: summary, widget: text, required: true, hint: "列表页与搜索结果使用，至少 10 字" }
+      - { label: 发布日期, name: date, widget: string, required: true, pattern: ['^\d{4}-\d{2}-\d{2}$', '格式 YYYY-MM-DD'], hint: "列表按发布日期倒序" }
+      - label: 分类
+        name: category
+        widget: select
+        required: true
+        default: 生活杂记
+        options: [成长思考, 生活杂记, 阅读感悟, 学习与科研, 职业思考]
+        hint: "初始五类；需要新分类时可直接在 Markdown frontmatter 中手写，或在此追加选项"
+      - label: 标签
+        name: tags
+        widget: list
+        required: false
+        field: { label: 标签, name: tag, widget: string }
+      - { label: 置顶, name: pinned, widget: boolean, required: false, default: false, hint: "置顶文章显示在列表最前" }
+      - { label: 封面, name: cover, widget: image, required: false, hint: "可选；仅用于详情页头图，列表不强制展示封面" }
+      - { label: 封面替代文本, name: coverAlt, widget: string, required: false, pattern: ['^.{4,}$', '至少 4 个字符'], hint: "使用封面时必填（无障碍）" }
+      - { label: 正文, name: body, widget: markdown, required: true, hint: "支持图片、表格、引用、代码块与数学公式（$...$ / $$...$$）；正文插图上传到 /notes/ 目录" }
+
+  # =========================================================================
+  # 5. 成果展示
   # =========================================================================
   - name: works
     label: 成果展示
@@ -310,7 +353,7 @@ collections:
       - { label: 更新日期, name: updated, widget: string, required: true, pattern: ['^\d{4}-\d{2}-\d{2}$', '格式 YYYY-MM-DD'] }
 
   # =========================================================================
-  # 5. 分区与模块（数据驱动导航、门户入口、通用页面）
+  # 6. 分区与模块（数据驱动导航、门户入口、通用页面）
   # =========================================================================
   - name: modules
     label: 分区与模块
@@ -375,7 +418,7 @@ collections:
         hint: "仅 TechLab 分区使用：决定 /techlab/ 首页精选项目展示与顺序"
 
   # =========================================================================
-  # 6. 站点设置（单例）
+  # 7. 站点设置（单例）
   # =========================================================================
   - name: site
     label: 站点设置

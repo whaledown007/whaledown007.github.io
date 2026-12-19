@@ -1,7 +1,7 @@
 {
   "search.label": "搜索全站",
   "search.cancelLabel": "取消",
-  "pagefind.placeholder": "搜索项目、笔记与知识…",
+  "pagefind.placeholder": "搜索项目、知识库与随笔…",
   "pagefind.zero_results": "没有找到「[SEARCH_TERM]」的结果",
   "pagefind.one_result": "[COUNT] 条结果，关键词「[SEARCH_TERM]」",
   "pagefind.many_results": "[COUNT] 条结果，关键词「[SEARCH_TERM]」",

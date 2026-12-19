@@ -6,6 +6,7 @@
  * 3. 封面、Logo 等本地资源真实存在
  * 4. 示例条目的约束（example/ 前缀、不使用真实 repoId）
  * 5. 笔记 id 与项目关联双向可达
+ * 6. 随笔（content/notes）slug 唯一、字段完整、封面与正文引用存在
  *
  * 用法：node scripts/check-content.mjs
  */
@@ -58,6 +59,28 @@ const notes = existsSync(docsDir)
           projectId: pick('projectId') ? pick('projectId').trim() : null,
           type: pick('type') ? pick('type').trim() : 'note',
           topic: pick('topic') ? pick('topic').trim() : null,
+        };
+      })
+  : [];
+
+/** 随笔（content/notes/*.md）：解析 frontmatter 的 slug / date / category / cover */
+const essaysDir = join(contentDir, 'notes');
+const essays = existsSync(essaysDir)
+  ? readdirSync(essaysDir)
+      .filter((f) => f.endsWith('.md'))
+      .map((f) => {
+        const raw = readFileSync(join(essaysDir, f), 'utf8');
+        const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+        const fm = match ? match[1] : '';
+        const pick = (key) => (fm.match(new RegExp(`^${key}:\\s*(.+)$`, 'm')) || [])[1];
+        return {
+          file: `notes/${f}`,
+          body: raw,
+          slug: pick('slug') ? pick('slug').trim() : null,
+          date: pick('date') ? pick('date').trim() : null,
+          category: pick('category') ? pick('category').trim() : null,
+          cover: pick('cover') ? pick('cover').trim() : null,
+          coverAlt: pick('coverAlt') ? pick('coverAlt').trim() : null,
         };
       })
   : [];
@@ -179,9 +202,9 @@ for (const { file, data } of modules) {
   if (data.routeMode === 'external' && !data.externalUrl) {
     errors.push(`${file}: routeMode 为 external 时必须填写 externalUrl`);
   }
-  // custom 只允许 TechLab 的代码路由；其他模块新增时必须用 generic 或 external
-  if (data.routeMode === 'custom' && data.id !== 'techlab' && data.parentId !== 'techlab') {
-    errors.push(`${file}: custom 路由仅限 TechLab；新增分区/模块请使用 generic 或 external`);
+  // custom 只允许 TechLab 与随笔（/notes/）的代码路由；其他模块新增时必须用 generic 或 external
+  if (data.routeMode === 'custom' && data.id !== 'techlab' && data.parentId !== 'techlab' && data.id !== 'notes') {
+    errors.push(`${file}: custom 路由仅限 TechLab 与随笔分区；新增分区/模块请使用 generic 或 external`);
   }
 }
 
@@ -235,6 +258,39 @@ for (const id of Object.keys(TECH_LAB_PATHS)) {
   }
 }
 
+/* 随笔是固定自定义路由（代码路由 src/pages/notes/）：id 与路径必须保持 */
+const notesModule = modules.find((m) => m.data.id === 'notes');
+if (notesModule && (notesModule.data.path !== '/notes/' || notesModule.data.routeMode !== 'custom')) {
+  errors.push('modules/notes.json: 随笔分区必须保持 path=/notes/ 且 routeMode=custom');
+}
+
+/* ---------- 随笔：slug 唯一、字段完整、封面与正文引用真实存在 ---------- */
+const essaySlugs = new Map();
+for (const e of essays) {
+  if (!e.slug) {
+    errors.push(`${e.file}: 缺少 slug（frontmatter 必填，决定文章地址 /notes/<slug>/）`);
+  } else {
+    if (!/^[a-z0-9-]+$/.test(e.slug)) errors.push(`${e.file}: slug "${e.slug}" 仅允许小写字母、数字与连字符`);
+    checkUnique(essaySlugs, e.slug, '随笔 slug', e.file);
+  }
+  if (!e.date || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) {
+    errors.push(`${e.file}: date 必须是 YYYY-MM-DD（当前：${e.date ?? '缺失'}）`);
+  }
+  if (!e.category) errors.push(`${e.file}: 缺少分类 category`);
+  if (e.cover) {
+    if (!e.cover.startsWith('/')) errors.push(`${e.file}: 封面必须是 public/ 下的绝对路径`);
+    else if (!existsSync(join(publicDir, e.cover.slice(1)))) errors.push(`${e.file}: 封面文件不存在 —— public${e.cover}`);
+    if (!e.coverAlt) errors.push(`${e.file}: 使用封面必须写 coverAlt（图片替代文本）`);
+  }
+  // 正文中的本地图片/附件必须存在（与知识库同一保护规则）
+  const refs = [...e.body.matchAll(/!?\[[^\]]*\]\((\/[^)\s]+)\)/g)].map((m) => m[1]);
+  for (const ref of refs) {
+    if (/\.(?:svg|png|jpe?g|webp|avif|gif|pdf|zip)$/i.test(ref) && !existsSync(join(publicDir, ref.slice(1)))) {
+      errors.push(`${e.file}: 引用的资源不存在 —— public${ref}`);
+    }
+  }
+}
+
 /* 分区 featuredProjects（如 TechLab 首页精选）必须指向真实存在的项目 slug */
 for (const { file, data } of modules) {
   for (const slug of data.featuredProjects || []) {
@@ -265,5 +321,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `内容校验通过：项目 ${projects.length}（示例 ${sampleCount}）、学习 ${learning.length}、成果 ${works.length}、笔记 ${notes.length}、分区/模块 ${modules.length}`
+  `内容校验通过：项目 ${projects.length}（示例 ${sampleCount}）、学习 ${learning.length}、成果 ${works.length}、笔记 ${notes.length}、随笔 ${essays.length}、分区/模块 ${modules.length}`
 );

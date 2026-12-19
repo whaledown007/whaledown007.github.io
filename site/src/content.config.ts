@@ -256,4 +256,45 @@ const works = defineCollection({
   }),
 });
 
-export const collections = { docs, i18n, modules, site, projects, learning, works };
+/**
+ * 随笔（/notes/）：独立于 TechLab 的轻量个人文字空间，Markdown 存储。
+ * 分类保持开放：初始五类由 CMS 提供选项，schema 不做枚举限制，便于后续自主调整。
+ */
+const notes = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/notes' }),
+  schema: z
+    .object({
+      title: z.string().min(2),
+      /** URL 标识：/notes/<slug>/；与文件名保持一致（CMS 按 slug 命名文件） */
+      slug: z.string().regex(/^[a-z0-9-]+$/, 'slug 仅允许小写字母、数字与连字符'),
+      /** 摘要：列表页与搜索结果使用 */
+      summary: z.string().min(10, '摘要至少 10 字'),
+      /**
+       * 发布日期 YYYY-MM-DD；列表按此倒序。
+       * YAML 会把未加引号的 2026-12-18 解析为 Date，这里统一归一化回字符串；
+       * Date 按 UTC 零点解析，取 ISO 前 10 位可无损还原。
+       */
+      date: z
+        .union([z.string(), z.date()])
+        .transform((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v))
+        .pipe(z.string().regex(ISO_DATE, '日期必须是 YYYY-MM-DD')),
+      /** 分类：初始「成长思考/生活杂记/阅读感悟/学习与科研/职业思考」，可自行增改 */
+      category: z.string().min(1, '必须选择一个分类'),
+      tags: z.array(z.string()).default([]),
+      /** 置顶：列表页优先展示 */
+      pinned: z.boolean().default(false),
+      /** 可选封面（本地资源）；列表不强制展示封面 */
+      cover: z
+        .string()
+        .regex(LOCAL_ASSET, '封面必须是 public/ 下的本地图片路径，如 /notes/xxx.webp')
+        .nullable()
+        .default(null),
+      coverAlt: z.string().min(4).nullable().default(null),
+    })
+    .refine((v) => v.cover === null || v.coverAlt !== null, {
+      message: '使用封面必须写 coverAlt（图片替代文本）',
+      path: ['coverAlt'],
+    }),
+});
+
+export const collections = { docs, i18n, modules, site, projects, learning, works, notes };

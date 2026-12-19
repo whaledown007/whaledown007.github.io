@@ -1,0 +1,155 @@
+---
+import { render } from 'astro:content';
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import { getNotes, readingTime, formatDate } from '../../lib/notes';
+import { getSite } from '../../lib/modules';
+// KaTeX 样式：数学公式渲染所需（字体随构建打包，无外部请求）
+import 'katex/dist/katex.min.css';
+
+export async function getStaticPaths() {
+  const notes = await getNotes(); // 已按日期倒序（新 → 旧）
+  return notes.map((entry, i) => ({
+    params: { slug: entry.data.slug },
+    props: {
+      entry,
+      /** 上一篇 = 发布时间更早；下一篇 = 发布时间更新 */
+      prev: notes[i + 1] ?? null,
+      next: notes[i - 1] ?? null,
+    },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+const site = await getSite();
+
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+/** 长文章才显示目录导航：至少 3 个二/三级标题 */
+const showToc = toc.length >= 3;
+const minutes = readingTime(entry.body ?? '');
+---
+
+<PortalLayout title={`${entry.data.title} — 随笔 — ${site.zhName}`} active="notes" description={entry.data.summary}>
+  <div class:list={['d-note-layout', 'd-wrap', showToc && 'd-note-layout--toc']}>
+    <article class="d-note-article">
+      <header class="d-note-head">
+        <p class="d-crumb d-crumb--light">
+          <a href="/">首页</a> / <a href="/notes/">随笔</a> / {entry.data.category}
+        </p>
+        <h1 class="d-note-head__title">{entry.data.title}</h1>
+        <p class="d-note-head__meta">
+          <time datetime={entry.data.date}>{formatDate(entry.data.date)}</time>
+          <span aria-hidden="true">·</span>
+          <span class="d-tag d-tag--gray">{entry.data.category}</span>
+          {entry.data.tags.map((t) => <span class="d-note__tag">#{t}</span>)}
+          <span aria-hidden="true">·</span>
+          <span>约 {minutes} 分钟</span>
+        </p>
+        {entry.data.summary && <p class="d-note-head__summary">{entry.data.summary}</p>}
+      </header>
+
+      {
+        entry.data.cover && (
+          <figure class="d-note-cover">
+            <img src={entry.data.cover} alt={entry.data.coverAlt ?? ''} loading="lazy" />
+          </figure>
+        )
+      }
+
+      {/* 移动端目录：折叠块；桌面端目录见右侧栏 */}
+      {
+        showToc && (
+          <details class="d-toc-mobile">
+            <summary>本文目录</summary>
+            <ol>
+              {toc.map((h) => (
+                <li class={h.depth === 3 ? 'is-sub' : undefined}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )
+      }
+
+      <div class="d-article">
+        <Content />
+      </div>
+
+      <footer class="d-note-foot">
+        <a class="d-note-back" href="/notes/">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+          返回随笔列表
+        </a>
+        <nav class="d-pager" aria-label="上一篇 / 下一篇">
+          {prev ? (
+            <a class="d-pager__item" href={`/notes/${prev.data.slug}/`} rel="prev">
+              <span class="d-pager__label">上一篇 · {prev.data.date}</span>
+              <span class="d-pager__title">{prev.data.title}</span>
+            </a>
+          ) : (
+            <span class="d-pager__item d-pager__item--empty">已经是最早的一篇</span>
+          )}
+          {next ? (
+            <a class="d-pager__item d-pager__item--next" href={`/notes/${next.data.slug}/`} rel="next">
+              <span class="d-pager__label">下一篇 · {next.data.date}</span>
+              <span class="d-pager__title">{next.data.title}</span>
+            </a>
+          ) : (
+            <span class="d-pager__item d-pager__item--empty d-pager__item--next">已经是最新的一篇</span>
+          )}
+        </nav>
+      </footer>
+    </article>
+
+    {
+      showToc && (
+        <aside class="d-toc" aria-label="本文目录">
+          <p class="d-toc__title">目录</p>
+          <ol id="d-toc-list">
+            {toc.map((h) => (
+              <li class={h.depth === 3 ? 'is-sub' : undefined}>
+                <a href={`#${h.slug}`} data-toc-link={h.slug}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      )
+    }
+  </div>
+</PortalLayout>
+
+<script is:inline>
+  (function () {
+    // 目录滚动高亮：当前阅读位置对应的标题高亮
+    var links = Array.prototype.slice.call(document.querySelectorAll('[data-toc-link]'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    var map = {};
+    links.forEach(function (a) { map[a.getAttribute('data-toc-link')] = a; });
+    var current = null;
+    function activate(slug) {
+      if (current === slug) return;
+      current = slug;
+      links.forEach(function (a) {
+        a.classList.toggle('is-active', a.getAttribute('data-toc-link') === slug);
+      });
+    }
+    var heads = links
+      .map(function (a) { return document.getElementById(a.getAttribute('data-toc-link')); })
+      .filter(Boolean);
+    if (!heads.length) return;
+    activate(heads[0].id);
+    var visible = new Set();
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) visible.add(e.target.id);
+        else visible.delete(e.target.id);
+      });
+      // 取可见标题中文档序最靠上的一个
+      for (var i = heads.length - 1; i >= 0; i--) {
+        if (visible.has(heads[i].id)) { activate(heads[i].id); return; }
+      }
+    }, { rootMargin: '-80px 0px -65% 0px', threshold: 0 });
+    heads.forEach(function (h) { observer.observe(h); });
+  })();
+</script>
