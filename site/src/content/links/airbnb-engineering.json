@@ -3,7 +3,7 @@
   "name": "Airbnb Engineering",
   "url": "https://airbnb.tech/",
   "category": "国外官方技术博客",
-  "desc": "Airbnb 官方工程博客：数据平台、前端与微服务实践。",
+  "desc": "Airbnb 官方工程博客：数据平台、前端与微服务实践",
   "tags": [
     "工程实践",
     "架构"

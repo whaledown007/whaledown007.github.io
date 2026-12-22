@@ -3,7 +3,7 @@
   "name": "NVIDIA Developer Blog",
   "url": "https://developer.nvidia.com/blog/",
   "category": "国外官方技术博客",
-  "desc": "NVIDIA 开发者官方博客：GPU 计算、CUDA 与 AI 工程。",
+  "desc": "NVIDIA 开发者官方博客：GPU 计算、CUDA 与 AI 工程",
   "tags": [
     "AI Infra",
     "GPU"

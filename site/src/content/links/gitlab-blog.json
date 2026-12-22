@@ -3,7 +3,7 @@
   "name": "GitLab Blog",
   "url": "https://about.gitlab.com/blog/",
   "category": "国外官方技术博客",
-  "desc": "GitLab 官方博客：DevOps、CI/CD 与远程工程文化。",
+  "desc": "GitLab 官方博客：DevOps、CI/CD 与远程工程文化",
   "tags": [
     "DevOps",
     "开源"
