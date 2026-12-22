@@ -1,0 +1,12 @@
+{
+  "id": "aws-blog",
+  "name": "AWS Blog",
+  "url": "https://aws.amazon.com/blogs/",
+  "category": "国外官方技术博客",
+  "desc": "AWS 官方博客矩阵：云计算架构、新服务与最佳实践。",
+  "tags": [
+    "云计算",
+    "架构"
+  ],
+  "order": 90
+}

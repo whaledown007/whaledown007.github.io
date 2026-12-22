@@ -1,0 +1,12 @@
+{
+  "id": "docker-blog",
+  "name": "Docker Blog",
+  "url": "https://www.docker.com/blog/",
+  "category": "国外官方技术博客",
+  "desc": "Docker 官方博客：容器、镜像生态与开发工作流。",
+  "tags": [
+    "容器",
+    "DevOps"
+  ],
+  "order": 220
+}

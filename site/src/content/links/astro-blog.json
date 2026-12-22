@@ -1,0 +1,12 @@
+{
+  "id": "astro-blog",
+  "name": "Astro Blog",
+  "url": "https://astro.build/blog/",
+  "category": "国外官方技术博客",
+  "desc": "Astro 官方博客：静态站点框架的版本与特性解析。",
+  "tags": [
+    "前端",
+    "开源"
+  ],
+  "order": 320
+}

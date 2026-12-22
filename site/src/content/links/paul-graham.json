@@ -1,0 +1,12 @@
+{
+  "id": "paul-graham",
+  "name": "Paul Graham Essays",
+  "url": "https://paulgraham.com/",
+  "category": "独立技术博客与技术社区",
+  "desc": "Paul Graham 的随笔集：创业、编程语言与黑客文化。",
+  "tags": [
+    "随笔",
+    "创业"
+  ],
+  "order": 300
+}

@@ -1,0 +1,12 @@
+{
+  "id": "bytedance-seed",
+  "name": "字节跳动 Seed",
+  "url": "https://seed.bytedance.com/zh/blog",
+  "category": "国内技术团队与开发者社区",
+  "desc": "字节跳动 Seed 团队博客：大模型研究成果与模型发布。",
+  "tags": [
+    "AI",
+    "大模型"
+  ],
+  "order": 30
+}

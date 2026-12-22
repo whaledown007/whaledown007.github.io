@@ -1,0 +1,12 @@
+{
+  "id": "oschina",
+  "name": "开源中国",
+  "url": "https://www.oschina.net/",
+  "category": "国内技术团队与开发者社区",
+  "desc": "国内老牌开源技术社区：开源资讯、项目与问答。",
+  "tags": [
+    "开源",
+    "社区"
+  ],
+  "order": 130
+}

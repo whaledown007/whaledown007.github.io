@@ -1,0 +1,12 @@
+{
+  "id": "ars-technica",
+  "name": "Ars Technica",
+  "url": "https://arstechnica.com/",
+  "category": "独立技术博客与技术社区",
+  "desc": "深度科技媒体：硬件、系统与技术政策分析。",
+  "tags": [
+    "科技媒体",
+    "硬件"
+  ],
+  "order": 130
+}

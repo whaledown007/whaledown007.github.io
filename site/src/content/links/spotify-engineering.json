@@ -1,0 +1,12 @@
+{
+  "id": "spotify-engineering",
+  "name": "Spotify Engineering",
+  "url": "https://engineering.atspotify.com/",
+  "category": "国外官方技术博客",
+  "desc": "Spotify 官方工程博客：后端架构、数据与推荐系统。",
+  "tags": [
+    "架构",
+    "工程实践"
+  ],
+  "order": 190
+}

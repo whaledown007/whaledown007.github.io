@@ -1,0 +1,12 @@
+{
+  "id": "slack-engineering",
+  "name": "Slack Engineering",
+  "url": "https://slack.engineering/",
+  "category": "国外官方技术博客",
+  "desc": "Slack 官方工程博客：实时消息系统与客户端工程。",
+  "tags": [
+    "工程实践",
+    "系统"
+  ],
+  "order": 270
+}

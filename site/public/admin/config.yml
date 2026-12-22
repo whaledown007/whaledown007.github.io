@@ -488,3 +488,40 @@ collections:
             fields:
               - { label: 理念, name: title, widget: string, required: true }
               - { label: 说明, name: desc, widget: string, required: true, hint: "仅填写已确认可公开的信息" }
+
+  # =========================================================================
+  # 9. 技术导航（/links/，一网站一文件）
+  #    只收录经核实的真实官方地址；不采集、不自动化更新。
+  # =========================================================================
+  - name: links
+    label: 技术导航
+    label_singular: 网站
+    description: 优质技术网站导航；新增前请先核实官方地址可访问，仅接受 https。
+    icon: link
+    folder: src/content/links
+    extension: json
+    format: json
+    create: true
+    identifier_field: name
+    slug: "{{fields.id}}"
+    summary: "{{name}} · {{category}}"
+    sortable_fields:
+      fields: [order, name, category]
+      default: { field: order, direction: ascending }
+    fields:
+      - { label: 稳定 ID, name: id, widget: string, required: true, unique: true, pattern: ['^[a-z0-9-]+$', '仅小写字母、数字、连字符'], hint: "如 google-dev-blog；文件名与 id 保持一致" }
+      - { label: 网站名称, name: name, widget: string, required: true }
+      - { label: 访问地址, name: url, widget: string, required: true, pattern: ['^https://', '仅接受 https 链接'], hint: "优先技术博客/开发者社区直接入口，而非企业官网首页" }
+      - label: 分类
+        name: category
+        widget: select
+        required: true
+        options: [国内技术团队与开发者社区, 国外官方技术博客, 独立技术博客与技术社区]
+        hint: "页面按三类分区展示；调整分类即调整所在分区"
+      - { label: 简介, name: desc, widget: text, required: true, hint: "一句话说明它是什么、主要内容方向（至少 8 字）" }
+      - label: 标签
+        name: tags
+        widget: list
+        required: false
+        field: { label: 标签, name: tag, widget: string }
+      - { label: 排序, name: order, widget: number, required: false, value_type: int, min: 0, default: 100, hint: "分区内数字越小越靠前；默认 100" }

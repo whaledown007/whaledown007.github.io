@@ -1,0 +1,12 @@
+{
+  "id": "css-tricks",
+  "name": "CSS-Tricks",
+  "url": "https://css-tricks.com/",
+  "category": "独立技术博客与技术社区",
+  "desc": "老牌前端站点：CSS 技巧、布局与 Web 组件实践。",
+  "tags": [
+    "前端",
+    "CSS"
+  ],
+  "order": 200
+}

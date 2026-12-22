@@ -1,0 +1,12 @@
+{
+  "id": "pragmatic-engineer",
+  "name": "The Pragmatic Engineer",
+  "url": "https://www.pragmaticengineer.com/",
+  "category": "独立技术博客与技术社区",
+  "desc": "Gergely Orosz 的专栏：大厂工程实践与技术职场。",
+  "tags": [
+    "软件工程",
+    "专栏"
+  ],
+  "order": 100
+}

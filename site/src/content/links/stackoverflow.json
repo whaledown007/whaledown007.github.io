@@ -1,0 +1,12 @@
+{
+  "id": "stackoverflow",
+  "name": "Stack Overflow",
+  "url": "https://stackoverflow.com/",
+  "category": "独立技术博客与技术社区",
+  "desc": "全球最大的程序员问答社区：编程问题与解决方案。",
+  "tags": [
+    "社区",
+    "问答"
+  ],
+  "order": 90
+}

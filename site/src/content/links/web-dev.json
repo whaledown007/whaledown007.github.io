@@ -1,0 +1,12 @@
+{
+  "id": "web-dev",
+  "name": "web.dev Blog",
+  "url": "https://web.dev/blog",
+  "category": "国外官方技术博客",
+  "desc": "Google Web 团队官方博客：现代 Web 性能与最佳实践。",
+  "tags": [
+    "前端",
+    "Web"
+  ],
+  "order": 340
+}

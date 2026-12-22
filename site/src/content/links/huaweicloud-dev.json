@@ -1,0 +1,12 @@
+{
+  "id": "huaweicloud-dev",
+  "name": "华为云开发者社区",
+  "url": "https://developer.huaweicloud.com/",
+  "category": "国内技术团队与开发者社区",
+  "desc": "华为云官方开发者社区：云计算、AI 与开源技术内容。",
+  "tags": [
+    "云计算",
+    "社区"
+  ],
+  "order": 70
+}

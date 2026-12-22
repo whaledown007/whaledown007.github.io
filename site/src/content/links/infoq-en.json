@@ -1,0 +1,12 @@
+{
+  "id": "infoq-en",
+  "name": "InfoQ",
+  "url": "https://www.infoq.com/",
+  "category": "独立技术博客与技术社区",
+  "desc": "InfoQ 英文站：架构、AI 与软件工程的深度内容。",
+  "tags": [
+    "技术媒体",
+    "架构"
+  ],
+  "order": 180
+}

@@ -1,0 +1,12 @@
+{
+  "id": "lil-log",
+  "name": "Lil'Log",
+  "url": "https://lilianweng.github.io/",
+  "category": "独立技术博客与技术社区",
+  "desc": "Lilian Weng 的个人博客：大模型、Agent 与深度学习综述。",
+  "tags": [
+    "AI",
+    "大模型"
+  ],
+  "order": 20
+}

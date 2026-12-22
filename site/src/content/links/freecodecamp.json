@@ -1,0 +1,12 @@
+{
+  "id": "freecodecamp",
+  "name": "freeCodeCamp",
+  "url": "https://www.freecodecamp.org/",
+  "category": "独立技术博客与技术社区",
+  "desc": "免费编程学习社区：教程、课程与开发者文章。",
+  "tags": [
+    "学习",
+    "社区"
+  ],
+  "order": 150
+}

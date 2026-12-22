@@ -318,4 +318,27 @@ const about = defineCollection({
   }),
 });
 
-export const collections = { docs, i18n, modules, site, projects, learning, works, notes, about };
+/** 技术导航的分类（页面按此顺序分区展示） */
+export const LINK_CATEGORIES = ['国内技术团队与开发者社区', '国外官方技术博客', '独立技术博客与技术社区'] as const;
+
+/**
+ * 技术导航（/links/）：优质技术网站收藏，一网站一文件。
+ * 只收录经核实的真实官方地址；不引入雷达式的采集与自动化机制。
+ */
+const links = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/links' }),
+  schema: z.object({
+    id: z.string().regex(/^[a-z0-9-]+$/, 'id 仅允许小写字母、数字、连字符'),
+    name: z.string().min(2),
+    /** 官方访问地址，优先技术博客/开发者社区直接入口 */
+    url: z.string().url().startsWith('https://', '仅接受 https 链接'),
+    category: z.enum(LINK_CATEGORIES),
+    /** 一句话简介：它是什么、主要内容方向 */
+    desc: z.string().min(8, '简介至少 8 字'),
+    tags: z.array(z.string()).default([]),
+    /** 分区内的展示顺序，数字越小越靠前 */
+    order: z.number().int().min(0).default(100),
+  }),
+});
+
+export const collections = { docs, i18n, modules, site, projects, learning, works, notes, about, links };

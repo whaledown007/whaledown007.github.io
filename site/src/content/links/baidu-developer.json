@@ -1,0 +1,12 @@
+{
+  "id": "baidu-developer",
+  "name": "百度开发者中心",
+  "url": "https://developer.baidu.com/",
+  "category": "国内技术团队与开发者社区",
+  "desc": "百度官方开发者平台：AI 开放平台、技术文档与动态。",
+  "tags": [
+    "AI",
+    "平台"
+  ],
+  "order": 60
+}

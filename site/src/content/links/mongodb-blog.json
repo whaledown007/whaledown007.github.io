@@ -1,0 +1,12 @@
+{
+  "id": "mongodb-blog",
+  "name": "MongoDB Blog",
+  "url": "https://www.mongodb.com/company/blog",
+  "category": "国外官方技术博客",
+  "desc": "MongoDB 官方博客：文档数据库、性能与架构实践。",
+  "tags": [
+    "数据库",
+    "工程实践"
+  ],
+  "order": 210
+}

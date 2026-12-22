@@ -1,0 +1,16 @@
+{
+  "id": "links",
+  "name": "技术导航",
+  "latin": "Tech Links",
+  "path": "/links/",
+  "summary": "优质技术网站导航与个人收藏夹：国内外技术团队官方博客、开发者社区与独立技术博客。",
+  "desc": "优质技术网站导航与个人收藏夹",
+  "status": "live",
+  "visible": false,
+  "order": 40,
+  "icon": "library",
+  "parentId": null,
+  "kind": "section",
+  "routeMode": "custom",
+  "externalUrl": null
+}

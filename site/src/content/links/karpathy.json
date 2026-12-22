@@ -1,0 +1,12 @@
+{
+  "id": "karpathy",
+  "name": "Andrej Karpathy",
+  "url": "https://karpathy.ai/",
+  "category": "独立技术博客与技术社区",
+  "desc": "Andrej Karpathy 的个人站点：神经网络教学与思考。",
+  "tags": [
+    "AI",
+    "独立博客"
+  ],
+  "order": 260
+}

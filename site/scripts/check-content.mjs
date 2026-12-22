@@ -7,6 +7,7 @@
  * 4. 示例条目的约束（example/ 前缀、不使用真实 repoId）
  * 5. 笔记 id 与项目关联双向可达
  * 6. 随笔（content/notes）slug 唯一、字段完整、封面与正文引用存在
+ * 7. 技术导航（content/links）id/url 唯一、仅 https、字段完整
  *
  * 用法：node scripts/check-content.mjs
  */
@@ -43,6 +44,7 @@ const works = loadJsonDir('works');
 const modules = loadJsonDir('modules');
 const siteSettings = loadJsonDir('site');
 const aboutPages = loadJsonDir('about');
+const links = loadJsonDir('links');
 
 /** 文档笔记（techlab/knowledge/*.md）解析 frontmatter 里的 projectId / type / topic */
 const docsDir = join(contentDir, 'docs', 'techlab', 'knowledge');
@@ -203,10 +205,10 @@ for (const { file, data } of modules) {
   if (data.routeMode === 'external' && !data.externalUrl) {
     errors.push(`${file}: routeMode 为 external 时必须填写 externalUrl`);
   }
-  // custom 只允许代码路由（TechLab 与其子模块、随笔 /notes/、关于 /about/）；其他模块新增时必须用 generic 或 external
-  const CUSTOM_IDS = new Set(['techlab', 'notes', 'about']);
+  // custom 只允许代码路由（TechLab 与其子模块、随笔 /notes/、关于 /about/、技术导航 /links/）；其他模块新增时必须用 generic 或 external
+  const CUSTOM_IDS = new Set(['techlab', 'notes', 'about', 'links']);
   if (data.routeMode === 'custom' && !CUSTOM_IDS.has(data.id) && data.parentId !== 'techlab') {
-    errors.push(`${file}: custom 路由仅限 TechLab、随笔与关于分区；新增分区/模块请使用 generic 或 external`);
+    errors.push(`${file}: custom 路由仅限 TechLab、随笔、关于与技术导航；新增分区/模块请使用 generic 或 external`);
   }
 }
 
@@ -270,6 +272,28 @@ if (notesModule && (notesModule.data.path !== '/notes/' || notesModule.data.rout
 const aboutModule = modules.find((m) => m.data.id === 'about');
 if (aboutModule && (aboutModule.data.path !== '/about/' || aboutModule.data.routeMode !== 'custom')) {
   errors.push('modules/about.json: 关于分区必须保持 path=/about/ 且 routeMode=custom');
+}
+
+/* 技术导航是固定自定义路由（代码路由 src/pages/links/）：id 与路径必须保持 */
+const linksModule = modules.find((m) => m.data.id === 'links');
+if (linksModule && (linksModule.data.path !== '/links/' || linksModule.data.routeMode !== 'custom')) {
+  errors.push('modules/links.json: 技术导航必须保持 path=/links/ 且 routeMode=custom');
+}
+
+/* ---------- 技术导航：id/url 唯一、仅 https、字段完整 ---------- */
+const linkById = new Map();
+const linkByUrl = new Map();
+for (const { file, data } of links) {
+  checkUnique(linkById, data.id, '链接 id', file);
+  // URL 归一化后查重（忽略大小写与末尾斜杠）
+  const urlKey = String(data.url || '').toLowerCase().replace(/\/+$/, '');
+  checkUnique(linkByUrl, urlKey, '链接 url（同一网站重复收录）', file);
+  if (data.url && !String(data.url).startsWith('https://')) {
+    errors.push(`${file}: url 仅接受 https 链接 —— ${data.url}`);
+  }
+  if (!data.name || !data.desc || !data.category) {
+    errors.push(`${file}: 技术导航条目缺少 name / desc / category`);
+  }
 }
 
 /* ---------- 随笔：slug 唯一、字段完整、封面与正文引用真实存在 ---------- */
@@ -345,5 +369,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `内容校验通过：项目 ${projects.length}（示例 ${sampleCount}）、学习 ${learning.length}、成果 ${works.length}、笔记 ${notes.length}、随笔 ${essays.length}、分区/模块 ${modules.length}`
+  `内容校验通过：项目 ${projects.length}（示例 ${sampleCount}）、学习 ${learning.length}、成果 ${works.length}、笔记 ${notes.length}、随笔 ${essays.length}、导航 ${links.length}、分区/模块 ${modules.length}`
 );

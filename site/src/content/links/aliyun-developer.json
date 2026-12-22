@@ -1,0 +1,12 @@
+{
+  "id": "aliyun-developer",
+  "name": "阿里云开发者社区",
+  "url": "https://developer.aliyun.com/",
+  "category": "国内技术团队与开发者社区",
+  "desc": "阿里云官方开发者社区：云计算、AI 与技术教程。",
+  "tags": [
+    "云计算",
+    "社区"
+  ],
+  "order": 20
+}

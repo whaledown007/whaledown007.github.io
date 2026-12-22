@@ -1,0 +1,12 @@
+{
+  "id": "openai-news",
+  "name": "OpenAI",
+  "url": "https://openai.com/news/",
+  "category": "国外官方技术博客",
+  "desc": "OpenAI 官方动态：模型发布、研究与安全实践。",
+  "tags": [
+    "AI",
+    "大模型"
+  ],
+  "order": 40
+}

@@ -1,0 +1,12 @@
+{
+  "id": "simon-willison",
+  "name": "Simon Willison",
+  "url": "https://simonwillison.net/",
+  "category": "独立技术博客与技术社区",
+  "desc": "Simon Willison 的博客：LLM 工具、数据集与 Web 开发。",
+  "tags": [
+    "AI",
+    "独立博客"
+  ],
+  "order": 50
+}

@@ -1,0 +1,12 @@
+{
+  "id": "xiaomi-info",
+  "name": "小米信息部技术团队",
+  "url": "https://xiaomi-info.github.io/",
+  "category": "国内技术团队与开发者社区",
+  "desc": "小米信息技术部官方技术博客：微服务、中间件与工程实践。",
+  "tags": [
+    "工程实践",
+    "架构"
+  ],
+  "order": 40
+}
