@@ -3,7 +3,7 @@
   "name": "PyTorch Blog",
   "url": "https://pytorch.org/blog/",
   "category": "国外官方技术博客",
-  "desc": "PyTorch 官方博客：框架发布、性能优化与生态动态。",
+  "desc": "PyTorch 官方博客：框架发布、性能优化与生态动态",
   "tags": [
     "AI",
     "框架"

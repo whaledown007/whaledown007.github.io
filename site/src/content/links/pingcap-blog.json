@@ -3,7 +3,7 @@
   "name": "PingCAP 技术博客",
   "url": "https://www.pingcap.com/blog/",
   "category": "国内技术团队与开发者社区",
-  "desc": "PingCAP 官方博客：分布式数据库 TiDB 与系统架构（英文内容）。",
+  "desc": "PingCAP 官方博客：分布式数据库 TiDB 与系统架构（英文内容）",
   "tags": [
     "数据库",
     "架构"

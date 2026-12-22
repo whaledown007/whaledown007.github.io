@@ -3,7 +3,7 @@
   "name": "Elastic Blog",
   "url": "https://www.elastic.co/blog",
   "category": "国外官方技术博客",
-  "desc": "Elastic 官方博客：搜索、可观测性与安全分析。",
+  "desc": "Elastic 官方博客：搜索、可观测性与安全分析",
   "tags": [
     "搜索",
     "开源"

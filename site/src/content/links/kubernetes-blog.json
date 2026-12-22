@@ -3,7 +3,7 @@
   "name": "Kubernetes Blog",
   "url": "https://kubernetes.io/blog/",
   "category": "国外官方技术博客",
-  "desc": "Kubernetes 官方博客：版本发布、特性解析与社区动态。",
+  "desc": "Kubernetes 官方博客：版本发布、特性解析与社区动态",
   "tags": [
     "云原生",
     "开源"
