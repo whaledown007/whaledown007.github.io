@@ -1,0 +1,12 @@
+{
+  "id": "jdcloud-developer",
+  "name": "京东云开发者社区",
+  "url": "https://developer.jdcloud.com/",
+  "category": "国内技术团队与开发者社区",
+  "desc": "京东云官方开发者社区：云计算与技术实践分享。",
+  "tags": [
+    "云计算",
+    "社区"
+  ],
+  "order": 90
+}

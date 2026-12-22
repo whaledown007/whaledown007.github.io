@@ -1,0 +1,12 @@
+{
+  "id": "jay-alammar",
+  "name": "Jay Alammar",
+  "url": "https://jalammar.github.io/",
+  "category": "独立技术博客与技术社区",
+  "desc": "Jay Alammar 的可视化博客：图解 Transformer 与大模型。",
+  "tags": [
+    "AI",
+    "可视化"
+  ],
+  "order": 30
+}

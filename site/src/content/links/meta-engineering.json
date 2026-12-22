@@ -1,0 +1,12 @@
+{
+  "id": "meta-engineering",
+  "name": "Meta Engineering",
+  "url": "https://engineering.fb.com/",
+  "category": "国外官方技术博客",
+  "desc": "Meta 官方工程博客：基础设施、系统与开源项目。",
+  "tags": [
+    "工程实践",
+    "基础设施"
+  ],
+  "order": 60
+}

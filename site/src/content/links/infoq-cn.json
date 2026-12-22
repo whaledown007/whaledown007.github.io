@@ -1,0 +1,12 @@
+{
+  "id": "infoq-cn",
+  "name": "InfoQ 中文",
+  "url": "https://www.infoq.cn/",
+  "category": "国内技术团队与开发者社区",
+  "desc": "InfoQ 中文站：深度技术文章、架构案例与行业实践。",
+  "tags": [
+    "技术资讯",
+    "架构"
+  ],
+  "order": 120
+}

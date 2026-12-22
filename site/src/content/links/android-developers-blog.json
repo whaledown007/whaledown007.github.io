@@ -1,0 +1,12 @@
+{
+  "id": "android-developers-blog",
+  "name": "Android Developers Blog",
+  "url": "https://android-developers.googleblog.com/",
+  "category": "国外官方技术博客",
+  "desc": "Android 开发者官方博客：平台特性与移动开发实践。",
+  "tags": [
+    "移动开发",
+    "平台"
+  ],
+  "order": 360
+}

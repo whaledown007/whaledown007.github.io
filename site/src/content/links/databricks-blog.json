@@ -1,0 +1,12 @@
+{
+  "id": "databricks-blog",
+  "name": "Databricks Blog",
+  "url": "https://www.databricks.com/blog",
+  "category": "国外官方技术博客",
+  "desc": "Databricks 官方博客：数据工程、Spark 与 Lakehouse。",
+  "tags": [
+    "大数据",
+    "AI"
+  ],
+  "order": 170
+}

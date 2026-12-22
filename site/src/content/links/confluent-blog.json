@@ -1,0 +1,12 @@
+{
+  "id": "confluent-blog",
+  "name": "Confluent Blog",
+  "url": "https://www.confluent.io/blog/",
+  "category": "国外官方技术博客",
+  "desc": "Confluent 官方博客：Kafka、流处理与实时数据平台。",
+  "tags": [
+    "大数据",
+    "流处理"
+  ],
+  "order": 370
+}

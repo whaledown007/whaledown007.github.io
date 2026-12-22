@@ -1,0 +1,12 @@
+{
+  "id": "smashing-magazine",
+  "name": "Smashing Magazine",
+  "url": "https://www.smashingmagazine.com/",
+  "category": "独立技术博客与技术社区",
+  "desc": "前端与设计在线杂志：CSS、可用性与 Web 实践。",
+  "tags": [
+    "前端",
+    "设计"
+  ],
+  "order": 190
+}

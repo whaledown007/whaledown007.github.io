@@ -1,0 +1,12 @@
+{
+  "id": "mozilla-hacks",
+  "name": "Mozilla Hacks",
+  "url": "https://hacks.mozilla.org/",
+  "category": "国外官方技术博客",
+  "desc": "Mozilla 官方开发者博客：Web 标准、浏览器与前端技术。",
+  "tags": [
+    "前端",
+    "Web"
+  ],
+  "order": 330
+}

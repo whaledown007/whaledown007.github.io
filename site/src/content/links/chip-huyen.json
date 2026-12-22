@@ -1,0 +1,12 @@
+{
+  "id": "chip-huyen",
+  "name": "Chip Huyen",
+  "url": "https://huyenchip.com/blog/",
+  "category": "独立技术博客与技术社区",
+  "desc": "Chip Huyen 的博客：机器学习系统与 MLOps 实践。",
+  "tags": [
+    "AI",
+    "MLOps"
+  ],
+  "order": 240
+}

@@ -1,0 +1,12 @@
+{
+  "id": "vercel-blog",
+  "name": "Vercel Blog",
+  "url": "https://vercel.com/blog",
+  "category": "国外官方技术博客",
+  "desc": "Vercel 官方博客：Next.js、前端部署与 Web 性能。",
+  "tags": [
+    "前端",
+    "平台"
+  ],
+  "order": 310
+}

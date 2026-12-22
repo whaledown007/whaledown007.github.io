@@ -1,0 +1,12 @@
+{
+  "id": "segmentfault",
+  "name": "SegmentFault 思否",
+  "url": "https://segmentfault.com/",
+  "category": "国内技术团队与开发者社区",
+  "desc": "中文开发者社区：技术问答、专栏文章与编程经验。",
+  "tags": [
+    "社区",
+    "问答"
+  ],
+  "order": 140
+}

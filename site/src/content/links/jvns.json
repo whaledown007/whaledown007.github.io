@@ -1,0 +1,12 @@
+{
+  "id": "jvns",
+  "name": "Julia Evans",
+  "url": "https://jvns.ca/",
+  "category": "独立技术博客与技术社区",
+  "desc": "Julia Evans 的博客：用漫画讲清系统与网络原理。",
+  "tags": [
+    "系统",
+    "独立博客"
+  ],
+  "order": 230
+}

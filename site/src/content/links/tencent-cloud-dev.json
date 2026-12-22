@@ -1,0 +1,12 @@
+{
+  "id": "tencent-cloud-dev",
+  "name": "腾讯云开发者社区",
+  "url": "https://cloud.tencent.com/developer",
+  "category": "国内技术团队与开发者社区",
+  "desc": "腾讯云官方开发者社区：云计算、AI 与开发者技术专栏。",
+  "tags": [
+    "云计算",
+    "社区"
+  ],
+  "order": 50
+}

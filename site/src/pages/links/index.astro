@@ -1,0 +1,170 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import { getCollection } from 'astro:content';
+import { getSite, getModules } from '../../lib/modules';
+
+const site = await getSite();
+const linksModule = (await getModules({ includeHidden: true })).find((m) => m.id === 'links');
+
+/** 分类及展示顺序（与 schema 枚举一致） */
+const CATEGORIES = ['国内技术团队与开发者社区', '国外官方技术博客', '独立技术博客与技术社区'] as const;
+
+const links = (await getCollection('links'))
+  .map((e) => e.data)
+  .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'zh-CN'));
+const hasLinks = links.length > 0;
+
+const domainOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+};
+const searchText = (l: (typeof links)[number]) =>
+  [l.name, l.desc, domainOf(l.url), ...l.tags].join(' ').toLowerCase();
+---
+
+<PortalLayout title={`技术导航 — ${site.zhName}`} active="" description={linksModule?.summary}>
+  <section class="d-subhero">
+    <div class="d-wrap">
+      <p class="d-crumb"><a href="/">首页</a> / 技术导航</p>
+      <h1 class="d-subhero__title">技术导航</h1>
+      <p class="d-subhero__sub">
+        {linksModule?.summary}
+        {hasLinks && `共收录 ${links.length} 个，按类别分区展示`}
+      </p>
+    </div>
+  </section>
+
+  {
+    !hasLinks && (
+      <section class="d-section d-section--tight">
+        <div class="d-wrap">
+          <p class="d-empty">导航内容正在整理中。</p>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    hasLinks && (
+      <>
+        <div class="d-filter">
+          <div class="d-wrap d-filter__inner">
+            <div class="d-field d-field--grow">
+              <label for="q">关键词</label>
+              <input class="d-input" id="q" name="q" type="search" placeholder="网站名称、简介、标签或域名…" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="d-field">
+              <label for="category">分类</label>
+              <select class="d-select" id="category" name="category">
+                <option value="">全部</option>
+                {CATEGORIES.map((c) => <option value={c}>{c}</option>)}
+              </select>
+            </div>
+            <button class="d-reset" type="button" id="reset">清除筛选</button>
+            <span class="d-filter__count" id="count" aria-live="polite" />
+          </div>
+        </div>
+
+        <section class="d-section d-section--tight">
+          <div class="d-wrap" id="list">
+            {CATEGORIES.map((cat) => {
+              const items = links.filter((l) => l.category === cat);
+              if (items.length === 0) return null;
+              return (
+                <section class="d-link-group" data-group>
+                  <h2 class="d-link-group__title">
+                    {cat}
+                    <span class="d-link-group__count">{items.length}</span>
+                  </h2>
+                  <div class="d-grid-3">
+                    {items.map((l) => (
+                      <a
+                        class="d-link"
+                        href={l.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-item
+                        data-search={searchText(l)}
+                        data-category={l.category}
+                      >
+                        <span class="d-link__name">
+                          {l.name}
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                        </span>
+                        <span class="d-link__desc">{l.desc}</span>
+                        <span class="d-link__meta">{domainOf(l.url)}</span>
+                      </a>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+            <p class="d-empty" id="empty" hidden>没有符合条件的网站。试着放宽关键词，或清除筛选。</p>
+          </div>
+        </section>
+      </>
+    )
+  }
+</PortalLayout>
+
+<script is:inline>
+  (function () {
+    var q = document.getElementById('q');
+    var category = document.getElementById('category');
+    var reset = document.getElementById('reset');
+    var count = document.getElementById('count');
+    var empty = document.getElementById('empty');
+    // 无内容时筛选区不渲染，脚本直接退出
+    if (!q || !category || !reset || !count || !empty) return;
+    var items = Array.prototype.slice.call(document.querySelectorAll('#list [data-item]'));
+    var groups = Array.prototype.slice.call(document.querySelectorAll('#list [data-group]'));
+    var total = items.length;
+
+    function apply() {
+      var kw = (q.value || '').trim().toLowerCase();
+      var cat = category.value;
+      var visible = 0;
+      items.forEach(function (el) {
+        var ok = true;
+        if (kw && el.dataset.search.indexOf(kw) === -1) ok = false;
+        if (ok && cat && el.dataset.category !== cat) ok = false;
+        el.hidden = !ok;
+        if (ok) visible++;
+      });
+      // 分区内无可见条目时隐藏整个分区（含标题）
+      groups.forEach(function (g) {
+        var any = Array.prototype.some.call(g.querySelectorAll('[data-item]'), function (el) {
+          return !el.hidden;
+        });
+        g.hidden = !any;
+      });
+      count.textContent = '显示 ' + visible + ' / ' + total + ' 个';
+      empty.hidden = visible !== 0;
+      var params = new URLSearchParams();
+      if (kw) params.set('q', q.value.trim());
+      if (cat) params.set('category', cat);
+      var qs = params.toString();
+      var next = window.location.pathname + (qs ? '?' + qs : '');
+      if (window.location.pathname + window.location.search !== next) {
+        history.replaceState(null, '', next);
+      }
+    }
+
+    var initial = new URLSearchParams(window.location.search);
+    q.value = initial.get('q') || '';
+    category.value = initial.get('category') || '';
+
+    [q, category].forEach(function (el) {
+      el.addEventListener('input', apply);
+      el.addEventListener('change', apply);
+    });
+    reset.addEventListener('click', function () {
+      q.value = ''; category.value = '';
+      apply();
+    });
+    apply();
+  })();
+</script>

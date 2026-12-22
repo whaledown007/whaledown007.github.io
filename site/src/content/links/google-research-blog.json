@@ -1,0 +1,12 @@
+{
+  "id": "google-research-blog",
+  "name": "Google Research Blog",
+  "url": "https://research.google/blog/",
+  "category": "国外官方技术博客",
+  "desc": "Google Research 官方博客：AI 与计算机科学研究进展。",
+  "tags": [
+    "AI",
+    "研究"
+  ],
+  "order": 20
+}

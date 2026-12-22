@@ -1,0 +1,12 @@
+{
+  "id": "sebastian-raschka",
+  "name": "Sebastian Raschka",
+  "url": "https://sebastianraschka.com/blog/",
+  "category": "独立技术博客与技术社区",
+  "desc": "Sebastian Raschka 的博客：大模型原理与从零实现。",
+  "tags": [
+    "AI",
+    "大模型"
+  ],
+  "order": 60
+}

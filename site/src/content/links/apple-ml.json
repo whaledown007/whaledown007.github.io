@@ -1,0 +1,12 @@
+{
+  "id": "apple-ml",
+  "name": "Apple Machine Learning Research",
+  "url": "https://machinelearning.apple.com/",
+  "category": "国外官方技术博客",
+  "desc": "Apple 机器学习研究站点：论文解读与研究成果。",
+  "tags": [
+    "AI",
+    "研究"
+  ],
+  "order": 300
+}

@@ -1,0 +1,12 @@
+{
+  "id": "shopify-engineering",
+  "name": "Shopify Engineering",
+  "url": "https://shopify.engineering/",
+  "category": "国外官方技术博客",
+  "desc": "Shopify 官方工程博客：电商平台架构与大规模工程实践。",
+  "tags": [
+    "架构",
+    "工程实践"
+  ],
+  "order": 260
+}

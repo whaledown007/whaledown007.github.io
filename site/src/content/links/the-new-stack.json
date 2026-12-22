@@ -1,0 +1,12 @@
+{
+  "id": "the-new-stack",
+  "name": "The New Stack",
+  "url": "https://thenewstack.io/",
+  "category": "独立技术博客与技术社区",
+  "desc": "面向开发者的技术媒体：云原生、开源与平台工程。",
+  "tags": [
+    "技术媒体",
+    "云原生"
+  ],
+  "order": 140
+}

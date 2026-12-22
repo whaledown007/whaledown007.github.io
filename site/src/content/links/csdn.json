@@ -1,0 +1,12 @@
+{
+  "id": "csdn",
+  "name": "CSDN",
+  "url": "https://www.csdn.net/",
+  "category": "国内技术团队与开发者社区",
+  "desc": "国内大型中文 IT 社区：博客、课程与开发者服务。",
+  "tags": [
+    "社区",
+    "博客"
+  ],
+  "order": 160
+}

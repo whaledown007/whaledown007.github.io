@@ -1,0 +1,12 @@
+{
+  "id": "stripe-blog",
+  "name": "Stripe Blog",
+  "url": "https://stripe.com/blog",
+  "category": "国外官方技术博客",
+  "desc": "Stripe 官方博客：支付基础设施、API 设计与可靠性工程。",
+  "tags": [
+    "工程实践",
+    "基础设施"
+  ],
+  "order": 250
+}
